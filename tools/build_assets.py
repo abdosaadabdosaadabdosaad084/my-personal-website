@@ -42,7 +42,7 @@ def build_data():
     bracket = re.compile(r'^\(([^)]*)\)\s*(.*)$', re.S)
     surahs, tafsir, eng = [], [], []
     for s in q:
-        surahs.append([[a['text'].replace('\ufeff', '').strip(), a['page'], a['juz']] for a in s['ayahs']])
+        surahs.append([[a['text'].strip(), a['page'], a['juz']] for a in s['ayahs']])
     for s in t:
         row = []
         for a in s['ayahs']:
