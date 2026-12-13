@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v1';
+const CORE = 'quran-core-v2';
 const AUDIO = 'quran-audio-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
@@ -28,7 +28,13 @@ self.addEventListener('install', e => {
   })());
 });
 
-self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;
