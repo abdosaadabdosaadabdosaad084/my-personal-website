@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v2';
+const CORE = 'quran-core-v3';
 const AUDIO = 'quran-audio-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
