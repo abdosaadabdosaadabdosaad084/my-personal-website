@@ -553,9 +553,22 @@ const normAr = s => s.replace(HARAKAT, '').replace(/[\u0622\u0623\u0625]/g, '\u0
   .replace(/\u0671/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648')
   .replace(/\u0626/g, '\u064A').replace(/\u0621/g, '').replace(/\s+/g, ' ').trim();
 let ARD = null, ARP = null;
+const AR_EMPTY = { a: {}, g: {}, w: {}, r: {}, roots: [] };
 function arData() {
-  if (!ARP) ARP = fetch('./words-ar.json').then(r => r.ok ? r.json() : { a: {}, g: {}, w: {}, r: {}, roots: [] })
-    .then(d => { ARD = d; return d; }).catch(() => { ARD = { a: {}, g: {}, w: {}, r: {}, roots: [] }; return ARD; });
+  if (!ARP) ARP = (async () => {
+    const out = { a: {}, g: {}, w: {}, r: {}, roots: [] };
+    const parts = await Promise.all([1, 2, 3, 4, 5, 6].map(i =>
+      fetch('./words-ar-' + i + '.json').then(r => r.ok ? r.json() : null).catch(() => null)));
+    let any = false;
+    parts.forEach(d => {
+      if (!d) return;
+      any = true;
+      ['a', 'g', 'w', 'r'].forEach(k => { if (d[k]) Object.assign(out[k], d[k]); });
+      if (d.roots) out.roots = d.roots;
+    });
+    ARD = any ? out : AR_EMPTY;
+    return ARD;
+  })();
   return ARP;
 }
 function arLookup(d, key, surah, ayah) {
@@ -572,7 +585,7 @@ function arLookup(d, key, surah, ayah) {
   }
   for (const c of cand) {
     if (d.w && d.w[c]) return [d.w[c], 'معنى عام'];
-    if (d.r && d.r[c] != null && d.roots[d.r[c]]) return [d.roots[d.r[c]], 'أصل الكلمة'];
+    if (d.r && d.r[c] != null && d.roots && d.roots[d.r[c]]) return [d.roots[d.r[c]], 'أصل الكلمة'];
   }
   return null;
 }
