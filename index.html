@@ -57,6 +57,34 @@ main{padding:12px 12px calc(78px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .continue .v{font-size:15px;font-weight:700;color:var(--gold);margin-top:2px}
 .continue .go{background:var(--gold);color:#111;font-weight:700;font-size:13px;padding:8px 14px;border-radius:10px}
 
+/* ---------- install card ---------- */
+.install{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#12263a,#0f172a);
+  border:1px solid rgba(56,189,248,.45);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.install[hidden]{display:none}
+.install .ico{width:38px;height:38px;flex:none;border-radius:11px;background:rgba(56,189,248,.14);
+  border:1px solid rgba(56,189,248,.35);display:grid;place-items:center;color:var(--blue)}
+.install .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.install .t{flex:1;min-width:0}
+.install .v{font-size:14px;font-weight:700;color:var(--text)}
+.install .k{font-size:11px;color:var(--muted);margin-top:2px}
+.install .go{background:var(--gold);color:#111;font-weight:700;font-size:12.5px;padding:9px 14px;
+  border-radius:10px;flex:none;box-shadow:0 2px 10px rgba(250,204,21,.18)}
+.install .go:active{transform:scale(.97)}
+
+/* ---------- install steps sheet ---------- */
+#sheet-back{position:fixed;inset:0;z-index:90;background:rgba(2,6,23,.72);display:none;
+  align-items:flex-end;justify-content:center}
+#sheet-back.show{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px 16px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+.sheet h3{font-size:15px;color:var(--gold);margin-bottom:10px}
+.sheet ol{padding-inline-start:20px;font-size:13.5px;line-height:2.1;color:var(--text)}
+.sheet ol b{color:var(--gold);font-weight:700}
+.sheet .sh-ic{width:17px;height:17px;vertical-align:-3px;stroke:var(--blue);fill:none;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sheet .hint{font-size:11.5px;color:var(--muted);line-height:1.9;margin-top:10px}
+.sheet .btn{width:100%;margin-top:14px;padding:12px;text-align:center}
+
 /* ---------- surah grid ---------- */
 .surah-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .surah-card{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;
@@ -193,6 +221,14 @@ nav button.on{color:var(--green)}
 <main>
   <!-- ======== المصحف ======== -->
   <section class="view active" id="view-mushaf">
+    <div class="install" id="install-card" hidden>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3.5v10"/><path d="M8 10l4 3.5 4-3.5"/><path d="M4.5 15v3.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
+      <div class="t">
+        <div class="v">المصحف على شاشتك</div>
+        <div class="k">بضغطة واحدة، ويشتغل من غير إنترنت</div>
+      </div>
+      <button class="go" id="install-go">ثبّت التطبيق</button>
+    </div>
     <div id="continue-box"></div>
     <div class="searchbox" style="margin-top:10px">
       <input id="surah-filter" type="search" placeholder="ابحث عن اسم السورة أو رقمها" autocomplete="off">
@@ -313,6 +349,19 @@ nav button.on{color:var(--green)}
     <select class="qari" id="r-qari"></select>
   </div>
   <div class="rbody" id="r-body"></div>
+</div>
+
+<div id="sheet-back">
+  <div class="sheet">
+    <h3>تثبيت التطبيق على الآيفون</h3>
+    <ol>
+      <li>اضغط زر المشاركة <svg class="sh-ic" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M8.5 6.5L12 3l3.5 3.5"/><path d="M6.5 11.5V19a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-7.5"/></svg> في سافاري (تحت الشاشة).</li>
+      <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+      <li>اضغط <b>«إضافة»</b>.</li>
+    </ol>
+    <p class="hint">بعد كده هتلاقي أيقونة المصحف على شاشتك، وتفتح من غير إنترنت.</p>
+    <button class="btn gold" id="sheet-ok">تمام</button>
+  </div>
 </div>
 
 <div id="tip"></div>
@@ -877,6 +926,63 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.qtext .w')) $('#tip').style.display = 'none';
 }, true);
 
+/* ================= install (add to home screen) ================= */
+const Install = {
+  ev: null,
+  card: $('#install-card'),
+  standalone() {
+    if (navigator.standalone === true) return true;
+    try {
+      return ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia('(display-mode: ' + m + ')').matches);
+    } catch (e) { return false; }
+  },
+  ios() {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  },
+  show(mode) {
+    if (!Install.card || Install.standalone()) return;
+    Install.card.dataset.mode = mode;
+    Install.card.hidden = false;
+  },
+  hide() { if (Install.card) Install.card.hidden = true; },
+  closeSheet() { $('#sheet-back').classList.remove('show'); }
+};
+
+function initInstall() {
+  if (!Install.card) return;
+  if (Install.standalone()) { Install.hide(); return; }
+  if (Install.ios()) Install.show('ios');   // no beforeinstallprompt on iOS
+
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    Install.ev = e;
+    Install.show('prompt');
+  });
+  addEventListener('appinstalled', () => {
+    Install.ev = null;
+    Install.hide();
+    toast('اتثبّت التطبيق ✓', 2600);
+  });
+
+  $('#install-go').onclick = async () => {
+    if (Install.ev) {
+      const ev = Install.ev; Install.ev = null;
+      Install.hide();
+      try { ev.prompt(); await ev.userChoice; } catch (e) {}
+      return;
+    }
+    if (Install.ios()) { $('#sheet-back').classList.add('show'); return; }
+    toast('التثبيت مش متاح من المتصفح ده. من قائمة المتصفح اختار «تثبيت التطبيق».', 4000);
+  };
+  $('#sheet-ok').onclick = Install.closeSheet;
+  $('#sheet-back').onclick = e => { if (e.target.id === 'sheet-back') Install.closeSheet(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') Install.closeSheet(); });
+  try {
+    matchMedia('(display-mode: standalone)').addEventListener('change', () => { if (Install.standalone()) Install.hide(); });
+  } catch (e) {}
+}
+
 /* ================= service worker ================= */
 async function initSW() {
   if (!('serviceWorker' in navigator)) return;
@@ -912,6 +1018,7 @@ async function initSW() {
   fillReciters();
   applySettings();
   wire();
+  initInstall();
   renderSurahList();
   route();
   updateNet();
