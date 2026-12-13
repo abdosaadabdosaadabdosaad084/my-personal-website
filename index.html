@@ -211,6 +211,8 @@ main{padding:12px 12px calc(78px + var(--safe-b)) 12px;max-width:760px;margin:0 
   box-shadow:0 8px 24px rgba(0,0,0,.5);direction:ltr;text-align:left}
 #tip b{color:var(--gold);font-weight:700}
 #tip .ar{direction:rtl;text-align:right;color:var(--muted);font-size:11px;margin-top:2px}
+#tip .armean{direction:rtl;text-align:right;color:var(--text);font-size:13.5px;line-height:1.75;margin-top:4px;min-width:150px}
+#tip .arsrc{direction:rtl;text-align:right;color:var(--muted-2);font-size:10.5px;margin-top:5px;border-top:1px solid var(--border-soft);padding-top:4px}
 
 /* ---------- lists ---------- */
 .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);
@@ -418,7 +420,8 @@ nav button.on{color:var(--green)}
       <div>• نص المصحف: مشروع تنزيل (<a href="https://tanzil.net" target="_blank" rel="noopener" style="color:var(--blue)">tanzil.net</a>) عن طريق Al Quran Cloud.</div>
       <div>• التفسير: التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف.</div>
       <div>• الترجمة: Sahih International.</div>
-      <div>• قاموس الكلمات: Quran.com.</div>
+      <div>• قاموس الكلمات (إنجليزي): Quran.com.</div>
+      <div>• معاني الكلمات بالعربي: كتب غريب القرآن (السراج في بيان غريب القرآن، وكلمات القرآن، وتذكرة الأريب، والتبيان، وغريب القرآن) عن «الموسوعة القرآنية» <a href="https://quranpedia.net" target="_blank" rel="noopener" style="color:var(--blue)">quranpedia.net</a>، وأصول معاني الجذور عن «قَولات — موسوعة جذور القرءان» <a href="https://qawlat.com" target="_blank" rel="noopener" style="color:var(--blue)">qawlat.com</a> (رخصة CC BY 4.0).</div>
       <div>• الصوت: everyayah.com.</div>
       <div>• أحكام التجويد: تحفة الأطفال (الجمزوري)، والمقدمة الجزرية (ابن الجزري)، والتجويد المصور (أيمن رشدي سويد)، والبرهان في تجويد القرآن (محمد الصادق قمحاوي)، وعلامات الوقف (إسماعيل الشرقاوي، <a href="https://www.alukah.net/sharia/0/47675/" target="_blank" rel="noopener" style="color:var(--blue)">شبكة الألوكة</a>).</div>
       <div>• كل أمثلة التجويد مأخوذة حرفيًا من نص المصحف داخل التطبيق، ومع كل مثال موضعه: السورة والآية.</div>
@@ -545,6 +548,33 @@ async function data() {
   mem.all = await r.json();
   mem.quran = mem.all;
   return mem.all;
+}
+const normAr = s => s.replace(HARAKAT, '').replace(/[\u0622\u0623\u0625]/g, '\u0627')
+  .replace(/\u0671/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648')
+  .replace(/\u0626/g, '\u064A').replace(/\u0621/g, '').replace(/\s+/g, ' ').trim();
+let ARD = null, ARP = null;
+function arData() {
+  if (!ARP) ARP = fetch('./words-ar.json').then(r => r.ok ? r.json() : { a: {}, g: {}, w: {}, r: {}, roots: [] })
+    .then(d => { ARD = d; return d; }).catch(() => { ARD = { a: {}, g: {}, w: {}, r: {}, roots: [] }; return ARD; });
+  return ARP;
+}
+function arLookup(d, key, surah, ayah) {
+  if (!d) return null;
+  const cand = [key, key.replace(/^\u0627\u0644/, '')];
+  const ids = d.a && d.a[surah + ':' + ayah];
+  if (ids) {
+    for (const ph of ids.split('|')) {
+      if (cand.indexOf(ph) >= 0 || cand.indexOf(ph.replace(/^\u0627\u0644/, '')) >= 0) {
+        const g = d.g[ph];
+        if (g) return [g, 'المعنى في الآية'];
+      }
+    }
+  }
+  for (const c of cand) {
+    if (d.w && d.w[c]) return [d.w[c], 'معنى عام'];
+    if (d.r && d.r[c] != null && d.roots[d.r[c]]) return [d.roots[d.r[c]], 'أصل الكلمة'];
+  }
+  return null;
 }
 function toast(msg, ms = 2200) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -1041,15 +1071,22 @@ async function showTip(el, e) {
   const word = el.textContent;
   const key = norm(word);
   const tip = $('#tip');
+  const ay = el.closest('.ayah');
+  const aNum = ay ? +ay.dataset.a : 0;
+  let ar = null;
+  try { ar = arLookup(await arData(), normAr(word), S.surah, aNum); } catch (err) {}
   let tr = null;
-  try {
-    const w = (await data()).words;
-    const alt = k => k.replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0621/g, '');
-    tr = w[key] || w[alt(key)] || w[alt(key).replace(/^\u0627\u0644/, '')] || w[key.replace(/^\u0627\u0644/, '')] || null;
-  } catch (err) {}
-  tip.innerHTML = tr
-    ? `<b>${esc(tr)}</b><div class="ar">${esc(word)}</div>`
-    : `<b>—</b><div class="ar">${esc(word)}</div>`;
+  if (!ar) {
+    try {
+      const w = (await data()).words;
+      const alt = k => k.replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0621/g, '');
+      tr = w[key] || w[alt(key)] || w[alt(key).replace(/^\u0627\u0644/, '')] || w[key.replace(/^\u0627\u0644/, '')] || null;
+    } catch (err) {}
+  }
+  tip.innerHTML = ar
+    ? `<b>${esc(word)}</b><div class="armean">${esc(ar[0])}</div><div class="arsrc">${esc(ar[1])}</div>`
+    : (tr ? `<b>${esc(tr)}</b><div class="ar">${esc(word)}</div><div class="arsrc">المعنى بالإنجليزي — لسه من غير مصدر عربي</div>`
+           : `<b>—</b><div class="ar">${esc(word)}</div>`);
   const r = el.getBoundingClientRect();
   tip.style.display = 'block';
   const tw = tip.offsetWidth, th = tip.offsetHeight;
