@@ -210,9 +210,13 @@ main{padding:12px 12px calc(78px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .hcard{text-align:right;border-radius:16px;border:1px solid var(--border);background:var(--card);
   padding:14px;display:flex;flex-direction:column;gap:6px;min-height:108px;justify-content:center;
   transition:transform .12s,background .12s}
-.hcard.wide{grid-column:span 2}
+.hcard.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:12px;min-height:78px;padding:12px 14px}
+.hcard.wide .hic{font-size:22px;flex:none}
+.hcard .htxt{display:flex;flex-direction:column;gap:3px;flex:1;text-align:right}
+.hcard .arw{color:var(--muted-2);font-size:18px;flex:none;margin-inline-start:2px}
 .hcard.gold{background:linear-gradient(150deg,var(--gold-18),var(--card));border-color:var(--gold-40)}
-.hcard .hic{font-size:21px;line-height:1}
+.hcard .hic{font-size:22px;line-height:1}
+.hcard:not(.wide){align-items:flex-start}
 .hcard .ht{font-size:15px;font-weight:700;color:var(--text)}
 .hcard .hs{font-size:10.5px;color:var(--muted);line-height:1.7}
 .hcard:active{transform:scale(.98);background:var(--panel)}
@@ -396,8 +400,8 @@ nav button.on{color:var(--green)}
     <div class="hgrid">
       <button class="hcard wide gold" data-view="mushaf">
         <span class="hic">📖</span>
-        <span class="ht">المصحف</span>
-        <span class="hs">١١٤ سورة · قراءة واستماع وتنزيل الصوت</span>
+        <span class="htxt"><span class="ht">المصحف</span><span class="hs">١١٤ سورة · قراءة واستماع وتنزيل الصوت</span></span>
+        <span class="arw">‹</span>
       </button>
       <button class="hcard" data-view="tafsir">
         <span class="hic">📝</span>
@@ -411,13 +415,13 @@ nav button.on{color:var(--green)}
       </button>
       <button class="hcard wide" data-view="seerah">
         <span class="hic">🌙</span>
-        <span class="ht">السيرة النبوية</span>
-        <span class="hs">من المولد للوفاة — بأسلوب سهل وممتع</span>
+        <span class="htxt"><span class="ht">السيرة النبوية</span><span class="hs">من المولد للوفاة — بأسلوب سهل وممتع</span></span>
+        <span class="arw">‹</span>
       </button>
       <button class="hcard wide" data-view="settings">
         <span class="hic">⚙️</span>
-        <span class="ht">الإعدادات</span>
-        <span class="hs">حجم الخط · الصوت · المظهر</span>
+        <span class="htxt"><span class="ht">الإعدادات</span><span class="hs">حجم الخط · الصوت · المظهر</span></span>
+        <span class="arw">‹</span>
       </button>
     </div>
   </section>
@@ -780,7 +784,7 @@ function showView(v) {
   S.view = v;
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  const titles = { home: 'القرآن الكريم', mushaf: 'المصحف', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', settings: 'الإعدادات' };
+  const titles = { home: 'الرئيسية', mushaf: 'المصحف', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   window.scrollTo(0, 0);
