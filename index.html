@@ -191,10 +191,10 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .fsbar button:active{background:var(--gold-18)}
 .fsbar[hidden]{display:none}
 /* ---------- sharawi khawatir ---------- */
-.swbox{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
-.swbox .swh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.swbox .swh .n{flex:1;font-size:11.5px;font-weight:700;color:var(--gold)}
-.swbox .swh button{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:4px 9px;background:var(--panel)}
+.swbox,.tfb{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.swbox .swh,.tfb .swh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.swbox .swh .n,.tfb .swh .n{flex:1;font-size:11.5px;font-weight:700;color:var(--gold)}
+.swbox .swh button,.tfb .swh button{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:4px 9px;background:var(--panel)}
 .swtxt{font-size:var(--tsize);line-height:2.05;color:var(--text-2);text-align:right}
 .swtxt p{margin:0 0 .75em}
 .swtxt .qj{color:var(--green);font-family:'Amiri Quran',serif}
@@ -252,7 +252,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .tfnav{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--border);
   border-radius:9px;padding:9px 10px;flex:none}
 .tfname{font-size:13px;font-weight:700;color:var(--gold);margin:2px 2px 10px}
-.tfq{font-size:calc(var(--qsize) * .78);line-height:2;text-align:right;text-align-last:right;color:var(--qcolor)}
+.tfq{font-size:clamp(16px, calc(var(--qsize) * .6), 25px);line-height:1.95;text-align:right;text-align-last:right;color:var(--qcolor)}
 .qari{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
 .rbody{flex:1;overflow-y:auto;padding:10px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch}
@@ -938,11 +938,31 @@ async function swFetch(s, a) {
     return j;
   } catch (e) { return null; }
 }
+function toggleMysir(btn) {
+  const ayah = btn.closest('.ayah');
+  if (!ayah) return;
+  const open = ayah.querySelector('.tfb');
+  if (open) { open.remove(); return; }
+  const sw = ayah.querySelector('.swbox');
+  if (sw) sw.remove();
+  const a = +btn.dataset.mysir, s = +btn.dataset.tbs;
+  const txt = ((S.tafsirData || [])[s - 1] || [])[a - 1] || '';
+  const div = document.createElement('div');
+  div.className = 'tfb';
+  div.innerHTML = '<div class="swh"><span class="n">التفسير الميسر</span><button data-mclose="1">إغلاق ✕</button></div>'
+    + `<div class="ttxt">${esc(txt)}</div>`;
+  ayah.appendChild(div);
+  const cl = div.querySelector('[data-mclose]');
+  if (cl) cl.onclick = () => div.remove();
+  div.scrollIntoView({ block: 'nearest' });
+}
 async function toggleSharawi(btn) {
   const ayah = btn.closest('.ayah');
   if (!ayah) return;
   const open = ayah.querySelector('.swbox');
   if (open) { open.remove(); return; }
+  const my = ayah.querySelector('.tfb');
+  if (my) my.remove();
   const a = +btn.dataset.sw, s = +(btn.dataset.sws || S.surah);
   const label = btn.textContent;
   btn.textContent = '⏳ بجيب خواطر الشعراوي…';
@@ -1081,15 +1101,16 @@ async function renderTafsirView() {
   const s = Math.min(114, Math.max(1, +(S.settings.tafsirSurah || 1)));
   S.settings.tafsirSurah = s;
   sel.value = s;
-  const ayahs = q.surahs[s - 1], taf = q.tafsir[s - 1];
+  S.tafsirData = q.tafsir;
+  const ayahs = q.surahs[s - 1];
   let html = `<div class="tfname">سورة ${esc(q.names[s - 1])} · ${toAr(ayahs.length)} آية</div>`;
   for (let i = 0; i < ayahs.length; i++) {
     const a = i + 1;
     const bm = S.bookmarks.some(b => b.s === s && b.a === a);
     html += `<div class="ayah" id="tfa${a}">
       <div class="qtext tfq">${wordSpans(ayahs[i][0])}<span class="num">${toAr(a)}</span></div>
-      <div class="tblock"><div class="tlabel">التفسير الميسر</div><div class="ttxt">${esc(taf[i] || '')}</div></div>
       <div class="aactions">
+        <button class="chip gold" data-mysir="${a}" data-tbs="${s}">📖 التفسير الميسر</button>
         <button class="chip gold" data-sw="${a}" data-sws="${s}">📖 خواطر الشعراوي</button>
         <button class="chip ${bm ? 'on' : ''}" data-tbm="${a}" data-tbs="${s}">${bm ? '★ علامة' : '☆ علامة'}</button>
       </div></div>`;
@@ -1334,6 +1355,8 @@ function wire() {
     S.settings.tafsirSurah = Math.min(114, +(S.settings.tafsirSurah || 1) + 1); saveSettings(); renderTafsirView(); window.scrollTo(0, 0);
   };
   $('#tafsir-body').addEventListener('click', e => {
+    const my = e.target.closest('[data-mysir]');
+    if (my) { e.preventDefault(); toggleMysir(my); return; }
     const sw = e.target.closest('[data-sw]');
     if (sw) { e.preventDefault(); toggleSharawi(sw); return; }
     const bm = e.target.closest('[data-tbm]');
