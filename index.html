@@ -201,6 +201,13 @@ main{padding:12px 12px calc(78px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .swtxt .sref{color:var(--muted);font-size:.85em}
 .swsrc{margin-top:10px;font-size:10.5px;color:var(--muted-2);line-height:1.8}
 .chip.gold{color:var(--gold);border-color:var(--gold-35);background:var(--gold-10)}
+/* ---------- tafsir view ---------- */
+.tfhead{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.tfhead select{flex:1;min-width:0}
+.tfnav{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--border);
+  border-radius:9px;padding:9px 10px;flex:none}
+.tfname{font-size:13px;font-weight:700;color:var(--gold);margin:2px 2px 10px}
+.tfq{font-size:calc(var(--qsize) * .78);line-height:2;text-align:right;text-align-last:right;color:var(--qcolor)}
 .qari{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
 .rbody{flex:1;overflow-y:auto;padding:10px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch}
@@ -362,13 +369,19 @@ nav button.on{color:var(--green)}
   </section>
 
   <!-- ======== المحفوظات ======== -->
-  <section class="view" id="view-saved">
-    <div class="section-title">العلامات</div>
-    <div id="bookmarks-list"></div>
-    <div class="section-title">الصوت المتخزن على الجهاز</div>
-    <div id="audio-list"></div>
-    <div class="section-title">آخر موضع</div>
-    <div id="last-list"></div>
+  <section class="view" id="view-tafsir">
+    <div class="fsbar" id="tf-fsbar" style="margin-bottom:10px">
+      <span class="t">حجم خط التفسير</span>
+      <button data-fs="tf" data-d="-1" aria-label="تصغير الخط">A−</button>
+      <span class="v" id="tf-fsv">16</span>
+      <button data-fs="tf" data-d="1" aria-label="تكبير الخط">A+</button>
+    </div>
+    <div class="tfhead">
+      <button class="tfnav" id="tf-next">السورة اللي بعدها ›</button>
+      <select class="qari" id="tf-surah"></select>
+      <button class="tfnav" id="tf-prev">‹ السورة اللي قبلها</button>
+    </div>
+    <div id="tafsir-body"></div>
   </section>
 
   <!-- ======== البحث ======== -->
@@ -476,7 +489,7 @@ nav button.on{color:var(--green)}
 
 <nav>
   <button data-view="mushaf" class="on"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5V5.5"/></svg>المصحف</button>
-  <button data-view="saved"><svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 011 1v17l-6-4-6 4V4a1 1 0 011-1z"/></svg>المحفوظات</button>
+  <button data-view="tafsir"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h5"/><path d="M8.5 12h7"/><path d="M8.5 15.5h7"/><path d="M8.5 19h4"/></svg>التفسير</button>
   <button data-view="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>البحث</button>
   <button data-view="tajweed"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v14"/></svg>التجويد</button>
   <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 010-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 012.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 014 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>الإعدادات</button>
@@ -574,7 +587,7 @@ const S = {
   quran: null, tafsir: null, en: null, words: null,
   surah: 1, ayah: 1, mode: 'quran', playing: false, autoplay: false,
   view: 'mushaf', searchMode: 'quran', cached: new Map(), audioBytes: 0,
-  settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, color: '#ffffff', autoNext: true, theme: 'dark' }, store.get('q.settings', {})),
+  settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, tafsirSurah: 1, color: '#ffffff', autoNext: true, theme: 'dark' }, store.get('q.settings', {})),
   bookmarks: store.get('q.bookmarks', []),
   last: store.get('q.last', null)
 };
@@ -638,9 +651,10 @@ function toast(msg, ms = 2200) {
 /* ================= settings / UI sync ================= */
 function saveSettings() { store.set('q.settings', S.settings); }
 function syncFsBars() {
-  const tj = $('#tj-fsv'), tf = $('#r-fsv');
+  const tj = $('#tj-fsv'), tf = $('#r-fsv'), tfv = $('#tf-fsv');
   if (tj) tj.textContent = toAr(S.settings.fontTajweed);
   if (tf) tf.textContent = toAr(S.settings.fontTafsir);
+  if (tfv) tfv.textContent = toAr(S.settings.fontTafsir);
   const bar = $('#r-fsbar');
   if (bar) bar.hidden = !(S.mode === 'tafsir' && $('#reader').classList.contains('open'));
 }
@@ -682,11 +696,11 @@ function showView(v) {
   S.view = v;
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  const titles = { mushaf: 'القرآن الكريم', saved: 'المحفوظات', search: 'البحث', tajweed: 'أحكام التجويد', settings: 'الإعدادات' };
+  const titles = { mushaf: 'القرآن الكريم', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   window.scrollTo(0, 0);
-  if (v === 'saved') renderSaved();
+  if (v === 'tafsir') renderTafsirView();
   if (v === 'settings') refreshStorage();
   if (v === 'tajweed') renderTajweed();
 }
@@ -838,7 +852,7 @@ async function toggleSharawi(btn) {
   if (!ayah) return;
   const open = ayah.querySelector('.swbox');
   if (open) { open.remove(); return; }
-  const a = +btn.dataset.sw, s = S.surah;
+  const a = +btn.dataset.sw, s = +(btn.dataset.sws || S.surah);
   const label = btn.textContent;
   btn.textContent = '⏳ بجيب خواطر الشعراوي…';
   const j = await swFetch(s, a);
@@ -942,18 +956,47 @@ async function downloadSurahAudio() {
 }
 
 /* ================= bookmarks ================= */
-function toggleBookmark(a) {
-  const i = S.bookmarks.findIndex(b => b.s === S.surah && b.a === a);
-  if (i >= 0) S.bookmarks.splice(i, 1); else S.bookmarks.push({ s: S.surah, a, ts: Date.now() });
+function toggleBookmarkAt(s, a, btn) {
+  const i = S.bookmarks.findIndex(b => b.s === s && b.a === a);
+  if (i >= 0) S.bookmarks.splice(i, 1); else S.bookmarks.push({ s, a, ts: Date.now() });
   store.set('q.bookmarks', S.bookmarks);
-  const btn = $(`[data-bm="${a}"]`);
-  const on = S.bookmarks.some(b => b.s === S.surah && b.a === a);
+  const on = S.bookmarks.some(b => b.s === s && b.a === a);
   if (btn) { btn.classList.toggle('on', on); btn.textContent = on ? '★ علامة' : '☆ علامة'; }
   toast(on ? 'اتضافت علامة' : 'اتشالت العلامة', 1400);
+}
+function toggleBookmark(a) { toggleBookmarkAt(S.surah, a, $(`[data-bm="${a}"]`)); }
+
+/* ================= tafsir view ================= */
+async function renderTafsirView() {
+  const q = await data();
+  const sel = $('#tf-surah');
+  if (!sel) return;
+  if (sel.options.length !== 114) {
+    sel.innerHTML = q.names.map((n, i) => `<option value="${i + 1}">${toAr(i + 1)}. ${esc(n)}</option>`).join('');
+  }
+  const s = Math.min(114, Math.max(1, +(S.settings.tafsirSurah || 1)));
+  S.settings.tafsirSurah = s;
+  sel.value = s;
+  const ayahs = q.surahs[s - 1], taf = q.tafsir[s - 1];
+  let html = `<div class="tfname">سورة ${esc(q.names[s - 1])} · ${toAr(ayahs.length)} آية</div>`;
+  for (let i = 0; i < ayahs.length; i++) {
+    const a = i + 1;
+    const bm = S.bookmarks.some(b => b.s === s && b.a === a);
+    html += `<div class="ayah" id="tfa${a}">
+      <div class="qtext tfq">${wordSpans(ayahs[i][0])}<span class="num">${toAr(a)}</span></div>
+      <div class="tblock"><div class="tlabel">التفسير الميسر</div><div class="ttxt">${esc(taf[i] || '')}</div></div>
+      <div class="aactions">
+        <button class="chip gold" data-sw="${a}" data-sws="${s}">📖 خواطر الشعراوي</button>
+        <button class="chip ${bm ? 'on' : ''}" data-tbm="${a}" data-tbs="${s}">${bm ? '★ علامة' : '☆ علامة'}</button>
+      </div></div>`;
+  }
+  $('#tafsir-body').innerHTML = html;
+  syncFsBars();
 }
 async function renderSaved() {
   const q = await data();
   const list = $('#bookmarks-list');
+  if (!list) return;
   if (!S.bookmarks.length) list.innerHTML = '<div class="empty">مفيش علامات لسه.<br>افتح أي سورة ودوس ☆ علامة تحت الآية.</div>';
   else list.innerHTML = S.bookmarks.slice().reverse().map(b => {
     const txt = (q.surahs[b.s - 1][b.a - 1] || [''])[0].slice(0, 70);
@@ -1176,6 +1219,21 @@ function wire() {
     const v = $('#q').value; if (v) doSearch(v);
   });
   $('#tjq').oninput = e => renderTajweed(e.target.value);
+
+  // tafsir view
+  $('#tf-surah').onchange = e => { S.settings.tafsirSurah = +e.target.value; saveSettings(); renderTafsirView(); };
+  $('#tf-prev').onclick = () => {
+    S.settings.tafsirSurah = Math.max(1, +(S.settings.tafsirSurah || 1) - 1); saveSettings(); renderTafsirView(); window.scrollTo(0, 0);
+  };
+  $('#tf-next').onclick = () => {
+    S.settings.tafsirSurah = Math.min(114, +(S.settings.tafsirSurah || 1) + 1); saveSettings(); renderTafsirView(); window.scrollTo(0, 0);
+  };
+  $('#tafsir-body').addEventListener('click', e => {
+    const sw = e.target.closest('[data-sw]');
+    if (sw) { e.preventDefault(); toggleSharawi(sw); return; }
+    const bm = e.target.closest('[data-tbm]');
+    if (bm) { toggleBookmarkAt(+bm.dataset.tbs, +bm.dataset.tbm, bm); }
+  });
 
   // colors
   $('#colors').innerHTML = ['#ffffff', '#facc15', '#22c55e', '#38bdf8', '#fca5a5'].map(c =>
