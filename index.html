@@ -190,6 +190,17 @@ main{padding:12px 12px calc(78px + var(--safe-b)) 12px;max-width:760px;margin:0 
   color:var(--gold);font-weight:700;font-size:15px;line-height:1;display:grid;place-items:center;flex:none}
 .fsbar button:active{background:var(--gold-18)}
 .fsbar[hidden]{display:none}
+/* ---------- sharawi khawatir ---------- */
+.swbox{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.swbox .swh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.swbox .swh .n{flex:1;font-size:11.5px;font-weight:700;color:var(--gold)}
+.swbox .swh button{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:4px 9px;background:var(--panel)}
+.swtxt{font-size:var(--tsize);line-height:2.05;color:var(--text-2);text-align:right}
+.swtxt p{margin:0 0 .75em}
+.swtxt .qj{color:var(--green);font-family:'Amiri Quran',serif}
+.swtxt .sref{color:var(--muted);font-size:.85em}
+.swsrc{margin-top:10px;font-size:10.5px;color:var(--muted-2);line-height:1.8}
+.chip.gold{color:var(--gold);border-color:var(--gold-35);background:var(--gold-10)}
 .qari{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
 .rbody{flex:1;overflow-y:auto;padding:10px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch}
@@ -442,6 +453,7 @@ nav button.on{color:var(--green)}
     <div class="about" style="text-align:right;line-height:2.1">
       <div>• نص المصحف: مشروع تنزيل (<a href="https://tanzil.net" target="_blank" rel="noopener" style="color:var(--blue)">tanzil.net</a>) عن طريق Al Quran Cloud.</div>
       <div>• التفسير: التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف.</div>
+      <div>• خواطر الشعراوي: تُحمَّل عند الطلب من «الموسوعة القرآنية» <a href="https://quranpedia.net" target="_blank" rel="noopener" style="color:var(--blue)">quranpedia.net</a> (طبعة مطابع أخبار اليوم ١٩٩١، وتقف عند سورة الأحزاب)، وتُخزَّن على الجهاز بعد أول فتح.</div>
       <div>• الترجمة: Sahih International.</div>
       <div>• قاموس الكلمات (إنجليزي): Quran.com.</div>
       <div>• معاني الكلمات بالعربي: كتب غريب القرآن (السراج في بيان غريب القرآن، وكلمات القرآن، وتذكرة الأريب، والتبيان، وغريب القرآن) عن «الموسوعة القرآنية» <a href="https://quranpedia.net" target="_blank" rel="noopener" style="color:var(--blue)">quranpedia.net</a>، وأصول معاني الجذور عن «قَولات — موسوعة جذور القرءان» <a href="https://qawlat.com" target="_blank" rel="noopener" style="color:var(--blue)">qawlat.com</a> (رخصة CC BY 4.0).</div>
@@ -782,6 +794,7 @@ async function renderReader() {
         <button class="chip" data-play="${i + 1}">▶ استماع</button>
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         <button class="chip" data-dl-ayah="${i + 1}">⤓ نزّل الآية</button>
+        ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
       </div></div>`;
   }
   $('#r-body').innerHTML = html;
@@ -793,6 +806,61 @@ async function renderReader() {
   S.last = { s: S.surah, a: S.ayah }; store.set('q.last', S.last);
   syncFsBars();
   renderContinue();
+}
+
+/* ================= sharawi khawatir ================= */
+const SW_CACHE = 'quran-sharawi-v1';
+const SW_BOOK = 18;
+const swUrl = (s, a) => `https://api.quranpedia.net/v1/ayah/${s}/${a}/book/${SW_BOOK}`;
+function swClean(t) {
+  return esc(t)
+    .replace(/&lt;span class=&quot;book-ayah[^&]*&quot;&gt;/g, '<span class="qj">')
+    .replace(/&lt;span class=&quot;surah-ref&quot;&gt;/g, '<span class="sref">')
+    .replace(/&lt;br\s*\/?&gt;/g, '<br>')
+    .replace(/&lt;\/span&gt;/g, '</span>')
+    .replace(/\r\n?/g, '\n');
+}
+async function swFetch(s, a) {
+  const key = swUrl(s, a);
+  try {
+    const c = await caches.open(SW_CACHE);
+    const hit = await c.match(key);
+    if (hit) return await hit.json();
+    const r = await fetch(key, { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    c.put(key, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
+    return j;
+  } catch (e) { return null; }
+}
+async function toggleSharawi(btn) {
+  const ayah = btn.closest('.ayah');
+  if (!ayah) return;
+  const open = ayah.querySelector('.swbox');
+  if (open) { open.remove(); return; }
+  const a = +btn.dataset.sw, s = S.surah;
+  const label = btn.textContent;
+  btn.textContent = '⏳ بجيب خواطر الشعراوي…';
+  const j = await swFetch(s, a);
+  btn.textContent = label;
+  if (!j) { toast('مش قادر يجيب خواطر الشعراوي. اتأكد من النت وجرب تاني.'); return; }
+  const items = (j.content || []).filter(x => (x.text || '').trim());
+  const div = document.createElement('div');
+  div.className = 'swbox';
+  if (!items.length) {
+    div.innerHTML = '<div class="swh"><span class="n">خواطر الشعراوي</span><button data-swclose="1">إغلاق ✕</button></div>'
+      + '<div class="swtxt"><p>الخواطر المنشورة للشيخ الشعراوي بتقف عند سورة الأحزاب، فمفيش كلام للشيخ عن الآية دي.</p></div>';
+  } else {
+    const body = items.map(x => swClean(x.text || '').split('\n').map(t => t.trim()).filter(Boolean).map(t => `<p>${t}</p>`).join('')).join('');
+    const part = items[0].part;
+    div.innerHTML = '<div class="swh"><span class="n">خواطر الشعراوي</span><button data-swclose="1">إغلاق ✕</button></div>'
+      + `<div class="swtxt">${body}</div>`
+      + `<div class="swsrc">من كتاب «خواطر الشعراوي حول القرآن الكريم» — مطابع أخبار اليوم، ١٩٩١${part ? '، الجزء ' + toAr(part) : ''} · المصدر الرقمي: الموسوعة القرآنية quranpedia.net</div>`;
+  }
+  ayah.appendChild(div);
+  const cl = div.querySelector('[data-swclose]');
+  if (cl) cl.onclick = () => div.remove();
+  div.scrollIntoView({ block: 'nearest' });
 }
 
 /* ================= audio ================= */
@@ -1073,6 +1141,10 @@ function wire() {
     if (ay && !e.target.closest('.aactions')) { playAyah(+ay.dataset.a); }
   });
 
+  $('#r-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-sw]');
+    if (b) { e.preventDefault(); toggleSharawi(b); }
+  });
   $('#r-back').onclick = () => { aud.pause(); S.playing = false; $('#r-play').textContent = '▶'; location.hash = '#/mushaf'; };
   $('#r-play').onclick = togglePlay;
   $('#r-dl').onclick = downloadSurahAudio;
