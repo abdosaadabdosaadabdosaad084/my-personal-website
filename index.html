@@ -1018,6 +1018,42 @@ function togglePlay() {
   else playAyah(S.ayah || 1);
 }
 
+/* ---------- وقف الصوت لما التطبيق يخرج، والرجوع لنفس المكان ---------- */
+function pauseInBackground() {
+  if (!aud || !aud.src || aud.paused) return;
+  S.bg = { s: S.surah, a: S.ayah, t: aud.currentTime || 0, ts: Date.now() };
+  try { store.set('q.audiopos', S.bg); } catch (e) {}
+  aud.pause();
+  S.playing = false;
+  const pb = $('#r-play'); if (pb) pb.textContent = '▶';
+  $$('#r-body .ayah').forEach(el => el.classList.remove('playing'));
+}
+function resumeFromBackground() {
+  const p = S.bg || store.get('q.audiopos', null);
+  S.bg = null;
+  if (!p || !p.s || !p.a) return;
+  const reader = $('#reader');
+  if (!reader || !reader.classList.contains('open') || S.surah !== p.s) return;
+  S.ayah = p.a;
+  const el = $('#a' + p.a);
+  if (el) el.scrollIntoView({ block: 'center' });
+  const fresh = (Date.now() - (p.ts || 0)) < 10 * 60 * 1000;
+  if (!fresh) { toast('وقفت عند الآية ' + toAr(p.a) + ' — دوس ▶ عشان تكمّل', 3200); return; }
+  aud.src = ayahUrl(S.settings.reciter, p.s, p.a);
+  aud.addEventListener('loadedmetadata', () => { try { aud.currentTime = p.t || 0; } catch (e) {} }, { once: true });
+  aud.play().then(() => {
+    S.playing = true;
+    const pb = $('#r-play'); if (pb) pb.textContent = '⏸';
+    highlight(p.a);
+    toast('كمّلت من الآية ' + toAr(p.a) + ' من نفس المكان', 2600);
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') pauseInBackground();
+  else resumeFromBackground();
+});
+window.addEventListener('pagehide', pauseInBackground);
+
 /* ---------- offline audio ---------- */
 async function cacheOne(url) {
   try {
