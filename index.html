@@ -589,16 +589,9 @@ nav button.on{color:var(--green)}
     </div>
     <div class="seg" id="r-seg">
       <button data-mode="quran" class="on">مصحف</button>
-      <button data-mode="tafsir">تفسير</button>
       <button data-mode="en">English</button>
     </div>
     <select class="qari" id="r-qari"></select>
-    <div class="fsbar" id="r-fsbar" hidden>
-      <span class="t">حجم خط التفسير</span>
-      <button data-fs="tf" data-d="-1" aria-label="تصغير الخط">A−</button>
-      <span class="v" id="r-fsv">16</span>
-      <button data-fs="tf" data-d="1" aria-label="تكبير الخط">A+</button>
-    </div>
   </div>
   <div class="rbody" id="r-body"></div>
 </div>
@@ -873,8 +866,8 @@ async function renderReader() {
   $('#r-sub').textContent = toAr(ayahs.length) + ' آية · الجزء ' + toAr(ayahs[0][2]) + ' · الصفحة ' + toAr(ayahs[0][1]);
   $$('#r-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
 
+  if (S.mode === 'tafsir') S.mode = 'quran';
   let extra = null;
-  if (S.mode === 'tafsir') extra = (await data()).tafsir[s - 1];
   if (S.mode === 'en') extra = (await data()).en[s - 1];
 
   let html = '';
