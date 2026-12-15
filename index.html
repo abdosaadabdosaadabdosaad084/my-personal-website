@@ -410,6 +410,13 @@ nav button.on{color:var(--green)}
 .name-tile{display:grid;align-content:center;gap:6px;text-align:center;min-height:96px;padding:12px 6px;border:1px solid #ffffff36;border-radius:15px;color:#fff5df;background:linear-gradient(148deg,hsl(var(--h) 38% 16%),hsl(var(--h) 32% 27%))}
 .name-tile b{font:700 var(--nmsize)/1.6 'Tajawal','Amiri Quran',sans-serif}
 .name-tile a{color:#ffe4a4;text-decoration:underline;font-size:12px}
+
+.names-credit a{color:var(--blue);text-decoration:underline}
+.name-tile{min-height:132px;padding:10px 7px;align-content:start;justify-items:center;overflow-wrap:anywhere}
+.name-tile .name-play{font-size:13px;border:1px solid #fff4;border-radius:9px;padding:7px 12px;color:#ffe4a4;background:#0002;min-height:36px}
+.name-tile .name-play.is-playing{background:#ffe4a4;color:#251e13}
+.name-tile .name-attrib{display:block;color:#ffeedbb4;font-size:10px;line-height:1.5;min-height:16px}
+.name-tile .name-attrib a{font-size:inherit}
 </style>
 </head>
 <body>
@@ -461,7 +468,7 @@ nav button.on{color:var(--green)}
       </button>
       <button class="hcard wide" data-view="names">
         <span class="hic" aria-hidden="true">✦</span>
-        <span class="htxt"><span class="ht">أسماء الله الحسنى</span><span class="hs">أسماء وردت في سورة الحشر</span></span><span class="arw" aria-hidden="true">‹</span>
+        <span class="htxt"><span class="ht">أسماء الله الحسنى</span><span class="hs">أسماء من القرآن والسنة مع دليل كل اسم</span></span><span class="arw" aria-hidden="true">‹</span>
       </button>
       <button class="hcard wide" data-view="settings">
         <span class="hic">⚙️</span>
@@ -565,7 +572,9 @@ nav button.on{color:var(--green)}
       <span class="v" data-fsv="nm" aria-live="polite"></span>
       <button data-fs="nm" data-d="1" aria-label="تكبير خط الأسماء">A+</button>
     </div>
-    <p class="source-note">أسماء من سورة الحشر (٢٢–٢٤). دي مختارات من الآيات، مش حصر لكل الأسماء الحسنى.</p>
+    <p class="source-note"><span id="names-count"></span> من القرآن والسنة الصحيحة، مع دليل كل اسم. القائمة ليست حصرًا، ولا ننسب ترتيبها للنبي ﷺ.</p>
+    <div class="searchbox"><input id="names-query" type="search" aria-label="ابحث عن اسم" placeholder="ابحث عن اسم"></div>
+    <p class="source-note names-credit"><span id="names-audio-count"></span>. التسجيلات من <a href="https://commons.wikimedia.org/wiki/Category:Arabic_pronunciation_of_names_of_God_in_Islam" target="_blank" rel="noopener noreferrer">ويكيميديا كومنز</a>؛ بجوار كل صوت اسم صاحبه وترخيصه. حوّلنا الملفات إلى MP3 من غير تغيير في النطق. مرجع الاختيار: <a href="https://shamela.ws/book/8874/19" target="_blank" rel="noopener noreferrer">القواعد المثلى، ابن عثيمين</a>.</p>
     <div id="names-grid"></div>
   </section>
   <section class="view" id="view-settings">
@@ -855,7 +864,7 @@ function fillReciters() {
 }
 
 const HADITH_SELECTION = [["bukhari", "1", "https://sunnah.com/bukhari:1", "حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ، قَالَ حَدَّثَنَا سُفْيَانُ، قَالَ حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الأَنْصَارِيُّ، قَالَ أَخْبَرَنِي مُحَمَّدُ بْنُ إِبْرَاهِيمَ التَّيْمِيُّ، أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ، يَقُولُ سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ ـ رضى الله عنه ـ عَلَى الْمِنْبَرِ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ \" إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ \"."], ["bukhari", "13", "https://sunnah.com/bukhari:13", "حَدَّثَنَا مُسَدَّدٌ، قَالَ حَدَّثَنَا يَحْيَى، عَنْ شُعْبَةَ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم."], ["bukhari", "2736", "https://sunnah.com/bukhari:2736", "حَدَّثَنَا أَبُو الْيَمَانِ، أَخْبَرَنَا شُعَيْبٌ، حَدَّثَنَا أَبُو الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ \" إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمَا مِائَةً إِلاَّ وَاحِدًا مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ \"."], ["muslim", "223", "https://sunnah.com/muslim:223", "حَدَّثَنَا إِسْحَاقُ بْنُ مَنْصُورٍ، حَدَّثَنَا حَبَّانُ بْنُ هِلاَلٍ، حَدَّثَنَا أَبَانٌ، حَدَّثَنَا يَحْيَى، أَنَّ زَيْدًا، حَدَّثَهُ أَنَّ أَبَا سَلاَّمٍ حَدَّثَهُ عَنْ أَبِي مَالِكٍ الأَشْعَرِيِّ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم \" الطُّهُورُ شَطْرُ الإِيمَانِ وَالْحَمْدُ لِلَّهِ تَمْلأُ الْمِيزَانَ . وَسُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ تَمْلآنِ - أَوْ تَمْلأُ - مَا بَيْنَ السَّمَوَاتِ وَالأَرْضِ وَالصَّلاَةُ نُورٌ وَالصَّدَقَةُ بُرْهَانٌ وَالصَّبْرُ ضِيَاءٌ وَالْقُرْآنُ حُجَّةٌ لَكَ أَوْ عَلَيْكَ كُلُّ النَّاسِ يَغْدُو فَبَائِعٌ نَفْسَهُ فَمُعْتِقُهَا أَوْ مُوبِقُهَا \" ."], ["muslim", "2588", "https://sunnah.com/muslim:2588", "حَدَّثَنَا يَحْيَى بْنُ أَيُّوبَ، وَقُتَيْبَةُ، وَابْنُ، حُجْرٍ قَالُوا حَدَّثَنَا إِسْمَاعِيلُ، - وَهُوَ ابْنُ جَعْفَرٍ - عَنِ الْعَلاَءِ، عَنْ أَبِيهِ، عَنْ أَبِي هُرَيْرَةَ، عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ \" مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ وَمَا زَادَ اللَّهُ عَبْدًا بِعَفْوٍ إِلاَّ عِزًّا وَمَا تَوَاضَعَ أَحَدٌ لِلَّهِ إِلاَّ رَفَعَهُ اللَّهُ \" ."], ["muslim", "2699a", "https://sunnah.com/muslim:2699a", "حَدَّثَنَا يَحْيَى بْنُ يَحْيَى التَّمِيمِيُّ، وَأَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ وَمُحَمَّدُ بْنُ الْعَلاَءِ الْهَمْدَانِيُّ - وَاللَّفْظُ لِيَحْيَى - قَالَ يَحْيَى أَخْبَرَنَا وَقَالَ الآخَرَانِ، حَدَّثَنَا أَبُو مُعَاوِيَةَ، عَنِ الأَعْمَشِ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم \" مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ الْقِيَامَةِ وَمَنْ يَسَّرَ عَلَى مُعْسِرٍ يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالآخِرَةِ وَمَنْ سَتَرَ مُسْلِمًا سَتَرَهُ اللَّهُ فِي الدُّنْيَا وَالآخِرَةِ وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ وَمَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ وَمَا اجْتَمَعَ قَوْمٌ فِي بَيْتٍ مِنْ بُيُوتِ اللَّهِ يَتْلُونَ كِتَابَ اللَّهِ وَيَتَدَارَسُونَهُ بَيْنَهُمْ إِلاَّ نَزَلَتْ عَلَيْهِمُ السَّكِينَةُ وَغَشِيَتْهُمُ الرَّحْمَةُ وَحَفَّتْهُمُ الْمَلاَئِكَةُ وَذَكَرَهُمُ اللَّهُ فِيمَنْ عِنْدَهُ وَمَنْ بَطَّأَ بِهِ عَمَلُهُ لَمْ يُسْرِعْ بِهِ نَسَبُهُ \"  ."], ["bukhari", "5027", "https://sunnah.com/bukhari:5027", "حَدَّثَنَا حَجَّاجُ بْنُ مِنْهَالٍ، حَدَّثَنَا شُعْبَةُ، قَالَ أَخْبَرَنِي عَلْقَمَةُ بْنُ مَرْثَدٍ، سَمِعْتُ سَعْدَ بْنَ عُبَيْدَةَ، عَنْ أَبِي عَبْدِ الرَّحْمَنِ السُّلَمِيِّ، عَنْ عُثْمَانَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ \" خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ \" . قَالَ وَأَقْرَأَ أَبُو عَبْدِ الرَّحْمَنِ فِي إِمْرَةِ عُثْمَانَ حَتَّى كَانَ الْحَجَّاجُ، قَالَ وَذَاكَ الَّذِي أَقْعَدَنِي مَقْعَدِي هَذَا."], ["bukhari", "6018", "https://sunnah.com/bukhari:6018", "حَدَّثَنَا قُتَيْبَةُ بْنُ سَعِيدٍ، حَدَّثَنَا أَبُو الأَحْوَصِ، عَنْ أَبِي حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم \" مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلاَ يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ \"."], ["muslim", "91a", "https://sunnah.com/muslim:91a", "وَحَدَّثَنَا مُحَمَّدُ بْنُ الْمُثَنَّى، وَمُحَمَّدُ بْنُ بَشَّارٍ، وَإِبْرَاهِيمُ بْنُ دِينَارٍ، جَمِيعًا عَنْ يَحْيَى بْنِ حَمَّادٍ، - قَالَ ابْنُ الْمُثَنَّى حَدَّثَنِي يَحْيَى بْنُ حَمَّادٍ، - أَخْبَرَنَا شُعْبَةُ، عَنْ أَبَانَ بْنِ تَغْلِبَ، عَنْ فُضَيْلٍ الْفُقَيْمِيِّ، عَنْ إِبْرَاهِيمَ النَّخَعِيِّ، عَنْ عَلْقَمَةَ، عَنْ عَبْدِ اللَّهِ بْنِ مَسْعُودٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ \" لاَ يَدْخُلُ الْجَنَّةَ مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ ذَرَّةٍ مِنْ كِبْرٍ \" . قَالَ رَجُلٌ إِنَّ الرَّجُلَ يُحِبُّ أَنْ يَكُونَ ثَوْبُهُ حَسَنًا وَنَعْلُهُ حَسَنَةً . قَالَ \" إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ الْكِبْرُ بَطَرُ الْحَقِّ وَغَمْطُ النَّاسِ \" ."]];
-const NAMES_SELECTION = [["الله", 22], ["الرَّحْمَٰن", 22], ["الرَّحِيم", 22], ["الْمَلِك", 23], ["الْقُدُّوس", 23], ["السَّلَام", 23], ["الْمُؤْمِن", 23], ["الْمُهَيْمِن", 23], ["الْعَزِيز", 23], ["الْجَبَّار", 23], ["الْمُتَكَبِّر", 23], ["الْخَالِق", 24], ["الْبَارِئ", 24], ["الْمُصَوِّر", 24], ["الْحَكِيم", 24]];
+const NAMES_SELECTION = [["الله","الحشر: 22","#/surah/59/22",["Allah","https://commons.wikimedia.org/wiki/File:Ar-Allah.oga","Hakeem.gadi","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"]],["الرَّحْمَٰن","الحشر: 22","#/surah/59/22",["01","https://commons.wikimedia.org/wiki/File:01-ar-rahman.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الرَّحِيم","الحشر: 22","#/surah/59/22",["02","https://commons.wikimedia.org/wiki/File:02-ar-rahim.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْمَلِك","الحشر: 23","#/surah/59/23",["03","https://commons.wikimedia.org/wiki/File:03-al-malik.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْقُدُّوس","الحشر: 23","#/surah/59/23",["04","https://commons.wikimedia.org/wiki/File:04-al-quddus.ogg","Eesa Inoon","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["السَّلَام","الحشر: 23","#/surah/59/23",["05","https://commons.wikimedia.org/wiki/File:05-as-salam.ogg","Eesa Inoon","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْمُؤْمِن","الحشر: 23","#/surah/59/23",["06","https://commons.wikimedia.org/wiki/File:06-al-mumin.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْمُهَيْمِن","الحشر: 23","#/surah/59/23",["07","https://commons.wikimedia.org/wiki/File:07-al-muhaymin.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْعَزِيز","الحشر: 23","#/surah/59/23",["08","https://commons.wikimedia.org/wiki/File:08-al-aziz.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْجَبَّار","الحشر: 23","#/surah/59/23",["09","https://commons.wikimedia.org/wiki/File:09-al-jabbar.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْمُتَكَبِّر","الحشر: 23","#/surah/59/23",["10","https://commons.wikimedia.org/wiki/File:10-al-mutakabbir.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْخَالِق","الحشر: 24","#/surah/59/24",["11","https://commons.wikimedia.org/wiki/File:11-al-khaliq.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْبَارِئ","الحشر: 24","#/surah/59/24",["12","https://commons.wikimedia.org/wiki/File:12-al-bari.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْمُصَوِّر","الحشر: 24","#/surah/59/24",["13","https://commons.wikimedia.org/wiki/File:13-al-musawwir.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْغَفَّار","طه: 82","#/surah/20/82",["14","https://commons.wikimedia.org/wiki/File:14-al-ghaffar.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْقَهَّار","الرعد: 16","#/surah/13/16",["15","https://commons.wikimedia.org/wiki/File:15-al-qahhar.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْوَهَّاب","آل عمران: 8","#/surah/3/8",["16","https://commons.wikimedia.org/wiki/File:16-al-wahhab.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الرَّزَّاق","الذاريات: 58","#/surah/51/58",null],["الْفَتَّاح","سبأ: 26","#/surah/34/26",["18","https://commons.wikimedia.org/wiki/File:18-al-fattah.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْعَلِيم","سبأ: 26","#/surah/34/26",null],["الْقَابِض","أبو داود: 3451","https://sunnah.com/abudawud:3451",null],["الْبَاسِط","أبو داود: 3451","https://sunnah.com/abudawud:3451",null],["السَّمِيع","الشورى: 11","#/surah/42/11",null],["الْبَصِير","الشورى: 11","#/surah/42/11",null],["الْحَكَم","أبو داود: 4955","https://sunnah.com/abudawud:4955",null],["اللَّطِيف","الملك: 14","#/surah/67/14",null],["الْخَبِير","الملك: 14","#/surah/67/14",null],["الْحَلِيم","الإسراء: 44","#/surah/17/44",null],["الْعَظِيم","البقرة: 255","#/surah/2/255",null],["الْغَفُور","فاطر: 30","#/surah/35/30",null],["الشَّكُور","فاطر: 30","#/surah/35/30",["35","https://commons.wikimedia.org/wiki/File:35-ash-shakur.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْعَلِيّ","البقرة: 255","#/surah/2/255",null],["الْحَفِيظ","هود: 57","#/surah/11/57",null],["الْمُقِيت","النساء: 85","#/surah/4/85",null],["الْحَسِيب","النساء: 86","#/surah/4/86",null],["الرَّقِيب","النساء: 1","#/surah/4/1",null],["الْمُجِيب","هود: 61","#/surah/11/61",null],["الْوَاسِع","البقرة: 115","#/surah/2/115",null],["الْحَكِيم","الحشر: 24","#/surah/59/24",null],["الْوَدُود","البروج: 14","#/surah/85/14",null],["الْمَجِيد","البروج: 15","#/surah/85/15",["48","https://commons.wikimedia.org/wiki/File:48-al-majid.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الشَّهِيد","النساء: 79","#/surah/4/79",null],["الْحَقّ","الحج: 6","#/surah/22/6",null],["الْوَكِيل","آل عمران: 173","#/surah/3/173",null],["الْقَوِيّ","الحج: 40","#/surah/22/40",null],["الْمَتِين","الذاريات: 58","#/surah/51/58",null],["الْوَلِيّ","الشورى: 28","#/surah/42/28",null],["الْحَمِيد","الشورى: 28","#/surah/42/28",null],["الْحَيّ","البقرة: 255","#/surah/2/255",["62","https://commons.wikimedia.org/wiki/File:62-al-hayy.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْقَيُّوم","البقرة: 255","#/surah/2/255",null],["الْوَاحِد","الرعد: 16","#/surah/13/16",null],["الْأَحَد","الإخلاص: 1","#/surah/112/1",null],["الصَّمَد","الإخلاص: 2","#/surah/112/2",null],["الْقَادِر","الأنعام: 65","#/surah/6/65",null],["الْمُقْتَدِر","القمر: 55","#/surah/54/55",null],["الْمُقَدِّم","صحيح مسلم: 771a","https://sunnah.com/muslim:771a",null],["الْمُؤَخِّر","صحيح مسلم: 771a","https://sunnah.com/muslim:771a",null],["الْأَوَّل","الحديد: 3","#/surah/57/3",null],["الْآخِر","الحديد: 3","#/surah/57/3",null],["الظَّاهِر","الحديد: 3","#/surah/57/3",["75","https://commons.wikimedia.org/wiki/File:75-az-zahir.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْبَاطِن","الحديد: 3","#/surah/57/3",null],["الْمُتَعَال","الرعد: 9","#/surah/13/9",null],["الْبَرّ","الطور: 28","#/surah/52/28",null],["التَّوَّاب","البقرة: 37","#/surah/2/37",null],["الْعَفُوّ","النساء: 99","#/surah/4/99",null],["الرَّؤُوف","التوبة: 117","#/surah/9/117",null],["مَالِكُ الْمُلْك","آل عمران: 26","#/surah/3/26",null],["ذُو الْجَلَالِ وَالْإِكْرَام","الرحمن: 27","#/surah/55/27",null],["الْغَنِيّ","فاطر: 15","#/surah/35/15",["88","https://commons.wikimedia.org/wiki/File:88-al-ghani.ogg","Mohammed Sadiq","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]],["الْوَارِث","الحجر: 23","#/surah/15/23",null],["الْأَعْلَى","الأعلى: 1","#/surah/87/1",null],["الْأَكْرَم","العلق: 3","#/surah/96/3",null],["الْإِلَٰه","البقرة: 163","#/surah/2/163",null],["الْحَافِظ","يوسف: 64","#/surah/12/64",null],["الْمُبِين","النور: 25","#/surah/24/25",null],["الْخَلَّاق","الحجر: 86","#/surah/15/86",null],["الشَّاكِر","البقرة: 158","#/surah/2/158",null],["الْعَالِم","الحشر: 22","#/surah/59/22",null],["الْقَاهِر","الأنعام: 18","#/surah/6/18",null],["الْقَدِير","الروم: 54","#/surah/30/54",null],["الْقَرِيب","هود: 61","#/surah/11/61",null],["الْكَبِير","الرعد: 9","#/surah/13/9",null],["الْكَرِيم","الانفطار: 6","#/surah/82/6",null],["الْمُحِيط","فصلت: 54","#/surah/41/54",null],["الْمَلِيك","القمر: 55","#/surah/54/55",null],["الْمَوْلَى","الأنفال: 40","#/surah/8/40",null],["النَّصِير","الأنفال: 40","#/surah/8/40",null],["الْجَمِيل","صحيح مسلم: 91a","https://sunnah.com/muslim:91a",null],["الطَّيِّب","صحيح مسلم: 1015","https://sunnah.com/muslim:1015",null],["الرَّفِيق","صحيح مسلم: 2593","https://sunnah.com/muslim:2593",null],["الشَّافِي","صحيح البخاري: 5743","https://sunnah.com/bukhari:5743",null],["الْوِتْر","صحيح مسلم: 2677a","https://sunnah.com/muslim:2677a",null],["السُّبُّوح","صحيح مسلم: 487","https://sunnah.com/muslim:487",null],["الْمُعْطِي","صحيح البخاري: 3116","https://sunnah.com/bukhari:3116",null],["الْمَنَّان","أبو داود: 1495","https://sunnah.com/abudawud:1495",null],["الْحَيِيّ","أبو داود: 4012","https://sunnah.com/abudawud:4012",null],["السَّيِّد","أبو داود: 4806","https://sunnah.com/abudawud:4806",null]];
 let hadithBook = '';
 function hadithNorm(value) {
   return value.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا')
@@ -866,9 +875,55 @@ function renderHadith() {
   const matches = HADITH_SELECTION.filter(([book,num,url,text])=> (!hadithBook || hadithBook===book) && (!term || num.includes(term) || hadithNorm(text).includes(term)));
   $('#hadith-list').innerHTML = matches.map(([book,num,url,text])=>`<article class="hadith-entry"><h2>${book==='bukhari'?'صحيح البخاري':'صحيح مسلم'} · رقم <bdi>${num}</bdi> · صحيح</h2><p>${esc(text)}</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">اقرأ في المصدر (Sunnah.com)</a></article>`).join('') || '<p class="source-note">مفيش نتيجة مطابقة.</p>';
 }
+const namesAudio = new Audio();
+namesAudio.preload = 'none';
+let activeName = null, namesEpoch = 0, namesPack = null, namesPackLoad = null;
+function loadNamesPack() {
+  if (namesPack) return Promise.resolve(namesPack);
+  if (!namesPackLoad) namesPackLoad = fetch('./names-audio-v1.json').then(r => {
+    if (!r.ok) throw new Error('Audio file unavailable');
+    return r.json();
+  }).then(p => namesPack = p).catch(err => { namesPackLoad = null; throw err; });
+  return namesPackLoad;
+}
+function stopNameAudio() {
+  ++namesEpoch;
+  namesAudio.pause();
+  if (activeName) { activeName.classList.remove('is-playing'); activeName.textContent='▶ استماع'; activeName.setAttribute('aria-pressed','false'); }
+  activeName = null;
+}
+namesAudio.addEventListener('ended', stopNameAudio);
+async function playName(index,button) {
+  const clip = NAMES_SELECTION[index]?.[3];
+  if (!clip) return;
+  if (activeName === button) { stopNameAudio(); return; }
+  stopNameAudio();
+  const epoch = namesEpoch;
+  activeName = button;
+  button.classList.add('is-playing'); button.textContent='إيقاف'; button.setAttribute('aria-pressed','true');
+  try {
+    const pack = namesPack || await loadNamesPack();
+    if (epoch !== namesEpoch) return;
+    if (typeof pack[clip[0]] !== 'string') throw new Error('Track not available');
+    namesAudio.src='data:audio/mpeg;base64,'+pack[clip[0]];
+    await namesAudio.play();
+  } catch (err) { if (epoch !== namesEpoch) return; stopNameAudio(); toast('الصوت مش متاح دلوقتي. جرّب تاني أو افتح رابط التسجيل.'); }
+}
 function renderNames() {
-  const grid = $('#names-grid'); if (grid.childElementCount) return;
-  grid.innerHTML = NAMES_SELECTION.map(([name,verse],i)=>`<article class="name-tile" style="--h:${(i*137.508)%360}"><b>${esc(name)}</b><a href="https://quran.com/ar/al-hashr/${verse}" target="_blank" rel="noopener noreferrer">الحشر: ${toAr(verse)}</a></article>`).join('');
+  loadNamesPack().catch(()=>{});
+  const grid = $('#names-grid'), term = hadithNorm($('#names-query').value);
+  $('#names-count').textContent = toAr(NAMES_SELECTION.length) + ' اسمًا مختارًا';
+  $('#names-audio-count').textContent = 'التسجيلات المتاحة حاليًا: ' + toAr(NAMES_SELECTION.filter(row=>row[3]).length);
+  const matches = NAMES_SELECTION.map((row,i)=>[row,i]).filter(([[name],i])=>!term||hadithNorm(name).includes(term));
+  const t = ' target="_blank" rel="noopener noreferrer"';
+  grid.innerHTML = matches.map(([[name,label,href,clip],i])=>{
+    const external = href.startsWith('https:') ? t : '';
+    const cite = label.replace(/\d+/g,toAr);
+    return `<article class="name-tile" style="--h:${(i*137.508)%360}"><b>${esc(name)}</b><a class="name-proof" href="${esc(href)}"${external}>${esc(cite)}</a>
+      ${clip ? `<button type="button" class="name-play" aria-label="استمع إلى ${esc(name)}" aria-pressed="false" data-name-play="${i}">▶ استماع</button>
+        <small class="name-attrib"><a href="${esc(clip[1])}"${t}>${esc(clip[2])}</a> · <a href="${esc(clip[4])}"${t}>${esc(clip[3])}</a></small>`
+      : '<small class="name-attrib">التسجيل غير متاح حاليًا</small>'}</article>`;
+  }).join('') || '<p class="source-note">مفيش اسم مطابق.</p>';
 }
 
 /* ================= router ================= */
@@ -890,6 +945,7 @@ function showView(v) {
 }
 let playbackEpoch = 0;
 function stopForNavigation() {
+  stopNameAudio();
   ++playbackEpoch;
   aud.pause();
   S.playing = false;
@@ -1132,6 +1188,7 @@ function togglePlay() {
 
 /* ---------- وقف الصوت لما التطبيق يخرج، والرجوع لنفس المكان ---------- */
 function pauseInBackground() {
+  stopNameAudio();
   ++playbackEpoch;
   if (!aud.src || aud.paused) return;
   S.bg = { s: S.surah, a: S.ayah, t: aud.currentTime || 0, ts: Date.now() };
@@ -1422,6 +1479,11 @@ function updateNet() {
 function wire() {
   $$('.hcard,.searchlink').forEach(b => b.onclick = () => navigate('#/' + b.dataset.view));
   $('#srq').oninput = e => renderSeerah(e.target.value);
+  $('#names-query').oninput = () => { stopNameAudio(); renderNames(); };
+  $('#names-grid').addEventListener('click', e => {
+    const button=e.target.closest('[data-name-play]');
+    if (button) playName(+button.dataset.namePlay,button);
+  });
   $('#hadith-query').oninput = renderHadith;
   $$('[data-hbook]').forEach(b => b.onclick = () => {
     hadithBook = b.dataset.hbook;
