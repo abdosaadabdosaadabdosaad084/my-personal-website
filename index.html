@@ -130,11 +130,11 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .continue .go{background:var(--gold);color:var(--ink);font-weight:700;font-size:13px;padding:8px 14px;border-radius:10px}
 
 /* ---------- install card ---------- */
-.install{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--panel),var(--card));
-  border:1px solid var(--blue-45);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.install{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(250,204,21,.14),var(--card));
+  border:1px solid var(--gold-40);border-radius:14px;padding:12px 14px;margin-top:12px}
 .install[hidden]{display:none}
-.install .ico{width:38px;height:38px;flex:none;border-radius:11px;background:var(--blue-14);
-  border:1px solid var(--blue-35);display:grid;place-items:center;color:var(--blue)}
+.install .ico{width:38px;height:38px;flex:none;border-radius:11px;background:var(--gold-10);
+  border:1px solid var(--gold-35);display:grid;place-items:center;color:var(--gold)}
 .install .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .install .t{flex:1;min-width:0}
 .install .v{font-size:14px;font-weight:700;color:var(--text)}
@@ -207,22 +207,22 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .hhero .hh-t{font-size:22px;font-weight:700;color:var(--gold)}
 .hhero .hh-s{font-size:12.5px;color:var(--text-2);margin-top:6px;line-height:1.8}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.hcard{text-align:right;border-radius:18px;border:none;background:#2563eb;color:#fff;
+.hcard{text-align:right;border-radius:18px;border:1px solid var(--gold-35);background:#1b2a5e;color:#fff;
   padding:16px;display:flex;flex-direction:column;gap:8px;min-height:136px;justify-content:center;
-  transition:transform .12s,filter .12s;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  transition:transform .12s,filter .12s;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
 .hcard.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:14px;min-height:98px;padding:16px 18px}
 .hcard.wide .hic{font-size:28px;flex:none}
 .hcard .htxt{display:flex;flex-direction:column;gap:4px;flex:1;text-align:right}
-.hcard .arw{color:rgba(255,255,255,.85);font-size:20px;flex:none;margin-inline-start:2px}
-.hcard[data-view=mushaf]{background:linear-gradient(135deg,#15803d,#22c55e)}
-.hcard[data-view=tafsir]{background:#2563eb}
-.hcard[data-view=tajweed]{background:#dc2626}
-.hcard[data-view=seerah]{background:#7c3aed}
-.hcard[data-view=settings]{background:#0e7490}
+.hcard .arw{color:var(--gold);font-size:20px;flex:none;margin-inline-start:2px;opacity:.9}
+.hcard[data-view=mushaf]{background:linear-gradient(135deg,#0b3d2e,#146b4f)}
+.hcard[data-view=tafsir]{background:linear-gradient(135deg,#14264f,#1d3a6e)}
+.hcard[data-view=tajweed]{background:linear-gradient(135deg,#45151f,#6b2136)}
+.hcard[data-view=seerah]{background:linear-gradient(135deg,#241b45,#3d2c6b)}
+.hcard[data-view=settings]{background:linear-gradient(135deg,#0b333a,#14545e)}
 .hcard .hic{font-size:30px;line-height:1}
 .hcard:not(.wide){align-items:flex-start}
-.hcard .ht{font-size:18px;font-weight:700;color:#fff}
-.hcard .hs{font-size:12px;color:rgba(255,255,255,.92);line-height:1.7}
+.hcard .ht{font-size:18px;font-weight:700;color:var(--gold-2);letter-spacing:.2px}
+.hcard .hs{font-size:12px;color:rgba(255,255,255,.8);line-height:1.7}
 .hcard:active{transform:scale(.985);filter:brightness(1.08)}
 .searchlink{width:100%;margin-top:10px;display:flex;align-items:center;gap:8px;background:var(--panel);
   border:1px solid var(--border);border-radius:12px;padding:11px 12px;color:var(--muted);font-size:12.5px}
@@ -403,6 +403,14 @@ nav button.on{color:var(--green)}
       <div class="hh-s">مصحف كامل · تفسير · تجويد · سيرة نبوية — ويشتغل من غير نت</div>
     </div>
     <div id="continue-box"></div>
+    <div class="install" id="install-card" hidden>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3.5v10"/><path d="M8 10l4 3.5 4-3.5"/><path d="M4.5 15v3.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
+      <div class="t">
+        <div class="v">ثبّت التطبيق على شاشتك</div>
+        <div class="k" id="install-note">أيقونة على الشاشة، ويفتح من غير نت</div>
+      </div>
+      <button class="go" id="install-go">ثبّت التطبيق</button>
+    </div>
     <div class="hgrid">
       <button class="hcard wide gold" data-view="mushaf">
         <span class="hic">📖</span>
@@ -434,14 +442,6 @@ nav button.on{color:var(--green)}
   </section>
 
   <section class="view" id="view-mushaf">
-    <div class="install" id="install-card" hidden>
-      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3.5v10"/><path d="M8 10l4 3.5 4-3.5"/><path d="M4.5 15v3.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
-      <div class="t">
-        <div class="v">المصحف على شاشتك</div>
-        <div class="k">بضغطة واحدة، ويشتغل من غير إنترنت</div>
-      </div>
-      <button class="go" id="install-go">ثبّت التطبيق</button>
-    </div>
     <div class="searchbox">
       <input id="surah-filter" type="search" placeholder="ابحث عن اسم السورة أو رقمها" autocomplete="off">
     </div>
@@ -1493,7 +1493,7 @@ const Install = {
 function initInstall() {
   if (!Install.card) return;
   if (Install.standalone()) { Install.hide(); return; }
-  if (Install.ios()) Install.show('ios');   // no beforeinstallprompt on iOS
+  Install.show(Install.ios() ? 'ios' : 'manual');   // visible until it is installed
 
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -1514,6 +1514,14 @@ function initInstall() {
       return;
     }
     if (Install.ios()) { $('#sheet-back').classList.add('show'); return; }
+    // Android/desktop without a saved prompt: explain the browser menu
+    const h = $('#sheet-back .sheet h3'), ol = $('#sheet-back .sheet ol');
+    if (h) h.textContent = 'تثبيت التطبيق على الأندرويد';
+    if (ol) ol.innerHTML = '<li>دوس على قايمة المتصفح (⋮) فوق على اليمين.</li>'
+      + '<li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>'
+      + '<li>دوس <b>«تثبيت»</b>.</li>';
+    $('#sheet-back').classList.add('show');
+    return;
     toast('التثبيت مش متاح من المتصفح ده. من قائمة المتصفح اختار «تثبيت التطبيق».', 4000);
   };
   $('#sheet-ok').onclick = Install.closeSheet;
