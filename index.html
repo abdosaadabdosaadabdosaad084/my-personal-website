@@ -299,10 +299,22 @@ html[data-theme="light"] .chip{background:#eef2ea;border-color:rgba(18,119,90,.5
 html[data-theme="light"] .chip:active{background:#e0e8dc}
 html[data-theme="light"] .chip.on{background:rgba(18,119,90,.16);border-color:#12775a;color:#0b4f3b;font-weight:700}
 html[data-theme="light"] .chip.gold{background:rgba(150,101,27,.10);border-color:rgba(150,101,27,.45);color:#7a5215}
-html[data-theme="light"] .hcard .ht{color:#ffe3a3}
-html[data-theme="light"] .hcard .arw{color:#ffd77a}
-html[data-theme="light"] .hcard .hs{color:rgba(255,255,255,.92)}
-html[data-theme="light"] .hcard .hic svg{stroke:#ffe4a4}
+/* light mode: section cards are light with dark, heavy text */
+html[data-theme="light"] .hcard{background:#f7f2e6;border-color:rgba(27,42,38,.20);color:#12211c;
+  box-shadow:0 3px 12px rgba(27,42,38,.10),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme="light"] .hcard .ht{color:inherit;font-weight:800;letter-spacing:0}
+html[data-theme="light"] .hcard .hs{color:inherit;opacity:.85;font-weight:600}
+html[data-theme="light"] .hcard .hic{color:inherit}
+html[data-theme="light"] .hcard .hic svg{stroke:currentColor;stroke-width:1.7}
+html[data-theme="light"] .hcard .arw{color:inherit;opacity:.55;font-weight:700}
+html[data-theme="light"] .hcard:active{transform:scale(.985);filter:none;box-shadow:0 1px 6px rgba(27,42,38,.16)}
+html[data-theme="light"] .hcard[data-view=mushaf]{background:#e6f2ea;border-color:rgba(11,61,46,.40);color:#0b3d2e}
+html[data-theme="light"] .hcard[data-view=tafsir]{background:#e8eef9;border-color:rgba(20,38,79,.32);color:#14264f}
+html[data-theme="light"] .hcard[data-view=tajweed]{background:#f9e9ed;border-color:rgba(69,21,31,.28);color:#45151f}
+html[data-theme="light"] .hcard[data-view=seerah]{background:#efecf9;border-color:rgba(36,27,69,.28);color:#241b45}
+html[data-theme="light"] .hcard[data-view=hadith]{background:#f1edf7;border-color:rgba(45,38,60,.28);color:#2d263c}
+html[data-theme="light"] .hcard[data-view=names]{background:#f8f0e1;border-color:rgba(51,39,25,.28);color:#332719}
+html[data-theme="light"] .hcard[data-view=settings]{background:#e5f1f3;border-color:rgba(11,51,58,.28);color:#0b333a}
 /* ---------- surah prev/next ---------- */
 .snav{display:flex;gap:10px;margin:16px 0 6px}
 .snav-btn{flex:1;min-width:0;min-height:62px;display:flex;align-items:center;gap:6px;background:var(--panel);
