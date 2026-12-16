@@ -1220,9 +1220,9 @@ const WORD_RECITER = {
   'Husary_128kbps': 6,
   'Abdul_Basit_Murattal_192kbps': 2,
   'Abdul_Basit_Mujawwad_128kbps': 1,
-  'Saood_ash-Shuraym_128kbps': 10,
-  'Mohammad_al_Tablaway_128kbps': 11
+  'Saood_ash-Shuraym_128kbps': 10
 };
+const FALLBACK_RECITER = 7;   // العفاسي: مرجع تقديري للقرّاء اللي مفيش لهم توقيتات كلمات
 const timingMem = new Map();
 const withTimeout = (p, ms) => Promise.race([
   Promise.resolve(p).catch(() => null),
@@ -1233,8 +1233,8 @@ function wordEls(ayahEl) {
   if (!ayahEl) return [];
   return $$('.qtext .w', ayahEl).filter(w => norm(w.textContent).length > 0);
 }
-async function surahTimings(s) {
-  const rid = WORD_RECITER[S.settings.reciter];
+async function surahTimings(s, ridOverride) {
+  const rid = ridOverride || WORD_RECITER[S.settings.reciter];
   if (!rid) return null;
   const key = timingUrl(rid, s);
   if (timingMem.has(key)) return timingMem.get(key);
@@ -1294,8 +1294,34 @@ async function startWordSync(s, a, token) {
   stopWordSync();
   let timings = null;
   try { timings = await surahTimings(s); } catch (e) { timings = null; }
-  if (token !== playbackEpoch || !timings) return;
-  const segs = timings.get(a);
+  if (token !== playbackEpoch) return;
+  let segs = timings && timings.get(a);
+  let scaled = null;
+  if (!segs && WORD_RECITER[S.settings.reciter] !== FALLBACK_RECITER) {
+    // القارئ ده مفيش له توقيتات كلمات → نستعمل منحنى العفاسي ونظبّطه على مدة الآية عندنا
+    let ref = null;
+    try { ref = await surahTimings(s, FALLBACK_RECITER); } catch (e) { ref = null; }
+    if (token !== playbackEpoch) return;
+    const rs = ref && ref.get(a);
+    if (rs && rs.length) {
+      const refEnd = (rs[rs.length - 1] || [0, 0])[1] || 0;
+      let dur = aud.duration;
+      if (!(dur > 0)) {
+        dur = await new Promise(r => {
+          const h = () => { aud.removeEventListener('loadedmetadata', h); r(aud.duration || 0); };
+          aud.addEventListener('loadedmetadata', h);
+          setTimeout(() => { aud.removeEventListener('loadedmetadata', h); r(aud.duration || 0); }, 1500);
+        });
+      }
+      if (token !== playbackEpoch) return;
+      const real = (dur || 0) * 1000;
+      if (refEnd > 500) {
+        const k = (real > 500 ? real : refEnd) / refEnd;
+        scaled = rs.map(sg => (sg ? [Math.round(sg[0] * k), Math.round(sg[1] * k)] : null));
+        segs = scaled;
+      }
+    }
+  }
   const ayahEl = $('#a' + a);
   const words = wordEls(ayahEl);
   if (!segs || !words.length || segs.length !== words.length) return;
@@ -1712,7 +1738,10 @@ function wire() {
     if (S.mode === 'en') await data().catch(() => {});
     await renderReader();
   });
-  $('#r-qari').onchange = e => { S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks(); };
+  $('#r-qari').onchange = e => {
+    S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks();
+    if (!WORD_RECITER[S.settings.reciter]) toast('تلوين الكلمة بكلمة مع القارئ ده تقديري — أدق تلوين مع العفاسي والمنشاوي والحصري وعبدالباسط والشريم', 4200);
+  };
   $('#reciter').onchange = e => { S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks(); };
 
   // settings
