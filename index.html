@@ -1052,6 +1052,7 @@ function route() {
   const p = h.split('/');
   if (p[0] === 'surah' && p[1]) { openSurah(+p[1], +(p[2] || 1)); return; }
   if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'surah' ? 'surah' : 'juz'); return; }
+  if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   showView(p[0] || 'home');
 }
 
