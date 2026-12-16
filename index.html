@@ -319,7 +319,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .pgidx{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--border);
   color:var(--muted);font-size:16px;flex:none}
 .mushaf{background:#fbf6ea;border:1px solid #d8cbb0;border-radius:12px;padding:8px 8px 2px;
-  box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100vh - 210px);min-height:430px}
+  box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100vh - 196px);height:calc(100dvh - 196px);min-height:400px}
 .mpage{display:flex;flex-direction:column;width:100%;height:100%;font-size:21px}
 .mline{display:flex;align-items:center;justify-content:space-between;gap:.1em;direction:rtl;overflow:hidden;min-height:0;
   font-family:'Amiri Quran',serif;font-size:1em;line-height:1.5;color:#14110c}
@@ -336,6 +336,14 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .wend{font-family:'Tajawal',sans-serif;font-size:.6em;color:#7a5c14;flex:none;
   border:1px solid #cbb37e;border-radius:50%;min-width:1.9em;height:1.9em;display:inline-grid;place-items:center}
 .mfoot{display:flex;justify-content:center;margin-top:6px;font-family:'Tajawal',sans-serif;font-size:11px;color:#8a7350}
+.pgfoot{display:flex;gap:8px;margin-top:10px}
+.pgfootbtn{flex:1;background:var(--panel);border:1px solid var(--gold-35);color:var(--gold);border-radius:10px;
+  padding:8px 10px;font-size:12.5px;font-weight:700;font-family:'Tajawal',sans-serif}
+.pgfootbtn:active{background:var(--panel-2)}
+.tjkey{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;background:var(--panel);
+  border:1px solid var(--border);border-radius:12px;padding:11px 12px}
+.tjkey span{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text);font-family:'Tajawal',sans-serif;white-space:nowrap}
+.tjkey i{font-style:normal;font-size:14px;line-height:1}
 /* وضع الليل في صفحة المصحف */
 #view-pages.night .mushaf{background:#151a24;border-color:#2b3242;box-shadow:none}
 #view-pages.night .mline{color:#e9e6dd}
@@ -345,18 +353,18 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #view-pages.night .wend{color:#e8dcb8;border-color:#5a6178}
 #view-pages.night .mfoot{color:#8b93a8}
 #view-pages.night .tj-ham_wasl,#view-pages.night .tj-laam_shamsiyah,#view-pages.night .tj-silent,#view-pages.night .tj-slnt{color:#8f96a8}
-#view-pages.night .tj-madda_normal{color:#82a6ff}
-#view-pages.night .tj-madda_permissible{color:#7d8dff}
-#view-pages.night .tj-madda_obligatory{color:#6f86ff}
-#view-pages.night .tj-madda_necessary{color:#bb7bff}
-#view-pages.night .tj-qalaqah{color:#ff7b7b}
-#view-pages.night .tj-ghunnah{color:#ffb066}
-#view-pages.night .tj-ikhfa,#view-pages.night .tj-ikhfa_shafawi{color:#d98cff}
-#view-pages.night .tj-iqlab{color:#6fd0ff}
-#view-pages.night .tj-idgham_ghunnah{color:#9ede6a}
-#view-pages.night .tj-idgham_ikhfa{color:#ff85e0}
-#view-pages.night .tj-idgham_shafawi,#view-pages.night .tj-idgham_mutajanisayn,#view-pages.night .tj-idgham_mutaqaribayn{color:#c9b8ff}
-#view-pages.night .tj-tafkhim{color:#ff8a8a}
+#view-pages.night .tj-madda_normal{color:#8fb6ff}
+#view-pages.night .tj-madda_permissible{color:#96a2ff}
+#view-pages.night .tj-madda_obligatory{color:#8fa2ff}
+#view-pages.night .tj-madda_necessary{color:#d29bff}
+#view-pages.night .tj-qalaqah{color:#ff8f8f}
+#view-pages.night .tj-ghunnah{color:#ffc07a}
+#view-pages.night .tj-ikhfa,#view-pages.night .tj-ikhfa_shafawi{color:#eaa8ff}
+#view-pages.night .tj-iqlab{color:#8bdcff}
+#view-pages.night .tj-idgham_ghunnah{color:#b3e87f}
+#view-pages.night .tj-idgham_ikhfa{color:#ff9de8}
+#view-pages.night .tj-idgham_shafawi,#view-pages.night .tj-idgham_mutajanisayn,#view-pages.night .tj-idgham_mutaqaribayn{color:#d6c9ff}
+#view-pages.night .tj-tafkhim{color:#ffa0a0}
 /* tajweed colours */
 .tj-ham_wasl,.tj-laam_shamsiyah,.tj-silent,.tj-slnt{color:#9a9384}
 .tj-madda_normal{color:#537fff}
@@ -538,11 +546,6 @@ nav button.on{color:var(--green)}
         <button class="resume" id="home-resume" hidden><span class="rk">استئناف القراءة</span><span class="rv"></span></button>
         <span class="arw">‹</span>
       </div>
-      <button class="hcard wide" data-view="pages" data-pg="1">
-        <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v15M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1z"/></svg></span>
-        <span class="htxt"><span class="ht">المصحف — القراءة فقط</span><span class="hs">٦٠٤ صفحة · تنقّل بالصفحة</span></span>
-        <span class="arw">‹</span>
-      </button>
       <button class="hcard" data-view="tafsir">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h13v18H4zM7 8h7M7 12h5M13 17l7-7 2 2-7 7-3 1z"/></svg></span>
         <span class="ht">التفسير</span>
@@ -584,6 +587,24 @@ nav button.on{color:var(--green)}
       <button class="pgidx" id="pg-index" aria-label="فهرس السور">☰</button>
     </div>
     <div class="mushaf" id="mushaf-page"><div class="mpage" id="mpage"></div></div>
+    <div class="pgfoot">
+      <button class="pgfootbtn" id="pg-index2">فهرس السور</button>
+      <button class="pgfootbtn" id="tjkey-btn" aria-expanded="false" aria-controls="tjkey">دلالات التجويد</button>
+    </div>
+    <div class="tjkey" id="tjkey" hidden>
+      <span><i class="tj-madda_normal">●</i>مد طبيعي</span>
+      <span><i class="tj-madda_permissible">●</i>مد جائز منفصل</span>
+      <span><i class="tj-madda_obligatory">●</i>مد واجب متصل</span>
+      <span><i class="tj-madda_necessary">●</i>مد لازم</span>
+      <span><i class="tj-ghunnah">●</i>غنة</span>
+      <span><i class="tj-ikhfa">●</i>إخفاء</span>
+      <span><i class="tj-iqlab">●</i>إقلاب</span>
+      <span><i class="tj-idgham_ghunnah">●</i>إدغام بغنة</span>
+      <span><i class="tj-idgham_ikhfa">●</i>إدغام بغير غنة</span>
+      <span><i class="tj-qalaqah">●</i>قلقة</span>
+      <span><i class="tj-tafkhim">●</i>تفخيم</span>
+      <span><i class="tj-silent">●</i>حرف لا يُلفظ</span>
+    </div>
   </section>
 
   <section class="view" id="view-mushaf">
@@ -1819,6 +1840,12 @@ function wire() {
   $('#pg-next').onclick = () => gotoPage(PAGE + 1);
   $('#pg-index').onclick = () => navigate('#/mushaf');
   $('#pg-theme').onclick = () => { applyPageTheme(store.get('q.pgtheme') === 'night' ? 'day' : 'night'); };
+  $('#pg-index2').onclick = () => navigate('#/mushaf');
+  $('#tjkey-btn').onclick = () => {
+    const k = $('#tjkey'), b = $('#tjkey-btn');
+    k.hidden = !k.hidden;
+    b.setAttribute('aria-expanded', String(!k.hidden));
+  };
   const mpage = $('#mushaf-page');
   let tx0 = 0, ty0 = 0;
   mpage.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; }, { passive: true });
@@ -2045,6 +2072,7 @@ async function renderPage(n) {
   }
   if (sub) sub.textContent = juz ? 'الجزء ' + toAr(juz) : 'صفحة';
   fitPage();
+  requestAnimationFrame(() => { fitPage(); setTimeout(fitPage, 120); });
   pageData(n + 1).catch(() => {});
   if (n > 1) pageData(n - 1).catch(() => {});
 }
@@ -2054,15 +2082,18 @@ function fitPage() {
   const lines = $$('.mline', box);
   const filled = lines.filter(l => l.children.length);
   const rows = filled.length || 15;
-  const grid = rows < 8 ? rows : 15;
-  const rowH = (box.clientHeight || 520) / grid;
+  const grid = Math.min(15, Math.max(1, rows));
+  const boxH = box.clientHeight || 480;
+  const rowH = boxH / grid;
+  const px = Math.max(18, Math.floor(rowH));
   lines.forEach(l => {
     if (!l.children.length && grid < 15) { l.style.display = 'none'; return; }
     l.style.display = 'flex';
-    l.style.flex = '0 0 ' + (100 / grid) + '%';
+    l.style.flex = '0 0 ' + px + 'px';
+    l.style.height = px + 'px';
     l.style.minHeight = '0';
   });
-  let fs = Math.max(12, Math.min(26, Math.floor(rowH * 0.62)));
+  let fs = Math.max(13, Math.min(34, Math.floor(rowH * 0.56)));
   box.style.fontSize = fs + 'px';
   const measure = filled.filter(l => !l.classList.contains('sheadline'));
   for (let k = 0; k < 12; k++) {
