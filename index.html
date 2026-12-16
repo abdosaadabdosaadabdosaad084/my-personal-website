@@ -319,7 +319,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .pgidx{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--border);
   color:var(--muted);font-size:16px;flex:none}
 .mushaf{background:#fbf6ea;border:1px solid #d8cbb0;border-radius:12px;padding:8px 8px 2px;
-  box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100vh - 196px);height:calc(100dvh - 196px);min-height:400px}
+  box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100vh - 242px);height:calc(100dvh - 242px);min-height:360px}
 .mpage{display:flex;flex-direction:column;width:100%;height:100%;font-size:21px}
 .mline{display:flex;align-items:center;justify-content:space-between;gap:.1em;direction:rtl;overflow:hidden;min-height:0;
   font-family:'Amiri Quran',serif;font-size:1em;line-height:1.5;color:#14110c}
@@ -340,6 +340,20 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .pgfootbtn{flex:1;background:var(--panel);border:1px solid var(--gold-35);color:var(--gold);border-radius:10px;
   padding:8px 10px;font-size:12.5px;font-weight:700;font-family:'Tajawal',sans-serif}
 .pgfootbtn:active{background:var(--panel-2)}
+.pgfootbtn[disabled]{opacity:.38;pointer-events:none}
+.jzlist{display:flex;flex-direction:column;gap:8px}
+.jzlist[hidden],.surah-grid[hidden]{display:none}
+.jz{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:9px 10px}
+.jzh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.jzh .jn{font-size:13px;font-weight:700;color:var(--green)}
+.jzh .jp{font-size:10.5px;color:var(--muted)}
+.jzq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.jqb{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel-2);
+  border:1px solid var(--gold-35);border-radius:9px;padding:6px 2px;color:var(--text)}
+.jqb b{font-size:11px;font-weight:700;color:var(--gold)}
+.jqb span{font-size:9.5px;color:var(--muted)}
+.jqb:active{background:var(--gold-18)}
+.hcard.ro{background:linear-gradient(135deg,#0d4a37,#1a7a58)}
 .tjkey{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;background:var(--panel);
   border:1px solid var(--border);border-radius:12px;padding:11px 12px}
 .tjkey span{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text);font-family:'Tajawal',sans-serif;white-space:nowrap}
@@ -546,6 +560,11 @@ nav button.on{color:var(--green)}
         <button class="resume" id="home-resume" hidden><span class="rk">استئناف القراءة</span><span class="rv"></span></button>
         <span class="arw">‹</span>
       </div>
+      <div class="hcard wide ro" data-ro="1">
+        <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5A2.5 2.5 0 0 0 20 18.5z"/></svg></span>
+        <span class="htxt"><span class="ht">المصحف — القراءة فقط</span><span class="hs" id="ro-note">٦٠٤ صفحة · تنقّل بالصفحة</span></span>
+        <span class="arw">‹</span>
+      </div>
       <button class="hcard" data-view="tafsir">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h13v18H4zM7 8h7M7 12h5M13 17l7-7 2 2-7 7-3 1z"/></svg></span>
         <span class="ht">التفسير</span>
@@ -588,7 +607,11 @@ nav button.on{color:var(--green)}
     </div>
     <div class="mushaf" id="mushaf-page"><div class="mpage" id="mpage"></div></div>
     <div class="pgfoot">
-      <button class="pgfootbtn" id="pg-index2">فهرس السور</button>
+      <button class="pgfootbtn" id="pg-prev2">‹ السابق</button>
+      <button class="pgfootbtn" id="pg-index2">الفهرس</button>
+      <button class="pgfootbtn" id="pg-next2">التالي ›</button>
+    </div>
+    <div class="pgfoot">
       <button class="pgfootbtn" id="tjkey-btn" aria-expanded="false" aria-controls="tjkey">دلالات التجويد</button>
     </div>
     <div class="tjkey" id="tjkey" hidden>
@@ -618,7 +641,12 @@ nav button.on{color:var(--green)}
       <input id="surah-filter" type="search" placeholder="ابحث عن اسم السورة أو رقمها" autocomplete="off">
     </div>
     <button class="searchlink" data-view="search"><span class="ic">🔍</span><span>ابحث في نص القرآن أو التفسير</span></button>
-    <div class="surah-grid" id="surah-grid"></div>
+    <div class="seg" id="idx-seg" style="margin-bottom:10px">
+      <button data-ix="juz" class="on">الأجزاء والأرباع</button>
+      <button data-ix="surah">فهرس السور</button>
+    </div>
+    <div class="jzlist" id="juz-list"></div>
+    <div class="surah-grid" id="surah-grid" hidden></div>
   </section>
 
   <!-- ======== المحفوظات ======== -->
@@ -1030,7 +1058,7 @@ function showView(v) {
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
-  const titles = { home: 'الرئيسية', pages: 'المصحف', mushaf: 'فهرس السور', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
+  const titles = { home: 'الرئيسية', pages: 'المصحف', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   markReaderClosed();
@@ -1041,6 +1069,8 @@ function showView(v) {
   if (v === 'hadith') renderHadith();
   if (v === 'settings') refreshStorage();
   if (v === 'tajweed') renderTajweed();
+  if (v === 'mushaf') renderJuzList();
+  if (v === 'home') updateHomeResume();
 }
 let playbackEpoch = 0;
 function stopForNavigation() {
@@ -1063,7 +1093,7 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/');
   if (p[0] === 'surah' && p[1]) { openSurah(+p[1], +(p[2] || 1)); return; }
-  if (p[0] === 'pages') { openMushafPages(p[1] ? +p[1] : 0); return; }
+  if (p[0] === 'pages') { openMushafPages(p[1] ? +p[1] : 0, p[2] === 'ro'); return; }
   showView(p[0] || 'home');
 }
 
@@ -1824,7 +1854,17 @@ function updateNet() {
 
 /* ================= events ================= */
 function wire() {
-  $$('.hcard,.searchlink').forEach(b => b.onclick = () => navigate('#/' + b.dataset.view + (b.dataset.pg ? '/' + b.dataset.pg : '')));
+  $$('.hcard,.searchlink').forEach(b => b.onclick = () => {
+    if (b.dataset.ro) { navigate('#/pages/' + (+store.get('q.ropos') || 1) + '/ro'); return; }
+    navigate('#/' + b.dataset.view + (b.dataset.pg ? '/' + b.dataset.pg : ''));
+  });
+  $$('#idx-seg button').forEach(b => b.onclick = () => {
+    $$('#idx-seg button').forEach(x => x.classList.toggle('on', x === b));
+    const jz = b.dataset.ix === 'juz';
+    $('#surah-grid').hidden = jz;
+    $('#juz-list').hidden = !jz;
+    if (jz) renderJuzList();
+  });
   $('#srq').oninput = e => renderSeerah(e.target.value);
   $('#names-query').oninput = renderNames;
   $('#hadith-query').oninput = renderHadith;
@@ -1841,6 +1881,8 @@ function wire() {
   $('#pg-index').onclick = () => navigate('#/mushaf');
   $('#pg-theme').onclick = () => { applyPageTheme(store.get('q.pgtheme') === 'night' ? 'day' : 'night'); };
   $('#pg-index2').onclick = () => navigate('#/mushaf');
+  $('#pg-prev2').onclick = () => gotoPage(PAGE - 1);
+  $('#pg-next2').onclick = () => gotoPage(PAGE + 1);
   $('#tjkey-btn').onclick = () => {
     const k = $('#tjkey'), b = $('#tjkey-btn');
     k.hidden = !k.hidden;
@@ -1992,6 +2034,21 @@ function wire() {
 }
 
 /* ================= صفحات المصحف (604) ================= */
+const JUZ_PAGES = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const QTR_PAGES = [1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,599];
+const JUZ_ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+const QTR_ORD = ['الأول','الثاني','الثالث','الرابع'];
+function renderJuzList() {
+  const box = $('#juz-list');
+  if (!box || box.dataset.done) return;
+  box.innerHTML = '<div class="source-note" style="margin:0 0 2px">كل جزء ٨ أرباع — دوس على الربع يفتح صفحته</div>' + JUZ_PAGES.map((pg, i) => {
+    const qs = QTR_PAGES.slice(i * 8, i * 8 + 8).map((p2, k) =>
+      `<button class="jqb" data-pg="${p2}"><b>ربع ${toAr(k + 1)}</b><span>ص ${toAr(p2)}</span></button>`).join('');
+    return `<div class="jz"><div class="jzh"><span class="jn">الجزء ${JUZ_ORD[i]}</span><span class="jp">صفحة ${toAr(pg)}</span></div><div class="jzq">${qs}</div></div>`;
+  }).join('');
+  box.dataset.done = '1';
+  box.onclick = e => { const b = e.target.closest('.jqb'); if (b) navigate('#/pages/' + b.dataset.pg); };
+}
 const PAGE_CACHE = 'quran-pages-v1';
 const pageMem = new Map();
 let PAGE = 1;
@@ -2036,6 +2093,10 @@ async function renderPage(n) {
   const box = $('#mpage');
   const qn = $('#pg-num'), sub = $('#pg-sub');
   if (qn) qn.textContent = toAr(n);
+  if (RO) store.set('q.ropos', n);
+  const pv = $('#pg-prev2'), nx = $('#pg-next2');
+  if (pv) pv.disabled = n <= 1;
+  if (nx) nx.disabled = n >= 604;
   if (sub) sub.textContent = 'صفحة';
   if (box) box.innerHTML = '<div class="mline blank">…</div>';
   const d = await pageData(n);
@@ -2127,8 +2188,13 @@ function applyPageTheme(t) {
   }
   store.set('q.pgtheme', t);
 }
-function openMushafPages(startPage) {
-  const p = startPage || (S.last && S.last.s ? pageOfSurahAyah(S.last.s, S.last.a) : 1);
+let RO = false;
+function openMushafPages(startPage, ro) {
+  RO = !!ro;
+  let p;
+  if (startPage) p = startPage;
+  else if (RO) p = +store.get('q.ropos') || 1;
+  else p = (S.last && S.last.s) ? pageOfSurahAyah(S.last.s, S.last.a) : 1;
   showView('pages');
   applyPageTheme(store.get('q.pgtheme') === 'night' ? 'night' : 'day');
   renderPage(p);
@@ -2136,6 +2202,8 @@ function openMushafPages(startPage) {
 function updateHomeResume() {
   const el = $('#home-resume');
   if (!el) return;
+  const rp = +store.get('q.ropos') || 0, rn = $('#ro-note');
+  if (rn) rn.textContent = rp > 1 ? `آخر صفحة: ${toAr(rp)} · تنقّل بالصفحة` : '٦٠٤ صفحة · تنقّل بالصفحة';
   const l = S.last;
   if (!l || !l.s || !l.a || !mem.quran) { el.hidden = true; return; }
   el.hidden = false;
