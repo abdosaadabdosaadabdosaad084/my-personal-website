@@ -282,12 +282,10 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .ttxt{font-size:var(--tsize);line-height:1.95;color:var(--text-2);text-align:right;text-align-last:right}
 .etxt{font-size:15px;line-height:1.7;color:var(--text-2);direction:ltr;text-align:left;text-align-last:left}
 .aactions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.chip{font-size:11.5px;padding:5px 10px;border-radius:20px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}
-.chip.on{color:var(--gold);border-color:var(--gold-60)}
-.chip:active{background:var(--panel-2)}
-.chip.listen{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;font-size:12px;padding:6px 12px;
-  box-shadow:0 2px 10px rgba(250,204,21,.3)}
-.chip.listen:active{background:var(--gold-2);color:var(--ink)}
+.chip{font-size:11.5px;padding:6px 11px;border-radius:20px;background:rgba(139,148,255,.12);
+  border:1px solid rgba(139,148,255,.45);color:#c9c6ff}
+.chip:active{background:rgba(139,148,255,.3)}
+.chip.on{background:rgba(139,148,255,.32);border-color:#a9acff;color:#fff;font-weight:700}
 /* ---------- surah prev/next ---------- */
 .snav{display:flex;gap:10px;margin:16px 0 6px}
 .snav-btn{flex:1;min-width:0;min-height:62px;display:flex;align-items:center;gap:6px;background:var(--panel);
@@ -758,7 +756,6 @@ const RECITERS = [
   ['Saood_ash-Shuraym_128kbps', 'سعود الشريم'],
   ['Muhammad_Ayyoub_128kbps', 'محمد أيوب'],
   ['Hudhaify_128kbps', 'علي الحذيفي'],
-  ['Ayman_Sowaid_64kbps', 'أيمن سويد'],
   ['Yasser_Ad-Dussary_128kbps', 'ياسر الدوسري'],
   ['Mohammad_al_Tablaway_128kbps', 'محمد الطبلاوي']
 ];
@@ -1105,7 +1102,8 @@ async function renderReader() {
       <div class="qtext">${body}<span class="num">${toAr(i + 1)}</span></div>
       ${extraHtml}
       <div class="aactions">
-        <button class="chip listen" data-play="${i + 1}">▶ استماع</button>
+        <button class="chip" data-play="${i + 1}">▶ استماع</button>
+        <button class="chip" data-stop="${i + 1}">■ توقف</button>
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         <button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
@@ -1710,6 +1708,8 @@ function wire() {
     if (delau) { deleteSurahAudio(+delau.dataset.delaudio); return; }
 
     // reader
+    const stp = e.target.closest('[data-stop]');
+    if (stp) { stopForNavigation(); return; }
     const play = e.target.closest('[data-play]');
     if (play) { playAyah(+play.dataset.play); return; }
     const bm = e.target.closest('[data-bm]');
