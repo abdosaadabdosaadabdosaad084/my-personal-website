@@ -268,6 +268,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   text-align:justify;text-align-last:center;word-spacing:.06em}
 .qtext .w{padding:0 .04em;border-radius:4px}
 .qtext .w:active{background:var(--blue-28)}
+.qtext .w.now{background:var(--gold);color:var(--ink);border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
+.qtext .w.sel{background:var(--blue-28);border-radius:6px;box-shadow:0 0 0 3px var(--blue-28)}
 .num{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;padding:0 .3em;margin-inline-start:.6em;white-space:nowrap;
   border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-family:'Tajawal',sans-serif;
   font-size:.42em;vertical-align:middle}
@@ -918,6 +920,7 @@ function showView(v) {
 let playbackEpoch = 0;
 function stopForNavigation() {
   ++playbackEpoch;
+  stopWordSync();
   aud.pause();
   S.playing = false;
   S.bg = null;
@@ -1107,6 +1110,7 @@ async function renderReader() {
       </div></div>`;
   }
   html += surahNavHtml(s);
+  stopWordSync();
   const body = $('#r-body');
   body.innerHTML = html;
   body.scrollTop = 0;
@@ -1206,6 +1210,110 @@ async function toggleSharawi(btn) {
   div.scrollIntoView({ block: 'nearest' });
 }
 
+/* ================= تلوين الكلمة اللي بتتقرا (word timings) ================= */
+const TIMING_CACHE = 'quran-wordtimings-v1';
+const WORD_RECITER = {
+  'Alafasy_128kbps': 7,
+  'Minshawy_Murattal_128kbps': 9,
+  'Husary_128kbps': 6,
+  'Abdul_Basit_Murattal_192kbps': 2,
+  'Abdul_Basit_Mujawwad_128kbps': 1,
+  'Saood_ash-Shuraym_128kbps': 10,
+  'Mohammad_al_Tablaway_128kbps': 11
+};
+const timingMem = new Map();
+const withTimeout = (p, ms) => Promise.race([
+  Promise.resolve(p).catch(() => null),
+  new Promise(r => setTimeout(() => r(null), ms))
+]);
+const timingUrl = (rid, s) => `https://api.qurancdn.com/api/qdc/audio/reciters/${rid}/audio_files?chapter=${s}&segments=true`;
+function wordEls(ayahEl) {
+  if (!ayahEl) return [];
+  return $$('.qtext .w', ayahEl).filter(w => norm(w.textContent).length > 0);
+}
+async function surahTimings(s) {
+  const rid = WORD_RECITER[S.settings.reciter];
+  if (!rid) return null;
+  const key = timingUrl(rid, s);
+  if (timingMem.has(key)) return timingMem.get(key);
+  let data = null;
+  try {
+    const c = await withTimeout(caches.open(TIMING_CACHE), 900);
+    if (c) {
+      const hit = await withTimeout(c.match(key), 900);
+      if (hit) data = await hit.json();
+    }
+  } catch (e) {}
+  if (!data) {
+    try {
+      const r = await fetch(key, { cache: 'no-store' });
+      if (r && r.ok) {
+        data = await r.json();
+        caches.open(TIMING_CACHE)
+          .then(c => c.put(key, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })))
+          .catch(() => {});
+      }
+    } catch (e) { data = null; }
+  }
+  const map = new Map();
+  const vt = data && data.audio_files && data.audio_files[0] && data.audio_files[0].verse_timings;
+  if (Array.isArray(vt)) {
+    for (const v of vt) {
+      const ai = +String(v.verse_key || '').split(':')[1];
+      if (!ai) continue;
+      const by = new Map();
+      for (const x of (v.segments || [])) {
+        const wi = x[0];
+        if (!wi) continue;
+        if (x.length >= 3 && x[2] > x[1]) {
+          const st = Math.max(0, x[1] - v.timestamp_from);
+          const en = Math.max(0, x[2] - v.timestamp_from);
+          const cur = by.get(wi);
+          if (cur) { cur[0] = Math.min(cur[0], st); cur[1] = Math.max(cur[1], en); }
+          else by.set(wi, [st, en]);
+        } else if (!by.has(wi)) by.set(wi, null);
+      }
+      const idx = Array.from(by.keys()).sort((a, b) => a - b);
+      const segs = idx.map(k => by.get(k));
+      if (segs.length && idx[0] === 1 && idx[idx.length - 1] === segs.length) map.set(ai, segs);
+    }
+  }
+  timingMem.set(key, map);
+  return map;
+}
+let wordRAF = 0, wordCur = -1;
+function stopWordSync() {
+  if (wordRAF) { cancelAnimationFrame(wordRAF); wordRAF = 0; }
+  wordCur = -1;
+  $$('#r-body .w.now').forEach(w => w.classList.remove('now'));
+}
+async function startWordSync(s, a, token) {
+  stopWordSync();
+  let timings = null;
+  try { timings = await surahTimings(s); } catch (e) { timings = null; }
+  if (token !== playbackEpoch || !timings) return;
+  const segs = timings.get(a);
+  const ayahEl = $('#a' + a);
+  const words = wordEls(ayahEl);
+  if (!segs || !words.length || segs.length !== words.length) return;
+  const tick = () => {
+    if (token !== playbackEpoch || aud.paused) { stopWordSync(); return; }
+    const t = aud.currentTime * 1000;
+    let idx = -1;
+    for (let k = 0; k < segs.length; k++) {
+      const sg = segs[k];
+      if (sg && t >= sg[0] && t < sg[1]) { idx = k; break; }
+    }
+    if (idx !== wordCur) {
+      if (wordCur >= 0 && words[wordCur]) words[wordCur].classList.remove('now');
+      wordCur = idx;
+      if (idx >= 0 && words[idx] && segs[idx]) words[idx].classList.add('now');
+    }
+    wordRAF = requestAnimationFrame(tick);
+  };
+  wordRAF = requestAnimationFrame(tick);
+}
+
 /* ================= audio ================= */
 function highlight(i) {
   $$('#r-body .ayah').forEach(el => el.classList.toggle('playing', +el.dataset.a === i));
@@ -1217,8 +1325,11 @@ function playAyah(i) {
   S.ayah = i;
   aud.src = url;
   const token = ++playbackEpoch;
-  aud.play().then(() => { if (token !== playbackEpoch) return; S.playing = true; $('#r-play').textContent = '⏸'; highlight(i); })
-    .catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
+  aud.play().then(() => {
+    if (token !== playbackEpoch) return;
+    S.playing = true; $('#r-play').textContent = '⏸'; highlight(i);
+    startWordSync(S.surah, i, token);
+  }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
   saveReading(i);
 }
 aud.addEventListener('ended', () => {
@@ -1241,6 +1352,7 @@ function togglePlay() {
 /* ---------- وقف الصوت لما التطبيق يخرج، والرجوع لنفس المكان ---------- */
 function pauseInBackground() {
   ++playbackEpoch;
+  stopWordSync();
   if (!aud.src || aud.paused) return;
   S.bg = { s: S.surah, a: S.ayah, t: aud.currentTime || 0, ts: Date.now() };
   try { store.set('q.audiopos', S.bg); } catch (e) {}
@@ -1655,12 +1767,37 @@ function wire() {
 }
 
 /* ================= tooltip ================= */
+let tipSeq = 0;
+function placeTip(tip, el) {
+  const r = el.getBoundingClientRect();
+  const body = $('#r-body');
+  const bodyTop = body ? body.getBoundingClientRect().top : 0;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2;
+  x = Math.max(8, Math.min(x, innerWidth - tw - 8));
+  let y = r.top - th - 10;                       // فوق الكلمة
+  if (y < bodyTop + 6) y = r.bottom + 10;        // مفيش مكان فوق → تحت الكلمة
+  if (y + th > innerHeight - 8) y = Math.max(bodyTop + 6, innerHeight - th - 8);
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+function hideTip() {
+  const tip = $('#tip');
+  if (tip) tip.style.display = 'none';
+  $$('#r-body .w.sel').forEach(x => x.classList.remove('sel'));
+}
 async function showTip(el, e) {
   const word = el.textContent;
   const key = norm(word);
   const tip = $('#tip');
   const ay = el.closest('.ayah');
   const aNum = ay ? +ay.dataset.a : 0;
+  const seq = ++tipSeq;
+  $$('#r-body .w.sel').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  tip.innerHTML = `<b>${esc(word)}</b><div class="ar">بيدوّر على المعنى…</div>`;
+  tip.style.display = 'block';
+  placeTip(tip, el);
   let ar = null;
   try { ar = arLookup(await arData(), normAr(word), S.surah, aNum); } catch (err) {}
   let tr = null;
@@ -1671,23 +1808,17 @@ async function showTip(el, e) {
       tr = w[key] || w[alt(key)] || w[alt(key).replace(/^\u0627\u0644/, '')] || w[key.replace(/^\u0627\u0644/, '')] || null;
     } catch (err) {}
   }
+  if (seq !== tipSeq) return;
   tip.innerHTML = ar
     ? `<b>${esc(word)}</b><div class="armean">${esc(ar[0])}</div><div class="arsrc">${esc(ar[1])}</div>`
-    : (tr ? `<b>${esc(tr)}</b><div class="ar">${esc(word)}</div><div class="arsrc">المعنى بالإنجليزي — لسه من غير مصدر عربي</div>`
-           : `<b>—</b><div class="ar">${esc(word)}</div>`);
-  const r = el.getBoundingClientRect();
-  tip.style.display = 'block';
-  const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let x = r.left + r.width / 2 - tw / 2;
-  x = Math.max(8, Math.min(x, innerWidth - tw - 8));
-  let y = r.top - th - 8;
-  if (r.top < 220) y = r.bottom + 8;
-  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    : (tr ? `<b>${esc(word)}</b><div class="armean">${esc(tr)}</div><div class="arsrc">المعنى بالإنجليزي — لسه من غير مصدر عربي</div>`
+           : `<b>${esc(word)}</b><div class="ar">مفيش معنى محفوظ للكلمة دي</div>`);
+  placeTip(tip, el);
   clearTimeout(showTip._t);
-  showTip._t = setTimeout(() => { tip.style.display = 'none'; }, 4000);
+  showTip._t = setTimeout(hideTip, 8000);
 }
 document.addEventListener('click', e => {
-  if (!e.target.closest('.qtext .w')) $('#tip').style.display = 'none';
+  if (!e.target.closest('.qtext .w')) hideTip();
 }, true);
 
 /* ================= lesson videos ================= */
