@@ -878,8 +878,17 @@ function applySettings() {
   $('#tj').value = S.settings.fontTajweed; $('#tj-val').textContent = S.settings.fontTajweed;
   syncFsBars();
   $('#reciter').value = S.settings.reciter; $('#r-qari').value = S.settings.reciter;
+  const qnEl = $('#qari-note'); if (qnEl) qnEl.hidden = !isSurahOnly();
   $('#tg-auto').classList.toggle('on', !!S.settings.autoNext);
   $$('#colors .dot').forEach(d => d.classList.toggle('on', d.dataset.c === S.settings.color));
+}
+function afterReciterChange() {
+  const qn = $('#qari-note');
+  if (qn) qn.hidden = !isSurahOnly();
+  if ($('#reader').classList.contains('open')) {
+    if (S.playing || !aud.paused) stopForNavigation();
+    renderReader();
+  }
 }
 function fillReciters() {
   const html = RECITERS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
@@ -1772,9 +1781,12 @@ function wire() {
   });
   $('#r-qari').onchange = e => {
     S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks();
-    if (!WORD_RECITER[S.settings.reciter]) toast('تلوين الكلمة بكلمة مع القارئ ده تقديري — أدق تلوين مع العفاسي والمنشاوي والحصري وعبدالباسط والشريم', 4200);
+    afterReciterChange();
+    if (!isSurahOnly() && !WORD_RECITER[S.settings.reciter]) toast('تلوين الكلمة بكلمة مع القارئ ده تقديري — أدق تلوين مع العفاسي والمنشاوي والحصري وعبدالباسط والشريم', 4200);
   };
-  $('#reciter').onchange = e => { S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks(); };
+  $('#reciter').onchange = e => {
+    S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks(); afterReciterChange();
+  };
 
   // settings
   $('#fs').oninput = e => { S.settings.font = +e.target.value; saveSettings(); applySettings(); };
