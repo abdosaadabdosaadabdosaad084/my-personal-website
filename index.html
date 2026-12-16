@@ -59,44 +59,6 @@
   --qcolor:#ffffff; --qsize:26px; --tsize:16px; --jwsize:12.5px;
   --safe-b:env(safe-area-inset-bottom,0px);
 }
-/* ---- daylight: warm paper, deep ink ---- */
-html[data-theme="light"]{
-  --bg:#f7f3e9;
-  --bg-2:#fdfaf3;
-  --card:#fffdf8;
-  --panel:#f2ecdd;
-  --panel-2:#e9e2d0;
-  --border:#dcd3bf;
-  --border-soft:#e8e1d0;
-  --gold:#96651b;
-  --gold-2:#7a5215;
-  --green:#12775a;
-  --blue:#0f6b80;
-  --danger:#b0463d;
-  --text:#1b2a26;
-  --text-2:#31443f;
-  --muted:#4a5d54;
-  --muted-2:#5a6b63;
-  --ink:#fffdf8;
-  --scrim:rgba(28,34,30,.45);
-  --gold-10:rgba(150,101,27,.08);
-  --gold-18:rgba(150,101,27,.14);
-  --gold-35:rgba(150,101,27,.30);
-  --gold-40:rgba(150,101,27,.34);
-  --gold-45:rgba(150,101,27,.40);
-  --gold-60:rgba(150,101,27,.55);
-  --green-25:rgba(18,119,90,.16);
-  --green-35:rgba(18,119,90,.28);
-  --green-50:rgba(18,119,90,.40);
-  --green-60:rgba(18,119,90,.55);
-  --blue-14:rgba(15,107,128,.10);
-  --blue-16:rgba(15,107,128,.12);
-  --blue-28:rgba(15,107,128,.22);
-  --blue-35:rgba(15,107,128,.30);
-  --blue-40:rgba(15,107,128,.34);
-  --blue-45:rgba(15,107,128,.40);
-  --danger-40:rgba(176,70,61,.35);
-}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -295,26 +257,6 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   border:1px solid rgba(139,148,255,.55);color:#dad7ff}
 .chip:active{background:rgba(139,148,255,.32)}
 .chip.on{background:rgba(139,148,255,.34);border-color:#bcbeff;color:#fff;font-weight:700}
-html[data-theme="light"] .chip{background:#eef2ea;border-color:rgba(18,119,90,.5);color:#16362c}
-html[data-theme="light"] .chip:active{background:#e0e8dc}
-html[data-theme="light"] .chip.on{background:rgba(18,119,90,.16);border-color:#12775a;color:#0b4f3b;font-weight:700}
-html[data-theme="light"] .chip.gold{background:rgba(150,101,27,.10);border-color:rgba(150,101,27,.45);color:#7a5215}
-/* light mode: section cards are light with dark, heavy text */
-html[data-theme="light"] .hcard{background:#f7f2e6;border-color:rgba(27,42,38,.20);color:#12211c;
-  box-shadow:0 3px 12px rgba(27,42,38,.10),inset 0 1px 0 rgba(255,255,255,.6)}
-html[data-theme="light"] .hcard .ht{color:inherit;font-weight:800;letter-spacing:0}
-html[data-theme="light"] .hcard .hs{color:inherit;opacity:.85;font-weight:600}
-html[data-theme="light"] .hcard .hic{color:inherit}
-html[data-theme="light"] .hcard .hic svg{stroke:currentColor;stroke-width:1.7}
-html[data-theme="light"] .hcard .arw{color:inherit;opacity:.55;font-weight:700}
-html[data-theme="light"] .hcard:active{transform:scale(.985);filter:none;box-shadow:0 1px 6px rgba(27,42,38,.16)}
-html[data-theme="light"] .hcard[data-view=mushaf]{background:#e6f2ea;border-color:rgba(11,61,46,.40);color:#0b3d2e}
-html[data-theme="light"] .hcard[data-view=tafsir]{background:#e8eef9;border-color:rgba(20,38,79,.32);color:#14264f}
-html[data-theme="light"] .hcard[data-view=tajweed]{background:#f9e9ed;border-color:rgba(69,21,31,.28);color:#45151f}
-html[data-theme="light"] .hcard[data-view=seerah]{background:#efecf9;border-color:rgba(36,27,69,.28);color:#241b45}
-html[data-theme="light"] .hcard[data-view=hadith]{background:#f1edf7;border-color:rgba(45,38,60,.28);color:#2d263c}
-html[data-theme="light"] .hcard[data-view=names]{background:#f8f0e1;border-color:rgba(51,39,25,.28);color:#332719}
-html[data-theme="light"] .hcard[data-view=settings]{background:#e5f1f3;border-color:rgba(11,51,58,.28);color:#0b333a}
 /* ---------- surah prev/next ---------- */
 .snav{display:flex;gap:10px;margin:16px 0 6px}
 .snav-btn{flex:1;min-width:0;min-height:62px;display:flex;align-items:center;gap:6px;background:var(--panel);
@@ -602,7 +544,7 @@ nav button.on{color:var(--green)}
       </button>
       <button class="hcard wide" data-view="settings">
         <span class="hic">⚙️</span>
-        <span class="htxt"><span class="ht">الإعدادات</span><span class="hs">حجم الخط · الصوت · المظهر</span></span>
+        <span class="htxt"><span class="ht">الإعدادات</span><span class="hs">حجم الخط · الصوت · القارئ</span></span>
         <span class="arw">‹</span>
       </button>
     </div>
@@ -730,13 +672,6 @@ nav button.on{color:var(--green)}
     <div class="setrow">
       <div class="lbl">حجم خط التجويد<small id="tj-val">13</small></div>
       <input type="range" id="tj" min="11" max="24" step="1">
-    </div>
-    <div class="setrow">
-      <div class="lbl">المظهر<small>ليلي هادي أو نهاري ورقي</small></div>
-      <div class="seg" id="theme-seg" style="width:168px">
-        <button data-th="dark">ليلي</button>
-        <button data-th="light">نهاري</button>
-      </div>
     </div>
     <div class="setrow">
       <div class="lbl">لون نص المصحف</div>
@@ -894,10 +829,11 @@ const S = {
   quran: null, tafsir: null, en: null, words: null,
   surah: 1, ayah: 1, mode: 'quran', playing: false, autoplay: false,
   view: 'home', searchMode: 'quran', cached: new Map(), audioBytes: 0,
-  settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, fontSeerah: 16, fontSettings: 14, fontHadith: 18, fontNames: 22, tafsirSurah: 1, color: '#ffffff', autoNext: true, theme: 'dark' }, store.get('q.settings', {})),
+  settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, fontSeerah: 16, fontSettings: 14, fontHadith: 18, fontNames: 22, tafsirSurah: 1, color: '#ffffff', autoNext: true }, store.get('q.settings', {})),
   bookmarks: store.get('q.bookmarks', []),
   last: store.get('q.last', null)
 };
+delete S.settings.theme;
 const aud = $('#aud');
 if (S.last && !S.last.ts) { S.last = null; store.set('q.last', null); }
 
@@ -975,10 +911,8 @@ function stepFont(kind, dir) {
   saveSettings(); applySettings();
 }
 function applySettings() {
-  const th = S.settings.theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', th);
-  const LIGHT_Q = { '#ffffff': '#12211d', '#facc15': '#8a5f12', '#22c55e': '#146b4e', '#38bdf8': '#0e6b80', '#fca5a5': '#a4403a' };
-  const qc = (th === 'light' && LIGHT_Q[S.settings.color]) || S.settings.color;
+  document.documentElement.setAttribute('data-theme', 'dark');
+  const qc = S.settings.color;
   document.documentElement.style.setProperty('--qsize', S.settings.font + 'px');
   document.documentElement.style.setProperty('--tsize', S.settings.fontTafsir + 'px');
   document.documentElement.style.setProperty('--jwsize', S.settings.fontTajweed + 'px');
@@ -986,9 +920,8 @@ function applySettings() {
     document.documentElement.style.setProperty('--' + css + 'size', S.settings[key] + 'px');
   }
   document.documentElement.style.setProperty('--qcolor', qc);
-  $$('#theme-seg button').forEach(b => b.classList.toggle('on', th === b.dataset.th));
   const mt = document.querySelector('meta[name="theme-color"]');
-  if (mt) mt.setAttribute('content', th === 'light' ? '#f7f3e9' : '#081614');
+  if (mt) mt.setAttribute('content', '#081614');
   $('#fs').value = S.settings.font; $('#fs-val').textContent = S.settings.font;
   $('#tf').value = S.settings.fontTafsir; $('#tf-val').textContent = S.settings.fontTafsir;
   $('#tj').value = S.settings.fontTajweed; $('#tj-val').textContent = S.settings.fontTajweed;
@@ -1965,7 +1898,6 @@ function wire() {
   $('#colors').innerHTML = ['#ffffff', '#facc15', '#22c55e', '#38bdf8', '#fca5a5'].map(c =>
     `<div class="dot" data-c="${c}" style="background:${c}"></div>`).join('');
   $$('#colors .dot').forEach(d => d.onclick = () => { S.settings.color = d.dataset.c; saveSettings(); applySettings(); });
-  $$('#theme-seg button').forEach(b => b.onclick = () => { S.settings.theme = b.dataset.th; saveSettings(); applySettings(); });
 
   window.addEventListener('popstate', stopForNavigation);
   window.addEventListener('hashchange', route);
