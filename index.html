@@ -326,11 +326,37 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .mline>*{flex:none}
 .mline.blank{min-height:1em}
 .ww{white-space:nowrap}
-.mline .shead{font-family:'Tajawal',sans-serif;font-size:.62em;font-weight:700;color:#7a5c14;
-  background:#f0e3c2;border:1px solid #d9c48f;border-radius:8px;padding:2px 8px;flex:none}
+.mline.sheadline{justify-content:center}
+.mline .shead{width:100%;display:flex;align-items:center;justify-content:center;gap:.6em;
+  font-family:'Tajawal',sans-serif;font-size:.5em;font-weight:700;color:#6d4f10;line-height:1.9;
+  background:linear-gradient(#f9f0da,#eeddb6);border:1.5px solid #c9a75f;border-radius:5px;
+  box-shadow:inset 0 0 0 1.5px #fbf6ea, inset 0 0 0 2.5px #d9bd83;
+  padding:0 .5em;white-space:nowrap;overflow:hidden}
+.mline .shead::before,.mline .shead::after{content:'❁';color:#b98f3d;font-size:.95em;flex:none}
 .wend{font-family:'Tajawal',sans-serif;font-size:.6em;color:#7a5c14;flex:none;
   border:1px solid #cbb37e;border-radius:50%;min-width:1.9em;height:1.9em;display:inline-grid;place-items:center}
 .mfoot{display:flex;justify-content:center;margin-top:6px;font-family:'Tajawal',sans-serif;font-size:11px;color:#8a7350}
+/* وضع الليل في صفحة المصحف */
+#view-pages.night .mushaf{background:#151a24;border-color:#2b3242;box-shadow:none}
+#view-pages.night .mline{color:#e9e6dd}
+#view-pages.night .mline .shead{background:linear-gradient(#232b3a,#1a2130);border-color:#4a5470;color:#e8dcb8;
+  box-shadow:inset 0 0 0 1.5px #151a24, inset 0 0 0 2.5px #39425a}
+#view-pages.night .mline .shead::before,#view-pages.night .mline .shead::after{color:#9a8a5f}
+#view-pages.night .wend{color:#e8dcb8;border-color:#5a6178}
+#view-pages.night .mfoot{color:#8b93a8}
+#view-pages.night .tj-ham_wasl,#view-pages.night .tj-laam_shamsiyah,#view-pages.night .tj-silent,#view-pages.night .tj-slnt{color:#8f96a8}
+#view-pages.night .tj-madda_normal{color:#82a6ff}
+#view-pages.night .tj-madda_permissible{color:#7d8dff}
+#view-pages.night .tj-madda_obligatory{color:#6f86ff}
+#view-pages.night .tj-madda_necessary{color:#bb7bff}
+#view-pages.night .tj-qalaqah{color:#ff7b7b}
+#view-pages.night .tj-ghunnah{color:#ffb066}
+#view-pages.night .tj-ikhfa,#view-pages.night .tj-ikhfa_shafawi{color:#d98cff}
+#view-pages.night .tj-iqlab{color:#6fd0ff}
+#view-pages.night .tj-idgham_ghunnah{color:#9ede6a}
+#view-pages.night .tj-idgham_ikhfa{color:#ff85e0}
+#view-pages.night .tj-idgham_shafawi,#view-pages.night .tj-idgham_mutajanisayn,#view-pages.night .tj-idgham_mutaqaribayn{color:#c9b8ff}
+#view-pages.night .tj-tafkhim{color:#ff8a8a}
 /* tajweed colours */
 .tj-ham_wasl,.tj-laam_shamsiyah,.tj-silent,.tj-slnt{color:#9a9384}
 .tj-madda_normal{color:#537fff}
@@ -512,6 +538,11 @@ nav button.on{color:var(--green)}
         <button class="resume" id="home-resume" hidden><span class="rk">استئناف القراءة</span><span class="rv"></span></button>
         <span class="arw">‹</span>
       </div>
+      <button class="hcard wide" data-view="pages" data-pg="1">
+        <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v15M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1z"/></svg></span>
+        <span class="htxt"><span class="ht">المصحف — القراءة فقط</span><span class="hs">٦٠٤ صفحة · تنقّل بالصفحة</span></span>
+        <span class="arw">‹</span>
+      </button>
       <button class="hcard" data-view="tafsir">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h13v18H4zM7 8h7M7 12h5M13 17l7-7 2 2-7 7-3 1z"/></svg></span>
         <span class="ht">التفسير</span>
@@ -549,6 +580,7 @@ nav button.on{color:var(--green)}
       <button class="pgnav" id="pg-prev" aria-label="الصفحة السابقة">›</button>
       <div class="pginfo"><b id="pg-num">١</b><span id="pg-sub">الجزء ١</span></div>
       <button class="pgnav" id="pg-next" aria-label="الصفحة التالية">‹</button>
+      <button class="pgidx" id="pg-theme" aria-label="وضع الليل والنهار">☾</button>
       <button class="pgidx" id="pg-index" aria-label="فهرس السور">☰</button>
     </div>
     <div class="mushaf" id="mushaf-page"><div class="mpage" id="mpage"></div></div>
@@ -1771,7 +1803,7 @@ function updateNet() {
 
 /* ================= events ================= */
 function wire() {
-  $$('.hcard,.searchlink').forEach(b => b.onclick = () => navigate('#/' + b.dataset.view));
+  $$('.hcard,.searchlink').forEach(b => b.onclick = () => navigate('#/' + b.dataset.view + (b.dataset.pg ? '/' + b.dataset.pg : '')));
   $('#srq').oninput = e => renderSeerah(e.target.value);
   $('#names-query').oninput = renderNames;
   $('#hadith-query').oninput = renderHadith;
@@ -1786,14 +1818,15 @@ function wire() {
   $('#pg-prev').onclick = () => gotoPage(PAGE - 1);
   $('#pg-next').onclick = () => gotoPage(PAGE + 1);
   $('#pg-index').onclick = () => navigate('#/mushaf');
+  $('#pg-theme').onclick = () => { applyPageTheme(store.get('q.pgtheme') === 'night' ? 'day' : 'night'); };
   const mpage = $('#mushaf-page');
   let tx0 = 0, ty0 = 0;
   mpage.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; }, { passive: true });
   mpage.addEventListener('touchend', e => {
     const t = e.changedTouches[0];
     const dx = t.clientX - tx0, dy = t.clientY - ty0;
-    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    if (dx > 0) gotoPage(PAGE - 1); else gotoPage(PAGE + 1);
+    if (Math.abs(dy) < 55 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+    if (dy > 0) gotoPage(PAGE - 1); else gotoPage(PAGE + 1);
   }, { passive: true });
   mpage.addEventListener('click', e => {
     const w = e.target.closest('[data-v]');
@@ -1982,14 +2015,13 @@ async function renderPage(n) {
   if (!d) { if (box) box.innerHTML = '<div class="mline blank">مش قادر أحمّل الصفحة. اتأكد من الاتصال.</div>'; return; }
   const q = mem.quran;
   const lines = Array.from({ length: 15 }, () => []);
+  const heads = [];
   let juz = '';
   for (const v of d.verses) {
     const [su, ay] = String(v.verse_key).split(':').map(Number);
     if (!juz && v.juz_number) juz = v.juz_number;
     const first = v.words && v.words[0];
-    if (ay === 1 && first && first.line_number) {
-      lines[+first.line_number - 1].push(`<span class="shead">سورة ${esc(q.names[su - 1] || '')}</span>`);
-    }
+    if (ay === 1 && first && first.line_number) heads.push({ at: +first.line_number - 1, name: q.names[su - 1] || '' });
     for (const w of (v.words || [])) {
       const ln = +w.line_number;
       if (!ln || ln > 15) continue;
@@ -1997,9 +2029,18 @@ async function renderPage(n) {
       else lines[ln - 1].push(`<span class="ww" data-v="${v.verse_key}">${tjHtml(w.text_uthmani_tajweed)}</span>`);
     }
   }
+  const headsAt = {};
+  for (const h of heads) {
+    let i = h.at - 1;
+    if (i < 0 || lines[i].length) i = h.at;
+    while (i < 15 && (lines[i].length || headsAt[i])) i++;
+    if (i < 15) headsAt[i] = h.name;
+  }
   if (box) {
-    box.innerHTML = lines.map((l, i) => l.length ? `<div class="mline">${l.join('')}</div>` : '<div class="mline blank"></div>').join('')
-      + `<div class="mfoot">${toAr(n)}</div>`;
+    box.innerHTML = lines.map((l, i) => {
+      if (headsAt[i]) return `<div class="mline sheadline"><span class="shead">سورة ${esc(headsAt[i])}</span></div>`;
+      return l.length ? `<div class="mline">${l.join('')}</div>` : '<div class="mline blank"></div>';
+    }).join('') + `<div class="mfoot">${toAr(n)}</div>`;
     box.scrollTop = 0;
   }
   if (sub) sub.textContent = juz ? 'الجزء ' + toAr(juz) : 'صفحة';
@@ -2023,9 +2064,10 @@ function fitPage() {
   });
   let fs = Math.max(12, Math.min(26, Math.floor(rowH * 0.62)));
   box.style.fontSize = fs + 'px';
+  const measure = filled.filter(l => !l.classList.contains('sheadline'));
   for (let k = 0; k < 12; k++) {
     let over = false;
-    for (const ln of filled) {
+    for (const ln of measure) {
       let need = 0;
       for (const c of ln.children) need += c.getBoundingClientRect().width;
       if (need > ln.clientWidth + 1) { over = true; break; }
@@ -2044,9 +2086,20 @@ function gotoPage(n) {
   if (n < 1 || n > 604) return;
   renderPage(n);
 }
+function applyPageTheme(t) {
+  const v = $('#view-pages'), b = $('#pg-theme');
+  if (!v) return;
+  v.classList.toggle('night', t === 'night');
+  if (b) {
+    b.textContent = t === 'night' ? '☀' : '☾';
+    b.setAttribute('aria-label', t === 'night' ? 'وضع النهار' : 'وضع الليل');
+  }
+  store.set('q.pgtheme', t);
+}
 function openMushafPages(startPage) {
   const p = startPage || (S.last && S.last.s ? pageOfSurahAyah(S.last.s, S.last.a) : 1);
   showView('pages');
+  applyPageTheme(store.get('q.pgtheme') === 'night' ? 'night' : 'day');
   renderPage(p);
 }
 function updateHomeResume() {
