@@ -1965,6 +1965,11 @@ function pageOfSurahAyah(s, a) {
   if (!q || !q.surahs[s - 1] || !q.surahs[s - 1][a - 1]) return 1;
   return q.surahs[s - 1][a - 1][1] || 1;
 }
+/* إعادة الضبط بعد تحميل الخط أو تغيير حجم الشاشة */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { if (typeof PAGE !== 'undefined' && PAGE) fitPage(); } catch (e) {} });
+window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undefined' && PAGE) fitPage(); } catch (e) {} });
+window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) fitPage(); } catch (e) {} }, 250); });
+
 async function renderPage(n) {
   n = Math.min(604, Math.max(1, n || 1));
   PAGE = n;
