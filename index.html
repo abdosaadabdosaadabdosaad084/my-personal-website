@@ -171,7 +171,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #reader{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
 #reader.open{display:flex}
 .rhead{background:var(--bg-2);border-bottom:1px solid var(--border);padding:8px 10px;
-  display:flex;flex-direction:column;gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  display:flex;flex-direction:column;gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));
+  position:relative;z-index:3;box-shadow:0 10px 20px -12px rgba(0,0,0,.9)}
 .rhead .row1{display:flex;align-items:center;gap:8px}
 .rhead .title{flex:1;text-align:center;font-weight:700;color:var(--gold);font-size:16px}
 .rhead .title small{display:block;font-weight:400;font-size:10px;color:var(--muted);margin-top:1px}
@@ -260,8 +261,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .tfq{font-size:clamp(16px, calc(var(--qsize) * .6), 25px);line-height:1.95;text-align:right;text-align-last:right;color:var(--qcolor)}
 .qari{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
-.rbody{flex:1;overflow-y:auto;padding:10px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch}
-.ayah{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;margin-bottom:10px;scroll-margin-top:150px}
+.rbody{flex:1;overflow-y:auto;padding:16px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch;position:relative;z-index:1}
+.ayah{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;margin-bottom:10px;scroll-margin-top:8px}
 .ayah.playing{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-35) inset}
 .qtext{font-family:'Amiri Quran',serif;font-size:var(--qsize);line-height:2.15;color:var(--qcolor);
   text-align:justify;text-align-last:center;word-spacing:.06em}
@@ -280,6 +281,21 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .chip{font-size:11.5px;padding:5px 10px;border-radius:20px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}
 .chip.on{color:var(--gold);border-color:var(--gold-60)}
 .chip:active{background:var(--panel-2)}
+.chip.listen{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;font-size:12px;padding:6px 12px;
+  box-shadow:0 2px 10px rgba(250,204,21,.3)}
+.chip.listen:active{background:var(--gold-2);color:var(--ink)}
+/* ---------- surah prev/next ---------- */
+.snav{display:flex;gap:10px;margin:16px 0 6px}
+.snav-btn{flex:1;min-width:0;min-height:62px;display:flex;align-items:center;gap:6px;background:var(--panel);
+  border:1px solid var(--gold-35);border-radius:14px;padding:10px 12px;text-align:right;color:var(--text);
+  transition:transform .12s,background .12s}
+.snav-btn .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.snav-btn small{font-size:11px;color:var(--muted);font-weight:700}
+.snav-btn b{font-size:13.5px;font-weight:700;color:var(--gold);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav-btn .ar{flex:none;display:grid;place-items:center;color:var(--gold)}
+.snav-btn .ar svg{width:20px;height:20px;display:block}
+.snav-btn:active{transform:scale(.97);background:var(--panel-2)}
+.snav-btn[disabled]{opacity:.35;pointer-events:none}
 .ayah.mode-en .qtext{font-size:calc(var(--qsize) * .82)}
 
 /* ---------- tooltip ---------- */
@@ -890,6 +906,7 @@ function showView(v) {
   const titles = { home: 'الرئيسية', mushaf: 'المصحف', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
+  markReaderClosed();
   window.scrollTo(0, 0);
   if (v === 'tafsir') renderTafsirView();
   if (v === 'seerah') renderSeerah();
@@ -939,13 +956,17 @@ async function renderSurahList() {
 function renderContinue() {
   const box = $('#continue-box');
   if (!box) return;
-  if (!S.last || !S.last.ts) { box.innerHTML = ''; return; }
-  data('quran').then(q => {
-    const name = q.names[S.last.s - 1];
+  const l = S.last;
+  if (!l || !l.ts || !l.s || !l.a) { box.innerHTML = ''; return; }
+  data().then(q => {
+    const s = Math.min(Math.max(1, l.s), q.names.length);
+    const total = (q.surahs[s - 1] || []).length || l.a;
+    const a = Math.min(Math.max(1, l.a), total);
+    const name = q.names[s - 1];
     box.innerHTML = `<div class="continue">
       <div class="t"><div class="k">متابعة القراءة</div>
-      <div class="v">سورة ${name} · الآية ${toAr(S.last.a)}</div></div>
-      <button class="go" data-go="${S.last.s}/${S.last.a}">افتح</button></div>`;
+      <div class="v">سورة ${esc(name)} · الآية ${toAr(a)}</div></div>
+      <button class="go" data-go="${s}/${a}">افتح</button></div>`;
   });
 }
 async function refreshCachedMarks() {
@@ -981,10 +1002,73 @@ function wordSpans(text) {
 }
 async function openSurah(s, a) {
   S.surah = s; S.ayah = a || 1;
+  if (S.restoreOff == null && S.last && S.last.s === S.surah && S.last.a === S.ayah && typeof S.last.off === 'number') {
+    S.restoreOff = S.last.off;
+  }
   $('#reader').classList.add('open');
   await renderReader();
 }
-function closeReader() { $('#reader').classList.remove('open'); syncFsBars(); }
+function closeReader() { $('#reader').classList.remove('open'); markReaderClosed(); syncFsBars(); }
+
+/* ---------- where the reader stopped (سورة/آية/موضع) ---------- */
+let saveSuppressUntil = 0;
+function saveReading(forceA) {
+  if (!S.surah || !$('#reader').classList.contains('open')) return null;
+  if (!forceA && Date.now() < saveSuppressUntil) return null;
+  const body = $('#r-body');
+  let a = forceA || S.ayah || 1, off = null;
+  if (body && body.querySelector('.ayah')) {
+    const top = body.getBoundingClientRect().top;
+    let el = null;
+    if (forceA) el = $('#a' + forceA);
+    else {
+      const line = top + Math.max(60, body.clientHeight * 0.5);
+      for (const x of $$('#r-body .ayah')) {
+        if (x.getBoundingClientRect().bottom > line) { el = x; break; }
+      }
+    }
+    if (el) { a = +el.dataset.a || a; off = Math.round(el.getBoundingClientRect().top - top); }
+  }
+  const rec = { s: S.surah, a, ts: Date.now(), open: true };
+  if (off !== null) rec.off = off;
+  S.last = rec;
+  store.set('q.last', rec);
+  return rec;
+}
+function markReaderClosed() {
+  if (S.last && S.last.open) { S.last.open = false; store.set('q.last', S.last); }
+}
+function restoreReading() {
+  const l = S.last;
+  if (!l || !l.s || !l.a) return false;
+  if (location.hash.replace(/^#\/?/, '')) return false;   // اللينك نفسه بيقول يفتح فين
+  S.restoreOff = (typeof l.off === 'number') ? l.off : null;
+  try { history.replaceState(null, '', '#/surah/' + l.s + '/' + l.a); } catch (e) {}
+  S.surah = l.s; S.ayah = l.a;
+  $('#reader').classList.add('open');
+  renderReader();
+  return true;
+}
+function goSurah(n) {
+  if (!(n >= 1 && n <= 114)) return;
+  navigate('#/surah/' + n + '/1');
+}
+function surahNavHtml(s) {
+  const q = mem.quran;
+  if (!q || !q.names) return '';
+  const prev = s > 1 ? q.names[s - 2] : null;
+  const next = s < 114 ? q.names[s] : null;
+  return `<div class="snav">
+    <button class="snav-btn" data-snav="${s - 1}"${prev ? '' : ' disabled'} aria-label="السورة السابقة">
+      <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="t"><small>السابق</small><b>${prev ? 'سورة ' + esc(prev) : 'أول سورة'}</b></span>
+    </button>
+    <button class="snav-btn" data-snav="${s + 1}"${next ? '' : ' disabled'} aria-label="السورة التالية">
+      <span class="t"><small>التالي</small><b>${next ? 'سورة ' + esc(next) : 'آخر سورة'}</b></span>
+      <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+  </div>`;
+}
 
 async function renderReader() {
   const q = await data();
@@ -1016,19 +1100,33 @@ async function renderReader() {
       <div class="qtext">${body}<span class="num">${toAr(i + 1)}</span></div>
       ${extraHtml}
       <div class="aactions">
-        <button class="chip" data-play="${i + 1}">▶ استماع</button>
+        <button class="chip listen" data-play="${i + 1}">▶ استماع</button>
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         <button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
       </div></div>`;
   }
-  $('#r-body').innerHTML = html;
-  $('#r-body').scrollTop = 0;
-  if (S.ayah > 1) {
-    const el = $('#a' + S.ayah);
-    if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 60);
+  html += surahNavHtml(s);
+  const body = $('#r-body');
+  body.innerHTML = html;
+  body.scrollTop = 0;
+  const target = $('#a' + S.ayah);
+  const off = S.restoreOff;
+  S.restoreOff = null;
+  if (target && off != null) {
+    body.scrollTop += (target.getBoundingClientRect().top - body.getBoundingClientRect().top) - off;
+    saveSuppressUntil = Date.now() + 1200;
+    saveReading(S.ayah);
+  } else {
+    saveReading(S.ayah || 1);
+    if (target && S.ayah > 1) {
+      setTimeout(() => {
+        target.scrollIntoView({ block: 'center' });
+        saveReading(S.ayah);
+        saveSuppressUntil = Date.now() + 1200;
+      }, 60);
+    }
   }
-  S.last = { s: S.surah, a: S.ayah, ts: Date.now() }; store.set('q.last', S.last);
   syncFsBars();
   renderContinue();
 }
@@ -1121,7 +1219,7 @@ function playAyah(i) {
   const token = ++playbackEpoch;
   aud.play().then(() => { if (token !== playbackEpoch) return; S.playing = true; $('#r-play').textContent = '⏸'; highlight(i); })
     .catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
-  S.last = { s: S.surah, a: i, ts: Date.now() }; store.set('q.last', S.last);
+  saveReading(i);
 }
 aud.addEventListener('ended', () => {
   if (!S.playing || !$('#reader').classList.contains('open') || document.hidden) return;
@@ -1481,9 +1579,13 @@ function wire() {
   });
 
   $('#r-body').addEventListener('click', e => {
+    const sn = e.target.closest('[data-snav]');
+    if (sn && !sn.disabled) { e.preventDefault(); e.stopPropagation(); goSurah(+sn.dataset.snav); return; }
     const b = e.target.closest('[data-sw]');
     if (b) { e.preventDefault(); toggleSharawi(b); }
   });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveReading(); });
+  window.addEventListener('pagehide', () => saveReading());
   $('#r-back').onclick = () => navigate('#/mushaf');
   $('#r-play').onclick = togglePlay;
   $('#r-dl').onclick = downloadSurahAudio;
@@ -1548,16 +1650,7 @@ function wire() {
   let sc;
   $('#r-body').addEventListener('scroll', () => {
     clearTimeout(sc);
-    sc = setTimeout(() => {
-      const body = $('#r-body');
-      const top = body.getBoundingClientRect().top + 60;
-      let best = null;
-      $$('#r-body .ayah').forEach(el => {
-        const r = el.getBoundingClientRect();
-        if (r.bottom > top && !best) best = +el.dataset.a;
-      });
-      if (best && best !== S.last?.a) { S.last = { s: S.surah, a: best, ts: Date.now() }; store.set('q.last', S.last); }
-    }, 400);
+    sc = setTimeout(() => { saveReading(); }, 400);
   });
 }
 
@@ -1740,7 +1833,9 @@ async function initSW() {
   wire();
   initInstall();
   renderSurahList();
+  const wasReading = !!(S.last && S.last.open);
   route();
+  if (wasReading) restoreReading();
   updateNet();
   initSW();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateNet(); });
