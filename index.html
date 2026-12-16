@@ -347,12 +347,9 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .jzh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
 .jzh .jn{font-size:13px;font-weight:700;color:var(--green)}
 .jzh .jp{font-size:10.5px;color:var(--muted)}
-.jzq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.jqb{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel-2);
-  border:1px solid var(--gold-35);border-radius:9px;padding:6px 2px;color:var(--text)}
-.jqb b{font-size:11px;font-weight:700;color:var(--gold)}
-.jqb span{font-size:9.5px;color:var(--muted)}
-.jqb:active{background:var(--gold-18)}
+.jzq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button.qcard{width:100%;font:inherit;color:inherit;cursor:pointer;padding:10px 4px 8px}
+button.qcard .n,button.qcard .c{display:block}
 .hcard.ro{background:linear-gradient(135deg,#0d4a37,#1a7a58)}
 .tjkey{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;background:var(--panel);
   border:1px solid var(--border);border-radius:12px;padding:11px 12px}
@@ -1143,7 +1140,7 @@ async function refreshCachedMarks() {
   } catch (e) { S.cached = new Map(); }
   const q = mem.quran;
   if (!q) return;
-  $$('.surah-card').forEach(card => {
+  $$('#surah-grid .surah-card').forEach(card => {
     const s = +card.dataset.s;
     const total = q.surahs[s - 1].length;
     const got = S.cached.get(s) || 0;
@@ -1904,14 +1901,14 @@ function wire() {
   // surah list
   $('#surah-filter').oninput = e => {
     const v = norm(e.target.value);
-    $$('.surah-card').forEach(c => {
+    $$('#surah-grid .surah-card').forEach(c => {
       const name = norm(c.querySelector('.n').textContent);
       const num = c.dataset.s;
       c.style.display = (!v || name.includes(v) || num === v) ? '' : 'none';
     });
   };
   document.addEventListener('click', async e => {
-    const card = e.target.closest('.surah-card');
+    const card = e.target.closest('#surah-grid .surah-card');
     if (card && !e.target.dataset.dl) { location.hash = '#/surah/' + card.dataset.s; return; }
     const go = e.target.closest('[data-go]');
     if (go) { const [s, a] = go.dataset.go.split('/'); location.hash = '#/surah/' + s + '/' + a; return; }
@@ -2042,11 +2039,11 @@ function renderJuzList() {
   if (!box || box.dataset.done) return;
   box.innerHTML = '<div class="source-note" style="margin:0 0 2px">كل جزء ٨ أرباع — دوس على الربع يفتح صفحته</div>' + JUZ_PAGES.map((pg, i) => {
     const qs = QTR_PAGES.slice(i * 8, i * 8 + 8).map((p2, k) =>
-      `<button class="jqb" data-pg="${p2}"><b>ربع ${toAr(k + 1)}</b><span>ص ${toAr(p2)}</span></button>`).join('');
+      `<button class="surah-card qcard" data-pg="${p2}"><span class="n">ربع ${toAr(k + 1)}</span><span class="c">ص ${toAr(p2)}</span></button>`).join('');
     return `<div class="jz"><div class="jzh"><span class="jn">الجزء ${JUZ_ORD[i]}</span><span class="jp">صفحة ${toAr(pg)}</span></div><div class="jzq">${qs}</div></div>`;
   }).join('');
   box.dataset.done = '1';
-  box.onclick = e => { const b = e.target.closest('.jqb'); if (b) navigate('#/pages/' + b.dataset.pg); };
+  box.onclick = e => { const b = e.target.closest('[data-pg]'); if (b) navigate('#/pages/' + b.dataset.pg); };
 }
 const PAGE_CACHE = 'quran-pages-v1';
 const pageMem = new Map();
