@@ -261,6 +261,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .tfq{font-size:clamp(16px, calc(var(--qsize) * .6), 25px);line-height:1.95;text-align:right;text-align-last:right;color:var(--qcolor)}
 .qari{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
+.qari-note{font-size:11px;color:var(--muted);margin-top:-2px;text-align:right;line-height:1.5}
+.qari-note[hidden]{display:none}
 .rbody{flex:1;overflow-y:auto;padding:16px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch;position:relative;z-index:1}
 .ayah{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;margin-bottom:10px;scroll-margin-top:8px}
 .ayah.playing{background:#2b2468;border-color:rgba(139,148,255,.85);
@@ -690,6 +692,7 @@ nav button.on{color:var(--green)}
       <button data-mode="en">English</button>
     </div>
     <select class="qari" id="r-qari"></select>
+    <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
     <div class="fsbar extra-fs">
       <span class="t">خط المصحف</span>
       <button data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
@@ -757,8 +760,13 @@ const RECITERS = [
   ['Muhammad_Ayyoub_128kbps', 'محمد أيوب'],
   ['Hudhaify_128kbps', 'علي الحذيفي'],
   ['Yasser_Ad-Dussary_128kbps', 'ياسر الدوسري'],
-  ['Mohammad_al_Tablaway_128kbps', 'محمد الطبلاوي']
+  ['Mohammad_al_Tablaway_128kbps', 'محمد الطبلاوي'],
+  ['Hatem_Farid_surah', 'حاتم فريد — صوت السورة كاملة']
 ];
+const SURAH_ONLY = { 'Hatem_Farid_surah': 'https://cdn.mp3quran.net/audio/hatem-waer/r1/' };
+const isSurahOnly = () => !!SURAH_ONLY[S.settings.reciter];
+const surahAudioUrl = s => SURAH_ONLY[S.settings.reciter] + pad3(s) + '.mp3';
+const playUrl = (s, a) => isSurahOnly() ? surahAudioUrl(s) : ayahUrl(S.settings.reciter, s, a);
 const ayahUrl = (qari, s, a) => `https://www.everyayah.com/data/${qari}/${pad3(s)}${pad3(a)}.mp3`;
 
 const store = {
@@ -1078,6 +1086,8 @@ async function renderReader() {
   $('#r-title').firstChild.nodeValue = 'سورة ' + q.names[s - 1];
   $('#r-sub').textContent = toAr(ayahs.length) + ' آية · الجزء ' + toAr(ayahs[0][2]) + ' · الصفحة ' + toAr(ayahs[0][1]);
   $$('#r-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  const qn = $('#qari-note');
+  if (qn) qn.hidden = !isSurahOnly();
 
   if (S.mode === 'tafsir') S.mode = 'quran';
   let extra = null;
@@ -1105,7 +1115,7 @@ async function renderReader() {
         <button class="chip" data-play="${i + 1}">▶ استماع</button>
         <button class="chip" data-stop="${i + 1}">■ توقف</button>
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
-        <button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>
+        ${isSurahOnly() ? '' : `<button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>`}
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
       </div></div>`;
   }
@@ -1352,6 +1362,17 @@ function highlight(i) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function playAyah(i) {
+  if (isSurahOnly()) {
+    const url = surahAudioUrl(S.surah);
+    if (aud.src !== url) aud.src = url;
+    const token = ++playbackEpoch;
+    aud.play().then(() => {
+      if (token !== playbackEpoch) return;
+      S.playing = true; $('#r-play').textContent = '⏸';
+    }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
+    saveReading(i);
+    return;
+  }
   const url = ayahUrl(S.settings.reciter, S.surah, i);
   S.ayah = i;
   aud.src = url;
@@ -1365,6 +1386,7 @@ function playAyah(i) {
 }
 aud.addEventListener('ended', () => {
   if (!S.playing || !$('#reader').classList.contains('open') || document.hidden) return;
+  if (isSurahOnly()) { S.playing = false; $('#r-play').textContent = '▶'; return; }
   if (!S.settings.autoNext) { S.playing = false; $('#r-play').textContent = '▶'; return; }
   const q = mem.quran; if (!q) return;
   const total = q.surahs[S.surah - 1].length;
@@ -1403,7 +1425,7 @@ function resumeFromBackground() {
   if (el) el.scrollIntoView({ block: 'center' });
   const fresh = (Date.now() - (p.ts || 0)) < 10 * 60 * 1000;
   if (!fresh) { toast('وقفت عند الآية ' + toAr(p.a) + ' — دوس ▶ عشان تكمّل', 3200); return; }
-  aud.src = ayahUrl(S.settings.reciter, p.s, p.a);
+  aud.src = playUrl(p.s, p.a);
   const token = ++playbackEpoch;
   store.set('q.audiopos', null);
   aud.addEventListener('loadedmetadata', () => { if (token !== playbackEpoch) return; try { aud.currentTime = p.t || 0; } catch (e) {} }, { once: true });
@@ -1434,7 +1456,7 @@ async function cacheOne(url) {
   } catch (e) { return false; }
 }
 async function downloadAyahFile(a) {
-  const url = ayahUrl(S.settings.reciter, S.surah, a);
+  const url = playUrl(S.surah, a);
   toast('جاري التحميل…', 1500);
   try {
     const r = await fetch(url);
@@ -1454,6 +1476,15 @@ async function downloadAyahFile(a) {
 async function downloadSurahAudio() {
   const q = mem.quran; if (!q) return;
   const s = S.surah, total = q.surahs[s - 1].length;
+  if (isSurahOnly()) {
+    const banner = $('#banner'), bar = $('#banner-bar'), txt = $('#banner-txt');
+    banner.classList.add('show'); txt.textContent = 'تنزيل صوت السورة كاملة…'; bar.style.width = '40%';
+    const ok = await cacheOne(surahAudioUrl(s));
+    bar.style.width = '100%'; banner.classList.remove('show'); bar.style.width = '0';
+    toast(ok ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'التحميل فشل. اتأكد من الاتصال.', 3000);
+    refreshStorage();
+    return;
+  }
   const banner = $('#banner'), bar = $('#banner-bar'), txt = $('#banner-txt');
   banner.classList.add('show');
   let done = 0, ok = 0;
