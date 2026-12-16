@@ -588,41 +588,7 @@ nav button.on{color:var(--green)}
     <div class="hfoot"><b>صدقة جارية عن كل مسلم ومسلمة</b><br>إعداد: عبدالله محمد عبدالسيد سعد</div>
   </section>
 
-  <section class="view" id="view-pages">
-    <div class="pgbar">
-      <button class="pgnav" id="pg-prev" aria-label="الصفحة السابقة">›</button>
-      <div class="pginfo"><b id="pg-num">١</b><span id="pg-sub">الجزء ١</span></div>
-      <button class="pgnav" id="pg-next" aria-label="الصفحة التالية">‹</button>
-      <button class="pgidx" id="pg-theme" aria-label="وضع الليل والنهار">☾</button>
-      <button class="pgidx" id="pg-index" aria-label="فهرس السور">☰</button>
-    </div>
-    <div class="mushaf" id="mushaf-page"><div class="mpage" id="mpage"></div></div>
-    <div class="pgfoot">
-      <button class="pgfootbtn" id="pg-prev2">‹ السابق</button>
-      <button class="pgfootbtn" id="pg-index2">الفهرس</button>
-      <button class="pgfootbtn" id="pg-next2">التالي ›</button>
-    </div>
-    <div class="pgfoot">
-      <button class="pgfootbtn" id="tjkey-btn" aria-expanded="false" aria-controls="tjkey">دلالات التجويد</button>
-    </div>
-    <div class="tjkey" id="tjkey" hidden>
-      <span><i class="tj-madda_normal">●</i>مد طبيعي</span>
-      <span><i class="tj-madda_permissible">●</i>مد جائز منفصل</span>
-      <span><i class="tj-madda_obligatory">●</i>مد واجب متصل</span>
-      <span><i class="tj-madda_necessary">●</i>مد لازم</span>
-      <span><i class="tj-ghunnah">●</i>غنة</span>
-      <span><i class="tj-ikhfa">●</i>إخفاء</span>
-      <span><i class="tj-iqlab">●</i>إقلاب</span>
-      <span><i class="tj-idgham_ghunnah">●</i>إدغام بغنة</span>
-      <span><i class="tj-idgham_ikhfa">●</i>إدغام بغير غنة</span>
-      <span><i class="tj-qalaqah">●</i>قلقة</span>
-      <span><i class="tj-tafkhim">●</i>تفخيم</span>
-      <span><i class="tj-silent">●</i>حرف لا يُلفظ</span>
-    </div>
-  </section>
-
   <section class="view" id="view-mushaf">
-    <button class="searchlink" data-view="pages" style="margin:0 0 10px"><span class="ic">📖</span><span>المصحف بالصفحات — السابق والتالي</span></button>
     <div class="fsbar extra-fs">
       <span class="t">خط المصحف</span>
       <button data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
@@ -1085,7 +1051,6 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/');
   if (p[0] === 'surah' && p[1]) { openSurah(+p[1], +(p[2] || 1)); return; }
-  if (p[0] === 'pages') { openMushafPages(p[1] ? +p[1] : 0, p[2] === 'ro'); return; }
   if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'surah' ? 'surah' : 'juz'); return; }
   showView(p[0] || 'home');
 }
@@ -1863,34 +1828,6 @@ function wire() {
   });
   $('#btn-home').onclick = () => navigate('#/home');
 
-  // mushaf pages
-  $('#pg-prev').onclick = () => gotoPage(PAGE - 1);
-  $('#pg-next').onclick = () => gotoPage(PAGE + 1);
-  $('#pg-index').onclick = () => navigate('#/mushaf');
-  $('#pg-theme').onclick = () => { applyPageTheme(store.get('q.pgtheme') === 'night' ? 'day' : 'night'); };
-  $('#pg-index2').onclick = () => navigate('#/mushaf');
-  $('#pg-prev2').onclick = () => gotoPage(PAGE - 1);
-  $('#pg-next2').onclick = () => gotoPage(PAGE + 1);
-  $('#tjkey-btn').onclick = () => {
-    const k = $('#tjkey'), b = $('#tjkey-btn');
-    k.hidden = !k.hidden;
-    b.setAttribute('aria-expanded', String(!k.hidden));
-  };
-  const mpage = $('#mushaf-page');
-  let tx0 = 0, ty0 = 0;
-  mpage.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; }, { passive: true });
-  mpage.addEventListener('touchend', e => {
-    const t = e.changedTouches[0];
-    const dx = t.clientX - tx0, dy = t.clientY - ty0;
-    if (Math.abs(dy) < 55 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
-    if (dy > 0) gotoPage(PAGE - 1); else gotoPage(PAGE + 1);
-  }, { passive: true });
-  mpage.addEventListener('click', e => {
-    const w = e.target.closest('[data-v]');
-    if (!w) return;
-    const [su, ay] = w.dataset.v.split(':');
-    location.hash = '#/surah/' + su + '/' + ay;
-  });
   const hr = $('#home-resume');
   if (hr) hr.onclick = e => {
     e.stopPropagation();
@@ -2043,7 +1980,12 @@ function renderJuzList() {
     return `<div class="jz"><div class="jzh"><span class="jn">الجزء ${JUZ_ORD[i]}</span><span class="jp">صفحة ${toAr(pg)}</span></div><div class="jzq">${qs}</div></div>`;
   }).join('');
   box.dataset.done = '1';
-  box.onclick = e => { const b = e.target.closest('[data-pg]'); if (b) navigate('#/pages/' + b.dataset.pg); };
+  box.onclick = e => {
+    const b = e.target.closest('[data-pg]');
+    if (!b) return;
+    const f = firstAyahOnPage(+b.dataset.pg);
+    if (f) location.hash = '#/surah/' + f.s + '/' + f.a;
+  };
 }
 const PAGE_CACHE = 'quran-pages-v1';
 const pageMem = new Map();
@@ -2072,6 +2014,17 @@ async function pageData(n) {
   }
   if (data && data.verses) pageMem.set(n, data);
   return data && data.verses ? data : null;
+}
+function firstAyahOnPage(pg) {
+  const q = mem.quran;
+  if (!q || !q.surahs) return null;
+  for (let i = 0; i < q.surahs.length; i++) {
+    const arr = q.surahs[i];
+    for (let k = 0; k < arr.length; k++) {
+      if ((arr[k][1] || 1) === pg) return { s: i + 1, a: k + 1 };
+    }
+  }
+  return null;
 }
 function pageOfSurahAyah(s, a) {
   const q = mem.quran;
