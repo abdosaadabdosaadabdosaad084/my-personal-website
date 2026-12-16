@@ -2039,7 +2039,7 @@ function renderJuzList() {
   if (!box || box.dataset.done) return;
   box.innerHTML = '<div class="source-note" style="margin:0 0 2px">كل جزء ٨ أرباع — دوس على الربع يفتح صفحته</div>' + JUZ_PAGES.map((pg, i) => {
     const qs = QTR_PAGES.slice(i * 8, i * 8 + 8).map((p2, k) =>
-      `<button class="surah-card qcard" data-pg="${p2}"><span class="n">ربع ${toAr(k + 1)}</span><span class="c">ص ${toAr(p2)}</span></button>`).join('');
+      `<button class="surah-card qcard" data-pg="${p2}"><span class="n">ربع ${toAr(k + 1)}</span><span class="c">الجزء ${toAr(i + 1)} · ص ${toAr(p2)}</span></button>`).join('');
     return `<div class="jz"><div class="jzh"><span class="jn">الجزء ${JUZ_ORD[i]}</span><span class="jp">صفحة ${toAr(pg)}</span></div><div class="jzq">${qs}</div></div>`;
   }).join('');
   box.dataset.done = '1';
