@@ -1280,8 +1280,8 @@ async function surahTimings(s, ridOverride) {
       if (segs.length && idx[0] === 1 && idx[idx.length - 1] === segs.length) map.set(ai, segs);
     }
   }
-  timingMem.set(key, map);
-  return map;
+  if (map.size) timingMem.set(key, map);   // لو التحميل فشل منحفظش خريطة فاضية، عشان نحاول تاني بعدين
+  return map.size ? map : null;
 }
 let wordRAF = 0, wordCur = -1;
 function stopWordSync() {
@@ -1306,7 +1306,7 @@ async function startWordSync(s, a, token) {
     if (rs && rs.length) {
       const refEnd = (rs[rs.length - 1] || [0, 0])[1] || 0;
       let dur = aud.duration;
-      if (!(dur > 0)) {
+      if (!(dur > 0) || !isFinite(dur)) {
         dur = await new Promise(r => {
           const h = () => { aud.removeEventListener('loadedmetadata', h); r(aud.duration || 0); };
           aud.addEventListener('loadedmetadata', h);
@@ -1316,7 +1316,8 @@ async function startWordSync(s, a, token) {
       if (token !== playbackEpoch) return;
       const real = (dur || 0) * 1000;
       if (refEnd > 500) {
-        const k = (real > 500 ? real : refEnd) / refEnd;
+        let k = (real > 500 ? real : refEnd) / refEnd;
+        if (!isFinite(k) || k < 0.35 || k > 3) k = 1;   // مدة مش معروفة أو غريبة → نستعمل المنحنى زي ما هو
         scaled = rs.map(sg => (sg ? [Math.round(sg[0] * k), Math.round(sg[1] * k)] : null));
         segs = scaled;
       }
