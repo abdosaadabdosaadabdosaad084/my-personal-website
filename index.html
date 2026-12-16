@@ -554,12 +554,6 @@ nav button.on{color:var(--green)}
       <button class="go" id="install-go">ثبّت التطبيق</button>
     </div>
     <div class="hgrid">
-      <div class="hcard wide gold" data-view="pages">
-        <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v15M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1z"/></svg></span>
-        <span class="htxt"><span class="ht">المصحف</span><span class="hs">٦٠٤ صفحة · مصحف بالتجويد</span></span>
-        <button class="resume" id="home-resume" hidden><span class="rk">استئناف القراءة</span><span class="rv"></span></button>
-        <span class="arw">‹</span>
-      </div>
       <div class="hcard wide ro" data-ro="1">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5A2.5 2.5 0 0 0 20 18.5z"/></svg></span>
         <span class="htxt"><span class="ht">المصحف — القراءة فقط</span><span class="hs" id="ro-note">٦٠٤ صفحة · تنقّل بالصفحة</span></span>
@@ -2200,10 +2194,10 @@ function openMushafPages(startPage, ro) {
   renderPage(p);
 }
 function updateHomeResume() {
-  const el = $('#home-resume');
-  if (!el) return;
   const rp = +store.get('q.ropos') || 0, rn = $('#ro-note');
   if (rn) rn.textContent = rp > 1 ? `آخر صفحة: ${toAr(rp)} · تنقّل بالصفحة` : '٦٠٤ صفحة · تنقّل بالصفحة';
+  const el = $('#home-resume');
+  if (!el) return;
   const l = S.last;
   if (!l || !l.s || !l.a || !mem.quran) { el.hidden = true; return; }
   el.hidden = false;
