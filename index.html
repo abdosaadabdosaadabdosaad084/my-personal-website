@@ -1532,7 +1532,13 @@ function autoScrollStep() {
 }
 function highlight(i) {
   $$('#r-body .ayah').forEach(el => el.classList.toggle('playing', +el.dataset.a === i));
-  /* مفيش سكرول تلقائي خالص — لا وقت الصوت ولا وقت القراءة */
+  if (!S.playing) return;
+  /* وقت الصوت: الصفحة بتنقل على الآية اللي بتتقرأ (تنقّل بين الآيات، مش زحلقة) */
+  const body = $('#r-body'), el = $('#a' + i);
+  if (!body || !el) return;
+  const bTop = body.getBoundingClientRect().top;
+  const y = el.getBoundingClientRect().top - bTop + body.scrollTop - 10;
+  if (Math.abs(y - body.scrollTop) > 6) body.scrollTop = Math.max(0, y);
 }
 function playAyah(i) {
   if (isSurahOnly()) {
