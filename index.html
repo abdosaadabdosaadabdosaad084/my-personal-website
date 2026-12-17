@@ -200,13 +200,15 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #dlprog .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);transition:width .25s}
 #dlprog .sub{font-size:11.5px;color:var(--muted)}
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
-#scroll-ctl{position:fixed;inset-inline-start:5px;top:50%;transform:translateY(-50%);z-index:46;
-  display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(34,29,78,.92);
-  border:1px solid var(--gold-40);border-radius:13px;padding:4px 2px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-#scroll-ctl[hidden]{display:none}
-#scroll-ctl button{width:26px;height:24px;border-radius:7px;color:var(--gold-2);font-size:11px;background:transparent;line-height:1}
-#scroll-ctl button:active{background:rgba(250,204,21,.22)}
-#scroll-ctl #spd-val{font-size:9.5px;color:var(--gold-2);font-weight:700}
+#scroll-ctl{position:fixed;inset-inline-start:4px;top:50%;transform:translateY(-50%);z-index:60;
+  display:none;flex-direction:column;align-items:center;gap:3px;background:rgba(26,23,64,.97);
+  border:1.5px solid var(--gold);border-radius:16px;padding:7px 4px;
+  box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 1px rgba(250,204,21,.18)}
+#reader.open #scroll-ctl{display:flex}
+#scroll-ctl button{width:30px;height:28px;border-radius:9px;color:#1a1740;font-size:14px;font-weight:800;
+  background:var(--gold);line-height:1}
+#scroll-ctl button:active{filter:brightness(.9)}
+#scroll-ctl #spd-val{font-size:11px;color:var(--gold-2);font-weight:800}
 .hcard .htxt{display:flex;flex-direction:column;gap:4px;flex:1;text-align:right}
 .hcard .arw{color:var(--gold);font-size:20px;flex:none;margin-inline-start:2px;opacity:.9}
 .hcard[data-view=mushaf]{background:linear-gradient(135deg,#0b3d2e,#146b4f)}
@@ -788,7 +790,7 @@ nav button.on{color:var(--green)}
     </div>
   </div>
   <div class="rbody" id="r-body"></div>
-  <div id="scroll-ctl" hidden>
+  <div id="scroll-ctl" aria-label="سرعة تحريك السورة">
     <button data-spd="1" aria-label="أسرع" title="أسرع">▲</button>
     <span id="spd-val">×١</span>
     <button data-spd="-1" aria-label="أبطأ" title="أبطأ">▼</button>
@@ -1473,17 +1475,16 @@ function spdLabel() {
 function renderSpd() { const v = $('#spd-val'); if (v) v.textContent = spdLabel(); }
 function stopAutoScroll() {
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-  const c = $('#scroll-ctl'); if (c) c.hidden = true;
 }
 function startAutoScroll() {
   stopAutoScroll();
   if (!S.playing) return;
-  const c = $('#scroll-ctl'); if (c) { c.hidden = false; renderSpd(); }
+  renderSpd();
   autoTimer = setTimeout(autoScrollStep, 30);
 }
 function autoScrollStep() {
   autoTimer = null;
-  if (!S.playing || !$('#reader').classList.contains('open')) { const c = $('#scroll-ctl'); if (c) c.hidden = true; return; }
+  if (!S.playing || !$('#reader').classList.contains('open')) return;
   const body = $('#r-body');
   if (body && Date.now() >= autoPausedUntil) {
     const cur = $('#a' + S.ayah);
