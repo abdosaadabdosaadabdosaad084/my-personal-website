@@ -182,6 +182,22 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .resume .rk{font-size:10px;color:var(--gold-2);font-weight:700}
 .resume .rv{font-size:11.5px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .resume:active{background:rgba(250,204,21,.28)}
+#home-resume{background:linear-gradient(135deg,#0b3d2e,#146b4f)}
+#home-resume .hs{font-size:13px;color:var(--gold-2);font-weight:700}
+#home-resume[hidden]{display:none}
+/* ---------- مؤشر نسبة تنزيل السورة ---------- */
+#dlprog{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
+  background:rgba(3,6,18,.62)}
+#dlprog.show{display:flex}
+#dlprog .box{width:min(86vw,300px);background:var(--panel);border:1px solid var(--gold-40);border-radius:18px;
+  padding:18px 16px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#dlprog .ttl{font-size:13px;color:var(--gold-2);font-weight:700;margin-bottom:12px}
+#dlprog .pct{font-size:36px;font-weight:800;color:#fff;line-height:1}
+#dlprog .pct b{font-variant-numeric:tabular-nums}
+#dlprog .pct span{font-size:16px;color:var(--gold);margin-inline-start:2px}
+#dlprog .track{height:8px;background:var(--border-soft);border-radius:6px;overflow:hidden;margin:12px 0 8px}
+#dlprog .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);transition:width .25s}
+#dlprog .sub{font-size:11.5px;color:var(--muted)}
 .hcard .htxt{display:flex;flex-direction:column;gap:4px;flex:1;text-align:right}
 .hcard .arw{color:var(--gold);font-size:20px;flex:none;margin-inline-start:2px;opacity:.9}
 .hcard[data-view=mushaf]{background:linear-gradient(135deg,#0b3d2e,#146b4f)}
@@ -497,6 +513,15 @@ nav button.on{color:var(--green)}
 
 <div id="banner"><span id="banner-txt">جاري تجهيز المصحف للأوفلاين…</span><span class="bar"><i id="banner-bar"></i></span></div>
 
+<div id="dlprog" aria-live="polite">
+  <div class="box">
+    <div class="ttl">تنزيل السورة كاملة</div>
+    <div class="pct"><b>٠</b><span>٪</span></div>
+    <div class="track"><i class="fill"></i></div>
+    <div class="sub"></div>
+  </div>
+</div>
+
 <header class="appbar">
   <button class="ic nav-text" id="btn-home" style="visibility:hidden">رجوع</button>
   <h1 id="appbar-title">القرآن الكريم</h1>
@@ -506,6 +531,10 @@ nav button.on{color:var(--green)}
 <main>
   <!-- ======== المصحف ======== -->
   <section class="view active" id="view-home">
+    <button class="hcard wide" id="home-resume" hidden>
+      <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>
+      <span class="htxt"><span class="ht">استئناف القراءة</span><span class="hs rv"></span></span>
+    </button>
     <div class="install" id="install-card" hidden>
       <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3.5v10"/><path d="M8 10l4 3.5 4-3.5"/><path d="M4.5 15v3.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
       <div class="t">
@@ -559,16 +588,13 @@ nav button.on{color:var(--green)}
       <span class="v" data-fsv="q" aria-live="polite"></span>
       <button data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
     </div>
-    <div class="searchbox">
-      <input id="surah-filter" type="search" placeholder="ابحث عن اسم السورة أو رقمها" autocomplete="off">
-    </div>
     <button class="searchlink" data-view="search"><span class="ic">🔍</span><span>ابحث في نص القرآن أو التفسير</span></button>
     <div class="seg" id="idx-seg" style="margin-bottom:10px">
-      <button data-ix="juz" class="on">الأجزاء والأرباع</button>
-      <button data-ix="surah">فهرس السور</button>
+      <button data-ix="surah" class="on">فهرس السور</button>
+      <button data-ix="juz">الأجزاء والأرباع</button>
     </div>
-    <div class="jzlist" id="juz-list"></div>
-    <div class="surah-grid" id="surah-grid" hidden></div>
+    <div class="surah-grid" id="surah-grid"></div>
+    <div class="jzlist" id="juz-list" hidden></div>
   </section>
 
   <!-- ======== المحفوظات ======== -->
@@ -1006,7 +1032,7 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/');
   if (p[0] === 'surah' && p[1]) { openSurah(+p[1], +(p[2] || 1)); return; }
-  if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'surah' ? 'surah' : 'juz'); return; }
+  if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'juz' ? 'juz' : 'surah'); return; }
   if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   showView(p[0] || 'home');
 }
@@ -1539,30 +1565,69 @@ async function downloadAyahFile(a) {
     refreshCachedMarks();
   } catch (e) { toast('التحميل فشل. اتأكد من الاتصال.'); }
 }
+/* ---------- مؤشر نسبة تنزيل السورة ---------- */
+function dlProg(show, pct, sub) {
+  const el = $('#dlprog');
+  if (!el) return;
+  if (show === false) { el.classList.remove('show'); return; }
+  el.classList.add('show');
+  const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  const b = el.querySelector('.pct b');
+  if (b) b.textContent = toAr(p);
+  const f = el.querySelector('.fill');
+  if (f) f.style.width = p + '%';
+  const sb = el.querySelector('.sub');
+  if (sb && sub != null) sb.textContent = sub;
+}
+async function cacheOneProgress(url, onPct) {
+  try {
+    const c = await caches.open(AUDIO_CACHE);
+    if (await c.match(url)) { onPct && onPct(1); return true; }
+    const r = await fetch(url);
+    if (!r.ok) return false;
+    const len = +(r.headers.get('content-length') || 0);
+    if (!r.body || !len) { await c.put(url, r.clone()); onPct && onPct(1); return true; }
+    const rd = r.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const step = await rd.read();
+      if (step.done) break;
+      chunks.push(step.value);
+      got += step.value.length;
+      onPct && onPct(Math.min(0.99, got / len));
+    }
+    const blob = new Blob(chunks, { type: 'audio/mpeg' });
+    await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    onPct && onPct(1);
+    return true;
+  } catch (e) { return false; }
+}
 async function downloadSurahAudio() {
   const q = mem.quran; if (!q) return;
-  const s = S.surah, total = q.surahs[s - 1].length;
+  const s = S.surah, total = q.surahs[s - 1].length, nm = q.names[s - 1] || '';
   if (isSurahOnly()) {
-    const banner = $('#banner'), bar = $('#banner-bar'), txt = $('#banner-txt');
-    banner.classList.add('show'); txt.textContent = 'تنزيل صوت السورة كاملة…'; bar.style.width = '40%';
-    const ok = await cacheOne(surahAudioUrl(s));
-    bar.style.width = '100%'; banner.classList.remove('show'); bar.style.width = '0';
+    dlProg(true, 0, 'سورة ' + nm);
+    const ok = await cacheOneProgress(surahAudioUrl(s), f => dlProg(true, f * 100, 'سورة ' + nm));
+    dlProg(true, 100, ok ? 'خلص ✓' : 'التحميل فشل');
+    await new Promise(r => setTimeout(r, 900));
+    dlProg(false);
     toast(ok ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'التحميل فشل. اتأكد من الاتصال.', 3000);
-    refreshStorage();
+    refreshStorage(); refreshCachedMarks();
     return;
   }
-  const banner = $('#banner'), bar = $('#banner-bar'), txt = $('#banner-txt');
-  banner.classList.add('show');
   let done = 0, ok = 0;
+  dlProg(true, 0, '٠ من ' + toAr(total) + ' آية');
   for (let a = 1; a <= total; a++) {
     if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
     done++;
-    txt.textContent = `تنزيل صوت السورة: ${done} من ${total}`;
-    bar.style.width = (done / total * 100) + '%';
+    dlProg(true, done / total * 100, toAr(done) + ' من ' + toAr(total) + ' آية');
     if (done % 5 === 0) await new Promise(r => setTimeout(r, 0));
   }
-  banner.classList.remove('show'); bar.style.width = '0';
-  toast(ok === total ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : `اتخزن ${ok} من ${total} آية`);
+  dlProg(true, 100, 'خلص ✓');
+  await new Promise(r => setTimeout(r, 900));
+  dlProg(false);
+  toast(ok === total ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'اتخزن ' + toAr(ok) + ' من ' + toAr(total) + ' آية');
   refreshCachedMarks(); refreshStorage();
 }
 
@@ -1791,15 +1856,6 @@ function wire() {
     if (g) location.hash = '#/surah/' + g.split('/').join('/');
   };
 
-  // surah list
-  $('#surah-filter').oninput = e => {
-    const v = norm(e.target.value);
-    $$('#surah-grid .surah-card').forEach(c => {
-      const name = norm(c.querySelector('.n').textContent);
-      const num = c.dataset.s;
-      c.style.display = (!v || name.includes(v) || num === v) ? '' : 'none';
-    });
-  };
   document.addEventListener('click', async e => {
     const card = e.target.closest('#surah-grid .surah-card');
     if (card && !e.target.dataset.dl) { location.hash = '#/surah/' + card.dataset.s; return; }
