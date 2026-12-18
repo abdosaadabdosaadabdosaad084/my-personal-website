@@ -207,6 +207,10 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .mpbar button{flex:none;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   color:var(--gold-2);font-size:11.5px;font-weight:700;padding:9px 11px}
 .mpsurah{flex:1;text-align:center;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpnav2{display:flex;gap:8px;margin-top:6px}
+.mpnav2 button{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  color:var(--gold-2);font-size:11.5px;font-weight:700;padding:10px 4px}
+.mpnav2 button:disabled{opacity:.35}
 
 /* ---------- مواقيت الصلاة ---------- */
 .prloc{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);
@@ -786,6 +790,10 @@ nav button.on{color:var(--green)}
     <div class="mpbar">
       <button id="mp-index">☰ الفهرس</button>
       <span class="mpsurah" id="mp-surah"></span>
+    </div>
+    <div class="mpnav2">
+      <button id="mp-prev">انتقل إلى الصفحة السابقة</button>
+      <button id="mp-next">انتقل إلى الصفحة التالية</button>
     </div>
   </section>
 
@@ -1461,6 +1469,9 @@ async function mpGo(n) {
   const pv = $('#pg-prev2'), nx = $('#pg-next2');
   if (pv) pv.disabled = n <= 1;
   if (nx) nx.disabled = n >= 604;
+  const pp = $('#mp-prev'), pn = $('#mp-next');
+  if (pp) pp.disabled = n <= 1;
+  if (pn) pn.disabled = n >= 604;
   const paper = $('#view-mpage .mpaper');
   const hasHead = !!document.querySelector('#mpage .sheadline');
   if (paper) paper.classList.toggle('noframe', !hasHead);
@@ -2307,6 +2318,8 @@ function wire() {
   const pv2 = $('#pg-prev2'); if (pv2) pv2.onclick = () => { if (PAGE > 1) mpGo(PAGE - 1); };
   const nx2 = $('#pg-next2'); if (nx2) nx2.onclick = () => { if (PAGE < 604) mpGo(PAGE + 1); };
   const mpi = $('#mp-index'); if (mpi) mpi.onclick = () => navigate('#/index');
+  const mpP = $('#mp-prev'); if (mpP) mpP.onclick = () => { if (PAGE > 1) mpGo(PAGE - 1); };
+  const mpN = $('#mp-next'); if (mpN) mpN.onclick = () => { if (PAGE < 604) mpGo(PAGE + 1); };
   const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
   const prM = $('#pr-method'); if (prM) prM.onchange = () => { const st = prState(); st.method = +prM.value; st.cache = {}; prSave(); prLoad(true); };
   const prN = $('#pr-notify'); if (prN) prN.onclick = prAskNotify;
