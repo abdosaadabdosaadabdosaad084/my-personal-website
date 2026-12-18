@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v86">
+<meta name="app-ver" content="v87">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -3151,8 +3151,18 @@ const Install = {
     const ua = navigator.userAgent || '';
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   },
+  nativeApp(ua, host, proto) {
+    const u = ua == null ? (navigator.userAgent || '') : ua;
+    const h = host == null ? location.hostname : host;
+    const p = proto == null ? location.protocol : proto;
+    if (/QuranAndroid/i.test(u)) return true;          /* تطبيق الأندرويد بيحط العلامة دي في الـ user agent */
+    if (/;\s*wv\)/i.test(u)) return true;             /* WebView عادي */
+    if (p === 'file:' || /appassets\.androidplatform\.net/i.test(h)) return true;
+    try { if (window.QuranNative || window.askNotifications || window.testAdhan) return true; } catch (e) {}
+    return false;
+  },
   show(mode) {
-    if (!Install.card || Install.standalone()) return;
+    if (!Install.card || Install.standalone() || Install.nativeApp()) return;
     Install.card.dataset.mode = mode;
     Install.card.hidden = false;
   },
@@ -3177,6 +3187,7 @@ const Install = {
 
 function initInstall() {
   if (!Install.card) return;
+  if (Install.nativeApp()) { Install.hide(); return; }   /* جوه تطبيق الأندرويد مفيش تثبيت */
   if (Install.standalone()) { Install.hide(); return; }
   Install.show(Install.ios() ? 'ios' : 'manual');   // visible until it is installed
   Install.note(Install.ios() ? 'ios' : 'manual');
