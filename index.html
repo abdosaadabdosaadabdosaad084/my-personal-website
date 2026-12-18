@@ -186,6 +186,27 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #home-resume{background:linear-gradient(135deg,#0b3d2e,#146b4f)}
 #home-resume .hs{font-size:13px;color:var(--gold-2);font-weight:700}
 #home-resume[hidden]{display:none}
+/* ---------- فهرس المصحف ---------- */
+.ixhead{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:10.5px;color:var(--muted);
+  border-bottom:1px solid var(--border);margin-bottom:2px}
+.ixhead .c1{flex:none;width:24px;text-align:center}
+.ixhead .c2{flex:1;text-align:right}
+.ixhead .c3{flex:none;width:52px;text-align:center}
+.ixhead .c4{flex:none;width:40px;text-align:center}
+.ixhead .c5{flex:none;width:40px;text-align:center}
+.ixrow{display:flex;align-items:center;gap:8px;width:100%;text-align:right;color:var(--text);
+  padding:9px 10px;border-bottom:1px solid var(--border-soft);background:transparent}
+.ixrow:nth-child(even){background:rgba(255,255,255,.028)}
+.ixrow:active{background:rgba(250,204,21,.12)}
+.ixrow .num{flex:none;width:24px;text-align:center;color:var(--gold);font-size:11.5px;font-weight:700}
+.ixrow .nm{flex:1;font-family:'Amiri Quran',serif;font-size:19px;line-height:1.9;color:var(--gold-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ixrow .ay{flex:none;width:52px;text-align:center;font-size:10px;color:var(--muted)}
+.ixrow .ay b{display:block;font-size:13px;font-weight:700;color:var(--text)}
+.ixrow .mk{flex:none;width:42px;text-align:center;font-size:9.5px;font-weight:700;line-height:1.2;
+  padding:3px 0;border-radius:8px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.45);color:var(--gold-2)}
+.ixrow .mk.mad{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#8ce0af}
+.ixrow .pg{flex:none;width:40px;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
 /* ---------- مؤشر نسبة تنزيل السورة ---------- */
 #dlprog{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
   background:rgba(3,6,18,.62)}
@@ -590,6 +611,11 @@ nav button.on{color:var(--green)}
         <span class="hic" aria-hidden="true">✦</span>
         <span class="htxt"><span class="ht">أسماء الله الحسنى</span><span class="hs">الله و٩٩ اسمًا، بمعانيها</span></span><span class="arw" aria-hidden="true">‹</span>
       </button>
+      <button class="hcard wide" data-view="index">
+        <span class="hic" aria-hidden="true">☰</span>
+        <span class="htxt"><span class="ht">فهرس المصحف</span><span class="hs">١١٤ سورة · الصفحة وعدد الآيات ومكية أو مدنية</span></span>
+        <span class="arw" aria-hidden="true">‹</span>
+      </button>
       <button class="hcard wide" data-view="settings">
         <span class="hic">⚙️</span>
         <span class="htxt"><span class="ht">الإعدادات</span><span class="hs">حجم الخط · الصوت · القارئ</span></span>
@@ -698,6 +724,13 @@ nav button.on{color:var(--green)}
     <div class="searchbox"><input id="names-query" type="search" aria-label="ابحث عن اسم" placeholder="ابحث عن اسم"></div>
     <div id="names-grid"></div>
   </section>
+  <section class="view" id="view-index">
+    <div class="ixhead">
+      <span class="c1">#</span><span class="c2">السورة</span><span class="c3">آياتها</span><span class="c4">النوع</span><span class="c5">الصفحة</span>
+    </div>
+    <div id="ix-list"></div>
+  </section>
+
   <section class="view" id="view-settings">
     <div class="fsbar extra-fs">
       <span class="t">خط الإعدادات</span>
@@ -861,11 +894,15 @@ const RECITERS = [
   ['Hudhaify_128kbps', 'علي الحذيفي'],
   ['Yasser_Ad-Dussary_128kbps', 'ياسر الدوسري'],
   ['Mohammad_al_Tablaway_128kbps', 'محمد الطبلاوي'],
-  ['Hatem_Farid_surah', 'حاتم فريد — صوت السورة كاملة']
+  ['Hatem_Farid_surah', 'حاتم فريد — صوت السورة كاملة'],
+  ['Ahmed_Maraghi_surah', 'أحمد تميم المراغي — صوت السورة كاملة']
 ];
-const SURAH_ONLY = { 'Hatem_Farid_surah': 'https://cdn.mp3quran.net/audio/hatem-waer/r1/' };
+const SURAH_ONLY = {
+  'Hatem_Farid_surah': s => 'https://cdn.mp3quran.net/audio/hatem-waer/r1/' + pad3(s) + '.mp3',
+  'Ahmed_Maraghi_surah': s => 'https://media.way2quran.com/ahmed-tamim-al-maraghi/hafs-an-asim/' + s + '.mp3'
+};
 const isSurahOnly = () => !!SURAH_ONLY[S.settings.reciter];
-const surahAudioUrl = s => SURAH_ONLY[S.settings.reciter] + pad3(s) + '.mp3';
+const surahAudioUrl = s => SURAH_ONLY[S.settings.reciter](s);
 const playUrl = (s, a) => isSurahOnly() ? surahAudioUrl(s) : ayahUrl(S.settings.reciter, s, a);
 const ayahUrl = (qari, s, a) => `https://www.everyayah.com/data/${qari}/${pad3(s)}${pad3(a)}.mp3`;
 
@@ -1020,7 +1057,7 @@ function showView(v) {
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
-  const titles = { home: 'الرئيسية', pages: 'المصحف', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
+  const titles = { home: 'الرئيسية', pages: 'المصحف', index: 'فهرس المصحف', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   markReaderClosed();
@@ -1032,6 +1069,7 @@ function showView(v) {
   if (v === 'settings') refreshStorage();
   if (v === 'tajweed') renderTajweed();
   if (v === 'mushaf') renderJuzList();
+  if (v === 'index') renderMushafIndex();
   if (v === 'home') updateHomeResume();
 }
 let playbackEpoch = 0;
@@ -1058,6 +1096,7 @@ function route() {
   const p = h.split('/');
   if (p[0] === 'surah' && p[1]) { openSurah(+p[1], +(p[2] || 1)); return; }
   if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'juz' ? 'juz' : 'surah'); return; }
+  if (p[0] === 'index') { showView('index'); return; }
   if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   showView(p[0] || 'home');
 }
@@ -1119,6 +1158,42 @@ async function refreshCachedMarks() {
     card.querySelector('.dl').textContent = got >= total ? '✓' : (got ? '◐' : '');
     card.querySelector('.dl').title = got ? `متخزن ${got} من ${total} آية` : '';
   });
+}
+
+/* مكية/مدنية: ١١٤ حرف — M مكية و D مدنية (من بيانات فصول quran.com، مطابقة لعدّ الآيات والصفحات) */
+const REV = 'MDDDDMMDDMMMDMMMMMMMMDMDMMMMMMMMDMMMMMMMMMMMMMDDDMMMMMDMDDDDDDDDDDMMMMMMMMMDMMMMMMMMMMMMMMMMMMMMMDDMMMMMMMMMMDMMMM';
+
+/* ================= فهرس المصحف ================= */
+function renderMushafIndex() {
+  const box = $('#ix-list');
+  if (!box) return;
+  const q = mem.quran;
+  if (!q || !q.names) {
+    data().then(() => renderMushafIndex());
+    return;
+  }
+  if (box.dataset.done) return;
+  let html = '';
+  for (let i = 0; i < 114; i++) {
+    const n = i + 1;
+    const ayahs = q.surahs[i] || [];
+    const pg = (ayahs[0] && ayahs[0][1]) || 1;
+    const mad = REV[i] === 'D';
+    html += `<button class="ixrow" data-ixs="${n}">
+      <span class="num">${toAr(n)}</span>
+      <span class="nm">سورة ${esc(q.names[i])}</span>
+      <span class="ay">آياتها<b>${toAr(ayahs.length)}</b></span>
+      <span class="mk${mad ? ' mad' : ''}">${mad ? 'مدنية' : 'مكية'}</span>
+      <span class="pg">${toAr(pg)}</span>
+    </button>`;
+  }
+  box.innerHTML = html;
+  box.dataset.done = '1';
+  box.onclick = e => {
+    const b = e.target.closest('[data-ixs]');
+    if (!b) return;
+    location.hash = '#/surah/' + b.dataset.ixs + '/1';
+  };
 }
 
 /* ================= reader ================= */
