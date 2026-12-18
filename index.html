@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v78">
+<meta name="app-ver" content="v79">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -231,6 +231,9 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .prnext .k{font-size:11px;color:var(--gold-2);font-weight:700}
 .prnext .v{font-size:20px;font-weight:800;color:#fff;margin-top:2px}
 .prnext .c{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:4px}
+.prnext .cd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:38px;font-weight:800;
+  color:#ffe9b0;letter-spacing:3px;line-height:1.15;margin-top:6px;direction:ltr;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 10px rgba(0,0,0,.35)}
 .prlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .prrow2{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);
   border-radius:12px;padding:11px 14px}
@@ -1394,9 +1397,18 @@ function prNextInfo() {
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   for (const p of PRAYERS) {
     const m = prMinutes(c.times[p[0]]);
-    if (m > nowMin) return { key: p[0], name: p[1], time: c.times[p[0]], min: m, left: m - nowMin };
+    if (m > nowMin) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(m / 60), Math.round(m % 60), 0, 0);
+      return { key: p[0], name: p[1], time: c.times[p[0]], min: m, left: m - nowMin, at };
+    }
   }
   return null;
+}
+function prClockText(at) {
+  const s = Math.max(0, Math.round((at - Date.now()) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const p = n => (n < 10 ? '0' + n : String(n));
+  return p(h) + ':' + p(m) + ':' + p(sec);
 }
 function prRender() {
   const st = prState();
@@ -1419,9 +1431,8 @@ function prRender() {
   if (box) {
     if (nx) {
       box.hidden = false;
-      const h = Math.floor(nx.left / 60), m = Math.round(nx.left % 60);
       box.innerHTML = `<div class="k">الصلاة الجاية</div><div class="v">${nx.name} · ${prToAr12(nx.time)}</div>
-        <div class="c">باقي ${h > 0 ? toAr(h) + ' ساعة و' : ''}${toAr(m)} دقيقة</div>`;
+        <div class="cd" id="pr-cd">${prClockText(nx.at)}</div>`;
     } else { box.hidden = true; }
   }
   const sub = $('#pr-home-sub');
@@ -1440,7 +1451,13 @@ function prSchedule() {
   if (PR.tick) { clearInterval(PR.tick); PR.tick = null; }
   const nx = prNextInfo();
   if (!nx) return;
-  PR.tick = setInterval(() => { prRender(); }, 30000);
+  PR.tick = setInterval(() => {
+    const el = $('#pr-cd');
+    if (!el) { prRender(); return; }
+    const txt = prClockText(nx.at);
+    el.textContent = txt;
+    if (txt === '00:00:00') prRender();
+  }, 1000);
   const ms = Math.max(1000, nx.left * 60000);
   PR.timer = setTimeout(() => { prFire(nx); }, ms);
 }
