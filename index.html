@@ -187,15 +187,12 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #home-resume .hs{font-size:13px;color:var(--gold-2);font-weight:700}
 #home-resume[hidden]{display:none}
 /* ---------- المصحف الملوّن (صفحات) ---------- */
-#view-mpage{padding:6px 6px 0}
-#view-mpage.active{display:flex;flex-direction:column;height:calc(100dvh - 92px)}
-.mptop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.mpnav{width:40px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
-  color:var(--gold);font-size:18px;font-weight:800;flex:none;line-height:1}
-.mpnav:disabled{opacity:.35}
-.mpinfo{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
-.mpinfo b{font-size:14px;color:var(--gold)}
-.mpinfo span{font-size:11px;color:var(--muted)}
+#view-mpage{padding:0 6px}
+#view-mpage.active{display:flex;flex-direction:column;height:calc(100dvh - 100px)}
+.mpbar3{display:flex;gap:8px;padding:6px 0 6px}
+.mpbar3 button{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  color:var(--gold-2);font-size:13px;font-weight:800;padding:12px 4px}
+.mpbar3 button:disabled{opacity:.35}
 .mpaper{background:#fbf6ea;border:1px solid #d8cbb0;border-radius:12px;padding:15px 18px 10px;
   box-shadow:0 10px 26px -18px #000;display:flex;flex:1;min-height:340px;
   position:relative;overflow:hidden}
@@ -203,14 +200,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .mpaper.noframe::before,.mpaper.noframe::after{display:none}
 .mpaper::before{content:'';position:absolute;inset:3px;border:2px solid #c9a75f;border-radius:9px;pointer-events:none}
 .mpaper::after{content:'';position:absolute;inset:6px;border:1px solid #d9bd83;border-radius:7px;pointer-events:none}
-.mpbar{display:flex;align-items:center;gap:8px;margin-top:8px}
-.mpbar button{flex:none;background:var(--panel);border:1px solid var(--border);border-radius:10px;
-  color:var(--gold-2);font-size:11.5px;font-weight:700;padding:9px 11px}
-.mpsurah{flex:1;text-align:center;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mpnav2{display:flex;gap:8px;margin-top:6px}
-.mpnav2 button{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;
-  color:var(--gold-2);font-size:11.5px;font-weight:700;padding:10px 4px}
-.mpnav2 button:disabled{opacity:.35}
+
 
 /* ---------- شيت فهرس المصحف الملوّن ---------- */
 .mpsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;flex-direction:column;justify-content:flex-end}
@@ -804,19 +794,11 @@ nav button.on{color:var(--green)}
     <div id="names-grid"></div>
   </section>
   <section class="view" id="view-mpage">
-    <div class="mptop">
-      <button class="mpnav" id="pg-prev2" aria-label="الصفحة السابقة">›</button>
-      <div class="mpinfo"><span id="pg-sub">صفحة</span><b id="pg-num">١</b></div>
-      <button class="mpnav" id="pg-next2" aria-label="الصفحة التالية">‹</button>
-    </div>
     <div class="mpaper"><div class="mpage" id="mpage"></div></div>
-    <div class="mpbar">
-      <button id="mp-index">☰ الفهرس</button>
-      <span class="mpsurah" id="mp-surah"></span>
-    </div>
-    <div class="mpnav2">
-      <button id="mp-prev">انتقل إلى الصفحة السابقة</button>
-      <button id="mp-next">انتقل إلى الصفحة التالية</button>
+    <div class="mpbar3">
+      <button id="mp-index">الفهرس</button>
+      <button id="mp-prev">السابقة</button>
+      <button id="mp-next">التالية</button>
     </div>
     <div class="mpsheet" id="mp-sheet" hidden>
       <div class="mpsheet-in">
@@ -1491,15 +1473,19 @@ function prAskNotify() {
 }
 
 /* ================= المصحف الملوّن (صفحات) ================= */
+function mpFit() {
+  const v = $('#view-mpage');
+  if (!v || !v.classList.contains('active')) return;
+  window.scrollTo(0, 0);
+  const ab = document.querySelector('.appbar');
+  const abH = ab ? Math.round(ab.getBoundingClientRect().height) : 62;
+  const h = Math.max(320, Math.round(window.innerHeight - abH - 12));
+  v.style.height = h + 'px';
+}
 async function mpGo(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   store.set('q.mppos', n);
   await renderPage(n);
-  const chip = $('#mp-surah');
-  if (chip && mem.quran && mem.quran.names) {
-    const f = firstAyahOnPage(n);
-    chip.textContent = f ? 'سورة ' + mem.quran.names[f.s - 1] : '';
-  }
   const pv = $('#pg-prev2'), nx = $('#pg-next2');
   if (pv) pv.disabled = n <= 1;
   if (nx) nx.disabled = n >= 604;
@@ -1509,7 +1495,10 @@ async function mpGo(n) {
   const paper = $('#view-mpage .mpaper');
   const hasHead = !!document.querySelector('#mpage .sheadline');
   if (paper) paper.classList.toggle('noframe', !hasHead);
+  mpFit();
   fitPage();
+  requestAnimationFrame(() => { mpFit(); fitPage(); });
+  setTimeout(() => { mpFit(); fitPage(); }, 150);
 }
 function mpSurahStart(i) {
   const q = mem.quran;
