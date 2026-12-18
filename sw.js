@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v84';
+const CORE = 'quran-core-v86';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
@@ -7,7 +7,7 @@ const ASSETS = [
   './fonts/AmiriQuran-400-arabic.woff2',
   './fonts/Tajawal-400-arabic.woff2',
   './fonts/Tajawal-700-arabic.woff2',
-  './bell.wav', './quran-data.json'
+  './bell.wav', './adhan-1.mp3', './adhan-2.mp3', './adhan-3.mp3', './quran-data.json'
 ];
 
 self.addEventListener('install', e => {
@@ -42,11 +42,12 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net') || url.hostname.endsWith('ashefaa.com')) { e.respondWith(cacheFirst(req, AUDIO)); return; }
+  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(cacheFirst(req, AUDIO)); return; }
   if (url.pathname.indexOf('/media/') !== -1) { e.respondWith(mediaFirst(req)); return; }
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') { e.respondWith(navFallback(req)); return; }
+  if (/\.mp3$/i.test(url.pathname)) { e.respondWith(cacheFirst(req, AUDIO)); return; }
   e.respondWith(cacheFirst(req, CORE));
 });
 

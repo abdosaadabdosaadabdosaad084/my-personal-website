@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v84">
+<meta name="app-ver" content="v86">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1356,9 +1356,9 @@ function renderMushafIndex() {
 /* ================= مواقيت الصلاة والأذان ================= */
 const PRAYERS = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
 const ADHAN_VOICES = {
-  basit:  { name: 'عبد الباسط عبد الصمد', url: 'https://www.ashefaa.com/ruqia/Azan/4.mp3' },
-  rifaat: { name: 'محمد رفعت',            url: 'https://www.ashefaa.com/ruqia/Azan/7.mp3' },
-  haram:  { name: 'الحرم المكي',          url: 'https://www.ashefaa.com/ruqia/Azan/51.mp3' }
+  basit:  { name: 'عبد الباسط عبد الصمد', url: './adhan-1.mp3' },
+  rifaat: { name: 'محمد رفعت',            url: './adhan-2.mp3' },
+  haram:  { name: 'الحرم المكي',          url: './adhan-3.mp3' }
 };
 const PR = { busy: false, timer: null, tick: null, audio: null, bell: null, bellSeq: 0, bellReady: false };
 
@@ -1488,7 +1488,13 @@ function prButtonPlay(btn, el, failMsg) {
     }
   };
   el.addEventListener('playing', () => finish(true), { once: true });
-  el.addEventListener('error', () => finish(false, failMsg), { once: true });
+  el.addEventListener('error', () => {
+    const c = el.error && el.error.code;
+    const why = c === 2 ? 'الملف مش راضي ينزّل — اتأكد من النت'
+      : (c === 3 || c === 4) ? 'المتصفح مش قادر يشغّل الملف ده'
+      : failMsg;
+    finish(false, why);
+  }, { once: true });
   const tm = setTimeout(() => finish(false, 'مفيش صوت خرج — ارفع صوت الموبايل وشيل وضع الصامت وجرّب تاني'), 9000);
   const p = el.play();
   if (p && p.catch) p.catch(err => {
@@ -1545,12 +1551,15 @@ function prPlayAdhan(name) {
   const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
   try {
     if (!PR.audio) PR.audio = new Audio();
-    if (PR.audio.src !== v.url) PR.audio.src = v.url;
+    const abs = new URL(v.url, location.href).href;
+    if (PR.audio.src !== abs) PR.audio.src = abs;
     PR.audio.currentTime = 0;
-    PR.audio.play().catch(() => {});
+    PR.audio.onerror = () => { prBell('before'); toast('ملف الأذان مش متاح — دوّرنا لك الجرس', 6000); };
+    const p = PR.audio.play();
+    if (p && p.catch) p.catch(() => { prBell('before'); });
     const b = $('#pr-stop'); if (b) b.hidden = false;
     PR.audio.onended = () => { const x = $('#pr-stop'); if (x) x.hidden = true; };
-  } catch (e) {}
+  } catch (e) { prBell('before'); }
 }
 function prDoEvent(ev) {
   if (ev.type === 'now') {
