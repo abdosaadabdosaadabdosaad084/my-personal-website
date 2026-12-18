@@ -186,6 +186,31 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #home-resume{background:linear-gradient(135deg,#0b3d2e,#146b4f)}
 #home-resume .hs{font-size:13px;color:var(--gold-2);font-weight:700}
 #home-resume[hidden]{display:none}
+/* ---------- مواقيت الصلاة ---------- */
+.prloc{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.prloc span{flex:1;font-size:12px;color:var(--muted);line-height:1.5}
+.prbtn{flex:none;background:var(--gold);color:var(--ink);font-weight:700;font-size:12px;padding:8px 12px;border-radius:10px}
+.prnext{background:linear-gradient(135deg,#0b3d2e,#146b4f);border:1px solid var(--gold-40);border-radius:14px;
+  padding:12px 14px;margin-bottom:10px;text-align:center}
+.prnext .k{font-size:11px;color:var(--gold-2);font-weight:700}
+.prnext .v{font-size:20px;font-weight:800;color:#fff;margin-top:2px}
+.prnext .c{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:4px}
+.prlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.prrow2{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:11px 14px}
+.prrow2 .n{flex:1;font-size:14px;font-weight:700;color:var(--text)}
+.prrow2 .t{font-size:15px;font-weight:800;color:var(--gold)}
+.prrow2.on{background:#2b2468;border-color:rgba(139,148,255,.85)}
+.prrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:10px 12px}
+.prrow span{flex:1;font-size:13px;color:var(--muted)}
+.prrow select{flex:none;max-width:62%;background:var(--panel-2);border:1px solid var(--border);border-radius:9px;
+  color:var(--text);font-size:11.5px;padding:7px 8px}
+.prnotify{width:100%;background:var(--gold);color:var(--ink);font-weight:800;font-size:13.5px;
+  padding:12px;border-radius:12px;margin-bottom:10px}
+.prnotify.on{background:rgba(34,197,94,.22);border:1px solid rgba(34,197,94,.6);color:#a7f3c9}
+.prnote{font-size:11px;color:var(--muted);line-height:1.7;text-align:right}
 /* ---------- فهرس المصحف ---------- */
 .ixhead{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:10.5px;color:var(--muted);
   border-bottom:1px solid var(--border);margin-bottom:2px}
@@ -611,6 +636,11 @@ nav button.on{color:var(--green)}
         <span class="hic" aria-hidden="true">✦</span>
         <span class="htxt"><span class="ht">أسماء الله الحسنى</span><span class="hs">الله و٩٩ اسمًا، بمعانيها</span></span><span class="arw" aria-hidden="true">‹</span>
       </button>
+      <button class="hcard wide" data-view="prayer">
+        <span class="hic" aria-hidden="true">🕌</span>
+        <span class="htxt"><span class="ht">مواقيت الصلاة</span><span class="hs" id="pr-home-sub">الأذان بتوقيت مكانك</span></span>
+        <span class="arw" aria-hidden="true">‹</span>
+      </button>
       <button class="hcard wide" data-view="index">
         <span class="hic" aria-hidden="true">☰</span>
         <span class="htxt"><span class="ht">فهرس المصحف</span><span class="hs">١١٤ سورة · الصفحة وعدد الآيات ومكية أو مدنية</span></span>
@@ -724,6 +754,27 @@ nav button.on{color:var(--green)}
     <div class="searchbox"><input id="names-query" type="search" aria-label="ابحث عن اسم" placeholder="ابحث عن اسم"></div>
     <div id="names-grid"></div>
   </section>
+  <section class="view" id="view-prayer">
+    <div class="prloc">
+      <span id="pr-loc">مكانك لسه مش متحدد</span>
+      <button id="pr-refresh" class="prbtn">تحديد مكاني</button>
+    </div>
+    <div class="prnext" id="pr-next" hidden></div>
+    <div class="prlist" id="pr-list"></div>
+    <div class="prrow">
+      <span>طريقة الحساب</span>
+      <select id="pr-method">
+        <option value="5">الهيئة المصرية العامة للمساحة</option>
+        <option value="4">أم القرى — مكة المكرمة</option>
+        <option value="3">رابطة العالم الإسلامي</option>
+        <option value="2">الجمعية الإسلامية لأمريكا الشمالية</option>
+        <option value="1">جامعة العلوم الإسلامية — كراتشي</option>
+      </select>
+    </div>
+    <button class="prnotify" id="pr-notify">فعّل تنبيه الأذان</button>
+    <p class="prnote">التنبيه والأذان بيشتغلوا والتطبيق مفتوح أو في الخلفية. لو قفلت التطبيق خالص مش هيطلع تنبيه — ده حد في المتصفح نفسه.</p>
+  </section>
+
   <section class="view" id="view-index">
     <div class="ixhead">
       <span class="c1">#</span><span class="c2">السورة</span><span class="c3">آياتها</span><span class="c4">النوع</span><span class="c5">الصفحة</span>
@@ -1057,7 +1108,7 @@ function showView(v) {
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
-  const titles = { home: 'الرئيسية', pages: 'المصحف', index: 'فهرس المصحف', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
+  const titles = { home: 'الرئيسية', pages: 'المصحف', index: 'فهرس المصحف', prayer: 'مواقيت الصلاة', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   markReaderClosed();
@@ -1070,6 +1121,7 @@ function showView(v) {
   if (v === 'tajweed') renderTajweed();
   if (v === 'mushaf') renderJuzList();
   if (v === 'index') renderMushafIndex();
+  if (v === 'prayer') { prRender(); if (prState().lat == null) prLocate(); else prLoad(false); }
   if (v === 'home') updateHomeResume();
 }
 let playbackEpoch = 0;
@@ -1097,6 +1149,7 @@ function route() {
   if (p[0] === 'surah' && p[1]) { openSurah(+p[1], +(p[2] || 1)); return; }
   if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'juz' ? 'juz' : 'surah'); return; }
   if (p[0] === 'index') { showView('index'); return; }
+  if (p[0] === 'prayer') { showView('prayer'); return; }
   if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   showView(p[0] || 'home');
 }
@@ -1194,6 +1247,169 @@ function renderMushafIndex() {
     if (!b) return;
     location.hash = '#/surah/' + b.dataset.ixs + '/1';
   };
+}
+
+
+/* ================= مواقيت الصلاة والأذان ================= */
+const PRAYERS = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
+const ADHAN_MP3 = 'https://www.islamcan.com/audio/adhan/azan1.mp3';
+const PR = { busy: false, timer: null, tick: null, audio: null };
+
+function prState() {
+  if (!S.prayer) {
+    S.prayer = Object.assign({ lat: null, lon: null, method: 5, notify: false, cache: {}, label: '' }, store.get('q.prayer', {}) || {});
+  }
+  return S.prayer;
+}
+function prSave() { store.set('q.prayer', S.prayer); }
+function prDateStr(d) {
+  const dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0');
+  return dd + '-' + mm + '-' + d.getFullYear();
+}
+function prToAr12(hhmm) {
+  const [h0, m] = hhmm.split(':').map(Number);
+  const h = h0 % 12 === 0 ? 12 : h0 % 12;
+  return toAr(h) + ':' + toAr(String(m).padStart(2, '0')) + (h0 < 12 ? ' ص' : ' م');
+}
+function prMinutes(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; }
+function prKey() {
+  const st = prState();
+  return prDateStr(new Date()) + '|' + (st.lat || 0).toFixed(3) + ',' + (st.lon || 0).toFixed(3) + '|' + st.method;
+}
+async function prFetchDay(dateStr) {
+  const st = prState();
+  const url = 'https://api.aladhan.com/v1/timings/' + dateStr + '?latitude=' + st.lat + '&longitude=' + st.lon + '&method=' + st.method;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('http');
+  const j = await r.json();
+  if (!j || j.code !== 200 || !j.data || !j.data.timings) throw new Error('data');
+  const t = j.data.timings, out = {};
+  PRAYERS.forEach(p => { out[p[0]] = String(t[p[0]] || '').slice(0, 5); });
+  return { times: out, tz: (j.data.meta && j.data.meta.timezone) || '', place: (j.data.meta && j.data.meta.timezone) || '' };
+}
+async function prLoad(force) {
+  const st = prState();
+  if (st.lat == null || st.lon == null) return false;
+  const today = prDateStr(new Date());
+  const c = st.cache && st.cache[today] && st.cache[today].key === prKey() ? st.cache[today] : null;
+  if (c && !force) { prRender(); prSchedule(); return true; }
+  if (PR.busy) return false;
+  PR.busy = true;
+  try {
+    const d = await prFetchDay(today);
+    st.cache = st.cache || {};
+    st.cache = { [today]: Object.assign({ key: prKey() }, d) };
+    if (d.tz) st.label = d.tz.replace('_', ' ');
+    prSave();
+    prRender(); prSchedule();
+    return true;
+  } catch (e) {
+    if (c) { prRender(); prSchedule(); return true; }
+    const loc = $('#pr-loc'); if (loc) loc.textContent = 'مش قادر أجيب المواقيت — اتأكد من الاتصال';
+    return false;
+  } finally { PR.busy = false; }
+}
+function prLocate(manual) {
+  const loc = $('#pr-loc');
+  if (!navigator.geolocation) { if (loc) loc.textContent = 'المتصفح مش بيدعم تحديد الموقع'; return; }
+  if (loc) loc.textContent = 'بحدد مكانك…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const st = prState();
+    st.lat = pos.coords.latitude; st.lon = pos.coords.longitude;
+    st.cache = {};
+    prSave();
+    prLoad(true);
+  }, err => {
+    if (loc) loc.textContent = err && err.code === 1
+      ? 'لازم تسمح للتطبيق بمعرفة مكانك عشان يحسب المواقيت'
+      : 'مش قادر أحدد مكانك — جرّب تاني';
+  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 3600000 });
+}
+function prNextInfo() {
+  const st = prState();
+  const today = prDateStr(new Date());
+  const c = st.cache && st.cache[today];
+  if (!c || !c.times) return null;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  for (const p of PRAYERS) {
+    const m = prMinutes(c.times[p[0]]);
+    if (m > nowMin) return { key: p[0], name: p[1], time: c.times[p[0]], min: m, left: m - nowMin };
+  }
+  return null;
+}
+function prRender() {
+  const st = prState();
+  const loc = $('#pr-loc');
+  if (loc) {
+    loc.textContent = st.lat != null
+      ? (st.label ? 'مكانك: ' + st.label : 'المواقيت محسوبة على مكانك') + ' · ' + st.lat.toFixed(2) + ' , ' + st.lon.toFixed(2)
+      : 'مكانك لسه مش متحدد';
+  }
+  const list = $('#pr-list');
+  const c = st.cache && st.cache[prDateStr(new Date())];
+  if (list && c && c.times) {
+    const nx = prNextInfo();
+    list.innerHTML = PRAYERS.map(p =>
+      `<div class="prrow2${nx && nx.key === p[0] ? ' on' : ''}"><span class="n">${p[1]}</span><span class="t">${prToAr12(c.times[p[0]])}</span></div>`
+    ).join('');
+  }
+  const box = $('#pr-next');
+  const nx = prNextInfo();
+  if (box) {
+    if (nx) {
+      box.hidden = false;
+      const h = Math.floor(nx.left / 60), m = Math.round(nx.left % 60);
+      box.innerHTML = `<div class="k">الصلاة الجاية</div><div class="v">${nx.name} · ${prToAr12(nx.time)}</div>
+        <div class="c">باقي ${h > 0 ? toAr(h) + ' ساعة و' : ''}${toAr(m)} دقيقة</div>`;
+    } else { box.hidden = true; }
+  }
+  const sub = $('#pr-home-sub');
+  if (sub) sub.textContent = nx ? `${nx.name} ${prToAr12(nx.time)}` : (st.lat != null ? 'المواقيت محسوبة على مكانك' : 'الأذان بتوقيت مكانك');
+  const sel = $('#pr-method');
+  if (sel) sel.value = String(st.method);
+  const nb = $('#pr-notify');
+  if (nb) {
+    const on = st.notify && 'Notification' in window && Notification.permission === 'granted';
+    nb.classList.toggle('on', !!on);
+    nb.textContent = on ? 'التنبيه شغال — دوس تقفله' : 'فعّل تنبيه الأذان';
+  }
+}
+function prSchedule() {
+  if (PR.timer) { clearTimeout(PR.timer); PR.timer = null; }
+  if (PR.tick) { clearInterval(PR.tick); PR.tick = null; }
+  const nx = prNextInfo();
+  if (!nx) return;
+  PR.tick = setInterval(() => { prRender(); }, 30000);
+  const ms = Math.max(1000, nx.left * 60000);
+  PR.timer = setTimeout(() => { prFire(nx); }, ms);
+}
+function prFire(nx) {
+  const st = prState();
+  if (st.notify && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification('الأذان — ' + nx.name, { body: 'حان الآن وقت صلاة ' + nx.name + ' · ' + prToAr12(nx.time), icon: './icon-192.png', tag: 'adhan', renotify: true });
+    } catch (e) {}
+  }
+  try {
+    if (!PR.audio) PR.audio = new Audio(ADHAN_MP3);
+    PR.audio.currentTime = 0;
+    PR.audio.play().catch(() => {});
+  } catch (e) {}
+  toast('حان الآن وقت صلاة ' + nx.name, 6000);
+  setTimeout(() => { prLoad(true).then(() => prSchedule()); }, 60000);
+}
+function prAskNotify() {
+  const st = prState();
+  if (st.notify && 'Notification' in window && Notification.permission === 'granted') {
+    st.notify = false; prSave(); prRender(); return;
+  }
+  if (!('Notification' in window)) { toast('المتصفح مش بيدعم التنبيهات'); return; }
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') { st.notify = true; prSave(); toast('التنبيه اتفعّل'); }
+    else toast('التنبيه مرفوض من إعدادات المتصفح');
+    prRender();
+  }).catch(() => {});
 }
 
 /* ================= reader ================= */
@@ -2029,6 +2245,9 @@ function wire() {
   });
   $('#btn-home').onclick = () => navigate('#/home');
 
+  const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
+  const prM = $('#pr-method'); if (prM) prM.onchange = () => { const st = prState(); st.method = +prM.value; st.cache = {}; prSave(); prLoad(true); };
+  const prN = $('#pr-notify'); if (prN) prN.onclick = prAskNotify;
   const hr = $('#home-resume');
   if (hr) hr.onclick = e => {
     e.stopPropagation();
@@ -2581,7 +2800,8 @@ async function initSW() {
   if (wasReading) restoreReading();
   updateNet();
   initSW();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateNet(); });
+  if (prState().lat != null) { prLoad(false); } else { prRender(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prRender(); } });
 })();
 </script>
 </body>
