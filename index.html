@@ -6,6 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
+<meta name="app-ver" content="v75">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2930,8 +2931,25 @@ function initInstall() {
 /* ================= service worker ================= */
 async function initSW() {
   if (!('serviceWorker' in navigator)) return;
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  const reloadForUpdate = () => {
+    if (!hadCtrl || reloading) return;
+    let last = 0;
+    try { last = +(sessionStorage.getItem('sw.reload') || 0); } catch (e) {}
+    if (Date.now() - last < 20000) return;
+    reloading = true;
+    try { sessionStorage.setItem('sw.reload', String(Date.now())); } catch (e) {}
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdate);
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js');
+    const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    const checkUpdate = () => { try { reg.update(); } catch (e) {} };
+    checkUpdate();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+    window.addEventListener('online', checkUpdate);
+    window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(); });
     navigator.serviceWorker.addEventListener('message', ev => {
       const d = ev.data || {};
       if (d.type === 'precache') {
