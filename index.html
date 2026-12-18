@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v83">
+<meta name="app-ver" content="v84">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1360,7 +1360,7 @@ const ADHAN_VOICES = {
   rifaat: { name: 'محمد رفعت',            url: 'https://www.ashefaa.com/ruqia/Azan/7.mp3' },
   haram:  { name: 'الحرم المكي',          url: 'https://www.ashefaa.com/ruqia/Azan/51.mp3' }
 };
-const PR = { busy: false, timer: null, tick: null, audio: null };
+const PR = { busy: false, timer: null, tick: null, audio: null, bell: null, bellSeq: 0, bellReady: false };
 
 function prState() {
   if (!S.prayer) {
@@ -1466,25 +1466,66 @@ function prEvents(times, st) {
   }
   return out;
 }
+function prButtonPlay(btn, el, failMsg) {
+  if (!btn || !el) return;
+  const label = btn.dataset.label || btn.textContent;
+  btn.dataset.label = label;
+  btn.disabled = true;
+  btn.textContent = 'بيحمّل…';
+  let done = false;
+  const finish = (ok, msg) => {
+    if (done) return;
+    done = true;
+    clearTimeout(tm);
+    if (ok) {
+      btn.textContent = 'شغّال ✓';
+      setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 1800);
+    } else {
+      btn.textContent = 'مش شغال';
+      btn.disabled = false;
+      if (msg) toast(msg, 7000);
+      setTimeout(() => { btn.textContent = label; }, 4000);
+    }
+  };
+  el.addEventListener('playing', () => finish(true), { once: true });
+  el.addEventListener('error', () => finish(false, failMsg), { once: true });
+  const tm = setTimeout(() => finish(false, 'مفيش صوت خرج — ارفع صوت الموبايل وشيل وضع الصامت وجرّب تاني'), 9000);
+  const p = el.play();
+  if (p && p.catch) p.catch(err => {
+    const n = err && err.name;
+    finish(false, n === 'NotAllowedError'
+      ? 'المتصفح منع التشغيل — دوس على الزرار تاني'
+      : ('الصوت مش راضي يشتغل: ' + ((err && err.message) || 'سبب غير معروف')));
+  });
+}
 function prAudioUnlock() {
   try {
     if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
+    if (PR.bellReady) return;
+    PR.bellReady = true;
+    const token = ++PR.bellSeq;
     PR.bell.muted = true;
     const p = PR.bell.play();
-    if (p && p.then) p.then(() => { try { PR.bell.pause(); PR.bell.currentTime = 0; PR.bell.muted = false; } catch (e) {} }).catch(() => { PR.bell.muted = false; });
-    else { try { PR.bell.pause(); PR.bell.currentTime = 0; PR.bell.muted = false; } catch (e) {} }
+    if (p && p.then) {
+      p.then(() => {
+        if (PR.bellSeq !== token) return;   /* a real bell started meanwhile */
+        try { PR.bell.pause(); PR.bell.currentTime = 0; } catch (e) {}
+        PR.bell.muted = false;
+      }).catch(() => { PR.bell.muted = false; });
+    } else { PR.bell.muted = false; }
   } catch (e) {}
 }
 function prBell(kind) {
   try {
     if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
+    PR.bellSeq++;
     PR.bell.muted = false;
     PR.bell.volume = 1;
     PR.bell.playbackRate = kind === 'after' ? 0.82 : 1;
     PR.bell.currentTime = 0;
     const p = PR.bell.play();
     if (p && p.catch) p.catch(() => {});
-    PR.bell.onended = null;
+    PR.bellReady = true;
   } catch (e) {}
 }
 function prNotify(title, body) {
@@ -2601,9 +2642,27 @@ function wire() {
     document.addEventListener('keydown', unlock, { once: true, capture: true });
   }
   const prB2 = $('#pr-bell-test');
-  if (prB2) prB2.onclick = e => { e.stopPropagation(); prAudioUnlock(); prBell('before'); toast('ده صوت الجرس — لو مش سامعه ارفع صوت الموبايل', 5000); };
+  if (prB2) prB2.onclick = e => {
+    e.stopPropagation();
+    if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
+    PR.bellSeq++;
+    PR.bell.muted = false;
+    PR.bell.volume = 1;
+    PR.bell.playbackRate = 1;
+    PR.bell.currentTime = 0;
+    prButtonPlay(prB2, PR.bell, 'ملف الجرس مش موجود أو مش راضي يتحمّل');
+  };
   const prT = $('#pr-voice-test');
-  if (prT) prT.onclick = e => { e.stopPropagation(); prPlayAdhan('تجربة'); toast('جرّب الصوت — دوس في أي مكان تسكّته', 4000); };
+  if (prT) prT.onclick = e => {
+    e.stopPropagation();
+    const st = prState();
+    const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
+    if (!PR.audio) PR.audio = new Audio();
+    if (PR.audio.src !== v.url) PR.audio.src = v.url;
+    PR.audio.currentTime = 0;
+    const b = $('#pr-stop'); if (b) b.hidden = false;
+    prButtonPlay(prT, PR.audio, 'ملف الأذان مش راضي يتحمّل — اتأكد من النت');
+  };
   const prList = $('#pr-list');
   if (prList) prList.addEventListener('click', e => {
     const b = e.target.closest('.ptog');
