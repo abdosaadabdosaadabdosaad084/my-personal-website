@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v81';
+const CORE = 'quran-core-v82';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
