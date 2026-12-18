@@ -193,13 +193,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .mpbar3 button{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   color:var(--gold-2);font-size:13px;font-weight:800;padding:12px 4px}
 .mpbar3 button:disabled{opacity:.35}
-.mpaper{background:#fbf6ea;border:1px solid #d8cbb0;border-radius:12px;padding:15px 18px 10px;
-  box-shadow:0 10px 26px -18px #000;display:flex;flex:1;min-height:340px;
-  position:relative;overflow:hidden}
-.mpaper.noframe{border-color:transparent;box-shadow:none;padding:14px 14px 8px}
-.mpaper.noframe::before,.mpaper.noframe::after{display:none}
-.mpaper::before{content:'';position:absolute;inset:3px;border:2px solid #c9a75f;border-radius:9px;pointer-events:none}
-.mpaper::after{content:'';position:absolute;inset:6px;border:1px solid #d9bd83;border-radius:7px;pointer-events:none}
+.mpaper{background:#fbf6ea;border:0;border-radius:10px;padding:14px 14px 8px;
+  display:flex;flex:1;min-height:340px;position:relative;overflow:hidden}
 
 
 /* ---------- شيت فهرس المصحف الملوّن ---------- */
@@ -250,6 +245,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   padding:12px;border-radius:12px;margin-bottom:10px}
 .prnotify.on{background:rgba(34,197,94,.22);border:1px solid rgba(34,197,94,.6);color:#a7f3c9}
 .prnote{font-size:11px;color:var(--muted);line-height:1.7;text-align:right}
+.prstop{width:100%;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.55);color:#ffb4b4;
+  font-size:12.5px;font-weight:800;padding:11px;border-radius:12px;margin-bottom:10px}
 /* ---------- فهرس المصحف ---------- */
 .ixhead{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:10.5px;color:var(--muted);
   border-bottom:1px solid var(--border);margin-bottom:2px}
@@ -819,6 +816,7 @@ nav button.on{color:var(--green)}
       <button id="pr-refresh" class="prbtn">تحديد مكاني</button>
     </div>
     <div class="prnext" id="pr-next" hidden></div>
+    <button class="prstop" id="pr-stop" hidden>الأذان شغال — دوس في أي مكان في الصفحة تسكّته</button>
     <div class="prlist" id="pr-list"></div>
     <div class="prrow">
       <span>طريقة الحساب</span>
@@ -1444,6 +1442,10 @@ function prSchedule() {
   const ms = Math.max(1000, nx.left * 60000);
   PR.timer = setTimeout(() => { prFire(nx); }, ms);
 }
+function prStopAdhan() {
+  try { if (PR.audio) { PR.audio.pause(); PR.audio.currentTime = 0; } } catch (e) {}
+  const b = $('#pr-stop'); if (b) b.hidden = true;
+}
 function prFire(nx) {
   const st = prState();
   if (st.notify && 'Notification' in window && Notification.permission === 'granted') {
@@ -1455,6 +1457,8 @@ function prFire(nx) {
     if (!PR.audio) PR.audio = new Audio(ADHAN_MP3);
     PR.audio.currentTime = 0;
     PR.audio.play().catch(() => {});
+    const b = $('#pr-stop'); if (b) b.hidden = false;
+    if (PR.audio) PR.audio.onended = () => { const x = $('#pr-stop'); if (x) x.hidden = true; };
   } catch (e) {}
   toast('حان الآن وقت صلاة ' + nx.name, 6000);
   setTimeout(() => { prLoad(true).then(() => prSchedule()); }, 60000);
@@ -1492,9 +1496,6 @@ async function mpGo(n) {
   const pp = $('#mp-prev'), pn = $('#mp-next');
   if (pp) pp.disabled = n <= 1;
   if (pn) pn.disabled = n >= 604;
-  const paper = $('#view-mpage .mpaper');
-  const hasHead = !!document.querySelector('#mpage .sheadline');
-  if (paper) paper.classList.toggle('noframe', !hasHead);
   mpFit();
   fitPage();
   requestAnimationFrame(() => { mpFit(); fitPage(); });
@@ -2393,8 +2394,23 @@ function wire() {
   const mpx = $('#mp-sheet-x'); if (mpx) mpx.onclick = mpSheetHide;
   const mps = $('#mp-sheet'); if (mps) mps.onclick = e => { if (e.target === mps) mpSheetHide(); };
   $$('#mp-sheet .mpsheet-h [data-mptab]').forEach(b => b.onclick = () => mpSheetRender(b.dataset.mptab));
+  const mppaper = document.querySelector('#view-mpage .mpaper');
+  if (mppaper && !mppaper.dataset.swipe) {
+    mppaper.dataset.swipe = '1';
+    let sx = 0, sy = 0, st = 0, on = false;
+    mppaper.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); on = true; }, { passive: true });
+    mppaper.addEventListener('touchend', e => {
+      if (!on) return; on = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st > 900) return;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      if (dx < 0) { if (PAGE < 604) mpGo(PAGE + 1); } else if (PAGE > 1) { mpGo(PAGE - 1); }
+    }, { passive: true });
+  }
   const mpP = $('#mp-prev'); if (mpP) mpP.onclick = () => { if (PAGE > 1) mpGo(PAGE - 1); };
   const mpN = $('#mp-next'); if (mpN) mpN.onclick = () => { if (PAGE < 604) mpGo(PAGE + 1); };
+  const prv = $('#view-prayer'); if (prv) { prv.addEventListener('click', prStopAdhan); }
   const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
   const prM = $('#pr-method'); if (prM) prM.onchange = () => { const st = prState(); st.method = +prM.value; st.cache = {}; prSave(); prLoad(true); };
   const prN = $('#pr-notify'); if (prN) prN.onclick = prAskNotify;
