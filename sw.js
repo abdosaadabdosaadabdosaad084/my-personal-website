@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v79';
+const CORE = 'quran-core-v80';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
@@ -42,7 +42,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(cacheFirst(req, AUDIO)); return; }
+  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net') || url.hostname.endsWith('ashefaa.com')) { e.respondWith(cacheFirst(req, AUDIO)); return; }
   if (url.pathname.indexOf('/media/') !== -1) { e.respondWith(mediaFirst(req)); return; }
   if (url.origin !== self.location.origin) return;
 
