@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v82';
+const CORE = 'quran-core-v83';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
@@ -7,7 +7,7 @@ const ASSETS = [
   './fonts/AmiriQuran-400-arabic.woff2',
   './fonts/Tajawal-400-arabic.woff2',
   './fonts/Tajawal-700-arabic.woff2',
-  './quran-data.json'
+  './bell.wav', './quran-data.json'
 ];
 
 self.addEventListener('install', e => {

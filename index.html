@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v82">
+<meta name="app-ver" content="v83">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -841,6 +841,10 @@ nav button.on{color:var(--green)}
       <button class="prbtn" id="pr-voice-test">جرّب</button>
     </div>
     <div class="prrow">
+      <span>جرّب صوت الجرس</span>
+      <button class="prbtn" id="pr-bell-test">دقّ الجرس</button>
+    </div>
+    <div class="prrow">
       <span>تنبيه قبل الصلاة</span>
       <select id="pr-before">
         <option value="5">٥ دقايق</option>
@@ -1462,31 +1466,38 @@ function prEvents(times, st) {
   }
   return out;
 }
+function prAudioUnlock() {
+  try {
+    if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
+    PR.bell.muted = true;
+    const p = PR.bell.play();
+    if (p && p.then) p.then(() => { try { PR.bell.pause(); PR.bell.currentTime = 0; PR.bell.muted = false; } catch (e) {} }).catch(() => { PR.bell.muted = false; });
+    else { try { PR.bell.pause(); PR.bell.currentTime = 0; PR.bell.muted = false; } catch (e) {} }
+  } catch (e) {}
+}
 function prBell(kind) {
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!PR.ac) PR.ac = new AC();
-    const ac = PR.ac;
-    if (ac.state === 'suspended') ac.resume();
-    const t0 = ac.currentTime;
-    const seq = kind === 'before' ? [880, 1174.66, 880] : [659.25, 880];
-    seq.forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      const st = t0 + i * 0.3;
-      g.gain.setValueAtTime(0.0001, st);
-      g.gain.exponentialRampToValueAtTime(0.3, st + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, st + 1.1);
-      o.connect(g); g.connect(ac.destination);
-      o.start(st); o.stop(st + 1.2);
-    });
+    if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
+    PR.bell.muted = false;
+    PR.bell.volume = 1;
+    PR.bell.playbackRate = kind === 'after' ? 0.82 : 1;
+    PR.bell.currentTime = 0;
+    const p = PR.bell.play();
+    if (p && p.catch) p.catch(() => {});
+    PR.bell.onended = null;
   } catch (e) {}
 }
 function prNotify(title, body) {
   const st = prState();
   if (!(st.notify && 'Notification' in window && Notification.permission === 'granted')) return;
-  try { new Notification(title, { body, icon: './icon-192.png', tag: 'adhan', renotify: true }); } catch (e) {}
+  const opts = { body, icon: './icon-192.png', badge: './icon-192.png', tag: 'adhan', renotify: true, silent: false, vibrate: [200, 90, 200] };
+  (async () => {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) { await reg.showNotification(title, opts); return; }
+    } catch (e) {}
+    try { new Notification(title, opts); } catch (e) {}
+  })();
 }
 function prPlayAdhan(name) {
   const st = prState();
@@ -2582,6 +2593,15 @@ function wire() {
   if (prB) prB.onchange = () => { const st = prState(); st.beforeMin = +prB.value || 10; prSave(); prRender(); };
   const prA = $('#pr-after');
   if (prA) prA.onchange = () => { const st = prState(); st.afterMin = +prA.value || 5; prSave(); prRender(); };
+  if (!PR.unlockBound) {
+    PR.unlockBound = true;
+    const unlock = () => { prAudioUnlock(); };
+    document.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    document.addEventListener('touchstart', unlock, { once: true, capture: true });
+    document.addEventListener('keydown', unlock, { once: true, capture: true });
+  }
+  const prB2 = $('#pr-bell-test');
+  if (prB2) prB2.onclick = e => { e.stopPropagation(); prAudioUnlock(); prBell('before'); toast('ده صوت الجرس — لو مش سامعه ارفع صوت الموبايل', 5000); };
   const prT = $('#pr-voice-test');
   if (prT) prT.onclick = e => { e.stopPropagation(); prPlayAdhan('تجربة'); toast('جرّب الصوت — دوس في أي مكان تسكّته', 4000); };
   const prList = $('#pr-list');
@@ -2591,6 +2611,8 @@ function wire() {
     e.stopPropagation();
     const cur = prCfg(b.dataset.p)[b.dataset.k];
     prSetCfg(b.dataset.p, b.dataset.k, !cur);
+    prAudioUnlock();
+    if (!cur && b.dataset.k !== 's') prBell(b.dataset.k === 'a' ? 'after' : 'before');
     prRender();
   });
   const hr = $('#home-resume');
