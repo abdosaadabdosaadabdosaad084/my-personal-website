@@ -188,6 +188,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #home-resume[hidden]{display:none}
 /* ---------- المصحف الملوّن (صفحات) ---------- */
 #view-mpage{padding:6px 6px 0}
+#view-mpage.active{display:flex;flex-direction:column;height:calc(100dvh - 92px)}
 .mptop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .mpnav{width:40px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
   color:var(--gold);font-size:18px;font-weight:800;flex:none;line-height:1}
@@ -196,19 +197,17 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .mpinfo b{font-size:14px;color:var(--gold)}
 .mpinfo span{font-size:11px;color:var(--muted)}
 .mpaper{background:#fbf6ea;border:1px solid #d8cbb0;border-radius:12px;padding:15px 18px 10px;
-  box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100dvh - 276px);min-height:340px;
+  box-shadow:0 10px 26px -18px #000;display:flex;flex:1;min-height:340px;
   position:relative;overflow:hidden}
+.mpaper.noframe{border-color:transparent;box-shadow:none;padding:14px 14px 8px}
+.mpaper.noframe::before,.mpaper.noframe::after{display:none}
 .mpaper::before{content:'';position:absolute;inset:3px;border:2px solid #c9a75f;border-radius:9px;pointer-events:none}
 .mpaper::after{content:'';position:absolute;inset:6px;border:1px solid #d9bd83;border-radius:7px;pointer-events:none}
 .mpbar{display:flex;align-items:center;gap:8px;margin-top:8px}
 .mpbar button{flex:none;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   color:var(--gold-2);font-size:11.5px;font-weight:700;padding:9px 11px}
 .mpsurah{flex:1;text-align:center;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mpjump{display:flex;gap:8px;margin-top:8px}
-.mpjump[hidden]{display:none}
-.mpjump input{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--text);
-  padding:10px 12px;font-size:13px}
-.mpjump button{flex:none;background:var(--gold);color:var(--ink);font-weight:800;border-radius:10px;padding:0 16px}
+
 /* ---------- مواقيت الصلاة ---------- */
 .prloc{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);
   border-radius:12px;padding:9px 12px;margin-bottom:10px}
@@ -669,11 +668,6 @@ nav button.on{color:var(--green)}
         <span class="htxt"><span class="ht">مواقيت الصلاة</span><span class="hs" id="pr-home-sub">الأذان بتوقيت مكانك</span></span>
         <span class="arw" aria-hidden="true">‹</span>
       </button>
-      <button class="hcard wide" data-view="index">
-        <span class="hic" aria-hidden="true">☰</span>
-        <span class="htxt"><span class="ht">فهرس المصحف</span><span class="hs">١١٤ سورة · الصفحة وعدد الآيات ومكية أو مدنية</span></span>
-        <span class="arw" aria-hidden="true">‹</span>
-      </button>
       <button class="hcard wide" data-view="settings">
         <span class="hic">⚙️</span>
         <span class="htxt"><span class="ht">الإعدادات</span><span class="hs">حجم الخط · الصوت · القارئ</span></span>
@@ -790,13 +784,8 @@ nav button.on{color:var(--green)}
     </div>
     <div class="mpaper"><div class="mpage" id="mpage"></div></div>
     <div class="mpbar">
-      <button id="mp-index">☰ الفهرست</button>
-      <button id="mp-jump">انتقل لصفحة</button>
+      <button id="mp-index">☰ الفهرس</button>
       <span class="mpsurah" id="mp-surah"></span>
-    </div>
-    <div class="mpjump" id="mp-jumpbox" hidden>
-      <input id="mp-jump-in" type="number" min="1" max="604" inputmode="numeric" placeholder="رقم الصفحة ١ - ٦٠٤">
-      <button id="mp-jump-go">اذهب</button>
     </div>
   </section>
 
@@ -1472,6 +1461,10 @@ async function mpGo(n) {
   const pv = $('#pg-prev2'), nx = $('#pg-next2');
   if (pv) pv.disabled = n <= 1;
   if (nx) nx.disabled = n >= 604;
+  const paper = $('#view-mpage .mpaper');
+  const hasHead = !!document.querySelector('#mpage .sheadline');
+  if (paper) paper.classList.toggle('noframe', !hasHead);
+  fitPage();
 }
 function mpOpen(page) {
   showView('mpage');
@@ -2314,16 +2307,6 @@ function wire() {
   const pv2 = $('#pg-prev2'); if (pv2) pv2.onclick = () => { if (PAGE > 1) mpGo(PAGE - 1); };
   const nx2 = $('#pg-next2'); if (nx2) nx2.onclick = () => { if (PAGE < 604) mpGo(PAGE + 1); };
   const mpi = $('#mp-index'); if (mpi) mpi.onclick = () => navigate('#/index');
-  const mpj = $('#mp-jump'); if (mpj) mpj.onclick = () => {
-    const b = $('#mp-jumpbox'); if (!b) return;
-    b.hidden = !b.hidden;
-    if (!b.hidden) { const inp = $('#mp-jump-in'); if (inp) { inp.value = ''; inp.focus(); } }
-  };
-  const mjg = $('#mp-jump-go'); if (mjg) mjg.onclick = () => {
-    const inp = $('#mp-jump-in'); const v = inp ? +inp.value : 0;
-    if (v >= 1 && v <= 604) { mpGo(v); const b = $('#mp-jumpbox'); if (b) b.hidden = true; }
-    else toast('رقم الصفحة من ١ لـ٦٠٤');
-  };
   const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
   const prM = $('#pr-method'); if (prM) prM.onchange = () => { const st = prState(); st.method = +prM.value; st.cache = {}; prSave(); prLoad(true); };
   const prN = $('#pr-notify'); if (prN) prN.onclick = prAskNotify;
