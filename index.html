@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v76">
+<meta name="app-ver" content="v77">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -176,7 +176,6 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .hcard{text-align:right;border-radius:18px;border:1px solid var(--gold-35);background:#1b2a5e;color:#fff;
   padding:14px 12px;display:flex;flex-direction:column;gap:6px;min-height:124px;justify-content:center;
   transition:transform .12s,filter .12s;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
-.hcard.solo{grid-column:span 2;flex-direction:row;align-items:center;gap:12px;min-height:96px;padding:14px 16px}
 .hcard.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:14px;min-height:98px;padding:16px 18px}
 .hcard.wide .hic{font-size:28px;flex:none}
 .resume{display:flex;flex-direction:column;gap:2px;align-items:flex-start;flex:none;max-width:44%;
@@ -646,7 +645,7 @@ nav button.on{color:var(--green)}
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a8.6 8.6 0 0 1 0 12"/></svg></span>
         <span class="ht">القرآن الكريم</span>
       </div>
-      <button class="hcard" id="home-resume" hidden>
+      <button class="hcard" id="home-resume">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>
         <span class="htxt"><span class="ht">استئناف القراءة</span><span class="hs rv"></span></span>
       </button>
@@ -2759,9 +2758,17 @@ function updateHomeResume() {
   const el = $('#home-resume');
   if (!el) return;
   const l = S.last;
-  const qc = document.querySelector('.hcard[data-view="mushaf"]');
-  if (!l || !l.s || !l.a || !mem.quran) { el.hidden = true; if (qc) qc.classList.add('solo'); return; }
-  el.hidden = false; if (qc) qc.classList.remove('solo');
+  const ttl = el.querySelector('.ht');
+  el.hidden = false;
+  if (!l || !l.s || !l.a || !mem.quran) {
+    el.classList.add('fresh');
+    if (ttl) ttl.textContent = 'ابدأ القراءة';
+    el.querySelector('.rv').textContent = 'من سورة الفاتحة';
+    el.dataset.go = '1/1';
+    return;
+  }
+  el.classList.remove('fresh');
+  if (ttl) ttl.textContent = 'استئناف القراءة';
   const nm = mem.quran.names[l.s - 1] || '';
   el.querySelector('.rv').textContent = `سورة ${nm} · آية ${toAr(l.a)}`;
   el.dataset.go = l.s + '/' + l.a;
