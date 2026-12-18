@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v77">
+<meta name="app-ver" content="v78">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2890,6 +2890,21 @@ const Install = {
     Install.card.hidden = false;
   },
   hide() { if (Install.card) Install.card.hidden = true; },
+  note(mode) {
+    const n = $('#install-note');
+    if (!n) return;
+    n.textContent = mode === 'prompt'
+      ? 'أيقونة على الشاشة، ويفتح من غير نت'
+      : (mode === 'ios' ? 'من زر المشاركة: إضافة إلى الشاشة الرئيسية'
+                        : 'من قايمة المتصفح: تثبيت التطبيق');
+  },
+  async checkInstalled() {
+    try {
+      if (!navigator.getInstalledRelatedApps) return;
+      const apps = await navigator.getInstalledRelatedApps();
+      if (apps && apps.length) Install.hide();
+    } catch (e) {}
+  },
   closeSheet() { $('#sheet-back').classList.remove('show'); }
 };
 
@@ -2897,11 +2912,14 @@ function initInstall() {
   if (!Install.card) return;
   if (Install.standalone()) { Install.hide(); return; }
   Install.show(Install.ios() ? 'ios' : 'manual');   // visible until it is installed
+  Install.note(Install.ios() ? 'ios' : 'manual');
+  Install.checkInstalled();
 
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     Install.ev = e;
     Install.show('prompt');
+    Install.note('prompt');
   });
   addEventListener('appinstalled', () => {
     Install.ev = null;

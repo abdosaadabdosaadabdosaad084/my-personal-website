@@ -1,9 +1,9 @@
-const CORE = 'quran-core-v77';
+const CORE = 'quran-core-v78';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png',
+  './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png',
   './fonts/AmiriQuran-400-arabic.woff2',
   './fonts/Tajawal-400-arabic.woff2',
   './fonts/Tajawal-700-arabic.woff2',
