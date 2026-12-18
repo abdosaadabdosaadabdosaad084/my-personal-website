@@ -212,6 +212,29 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   color:var(--gold-2);font-size:11.5px;font-weight:700;padding:10px 4px}
 .mpnav2 button:disabled{opacity:.35}
 
+/* ---------- شيت فهرس المصحف الملوّن ---------- */
+.mpsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;flex-direction:column;justify-content:flex-end}
+.mpsheet[hidden]{display:none}
+.mpsheet-in{background:#111729;border-top:1px solid var(--border);border-radius:16px 16px 0 0;
+  max-height:78vh;display:flex;flex-direction:column;box-shadow:0 -12px 30px -12px #000}
+.mpsheet-h{display:flex;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--border)}
+.mpsheet-h button{flex:1;padding:9px 4px;border-radius:10px;background:var(--panel);color:var(--muted);
+  font-size:12px;font-weight:700;border:1px solid var(--border)}
+.mpsheet-h button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.mpsheet-h #mp-sheet-x{flex:none;width:40px;background:var(--panel-2)}
+.mpsheet-b{overflow:auto;padding:6px 8px 16px;-webkit-overflow-scrolling:touch}
+.mrow{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:10px 8px;
+  border-bottom:1px solid var(--border-soft);background:transparent;color:var(--text)}
+.mrow:active{background:rgba(250,204,21,.12)}
+.mrow .n{flex:none;width:26px;text-align:center;color:var(--gold);font-size:11.5px;font-weight:700}
+.mrow .t{flex:1;font-family:'Amiri Quran',serif;font-size:18px;color:var(--gold-2);line-height:1.8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .t.jz{font-family:'Tajawal',sans-serif;font-size:13.5px;font-weight:700;color:var(--text)}
+.mrow .p{flex:none;width:46px;text-align:center;font-size:11px;color:var(--muted)}
+.mpggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px 2px}
+.mpggrid button{background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);
+  font-size:12px;padding:9px 0;font-weight:700}
+.mpggrid button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 /* ---------- مواقيت الصلاة ---------- */
 .prloc{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);
   border-radius:12px;padding:9px 12px;margin-bottom:10px}
@@ -794,6 +817,17 @@ nav button.on{color:var(--green)}
     <div class="mpnav2">
       <button id="mp-prev">انتقل إلى الصفحة السابقة</button>
       <button id="mp-next">انتقل إلى الصفحة التالية</button>
+    </div>
+    <div class="mpsheet" id="mp-sheet" hidden>
+      <div class="mpsheet-in">
+        <div class="mpsheet-h">
+          <button data-mptab="idx" class="on">الفهرس</button>
+          <button data-mptab="juz">الأجزاء</button>
+          <button data-mptab="pg">الصفحات</button>
+          <button id="mp-sheet-x" aria-label="قفل">✕</button>
+        </div>
+        <div class="mpsheet-b" id="mp-sheet-body"></div>
+      </div>
     </div>
   </section>
 
@@ -1476,6 +1510,55 @@ async function mpGo(n) {
   const hasHead = !!document.querySelector('#mpage .sheadline');
   if (paper) paper.classList.toggle('noframe', !hasHead);
   fitPage();
+}
+function mpSurahStart(i) {
+  const q = mem.quran;
+  if (!q || !q.surahs || !q.surahs[i]) return 1;
+  const a = q.surahs[i][0];
+  return (a && a[1]) || 1;
+}
+function mpSheetShow(tab) {
+  const sh = $('#mp-sheet');
+  if (!sh) return;
+  sh.hidden = false;
+  mpSheetRender(tab || 'idx');
+}
+function mpSheetHide() { const sh = $('#mp-sheet'); if (sh) sh.hidden = true; }
+function mpSheetRender(tab) {
+  const body = $('#mp-sheet-body');
+  if (!body) return;
+  $$('#mp-sheet .mpsheet-h [data-mptab]').forEach(b => b.classList.toggle('on', b.dataset.mptab === tab));
+  const q = mem.quran;
+  if (tab === 'idx') {
+    if (!q || !q.surahs) { body.innerHTML = '<div class="mrow"><span class="t jz">بتحميل…</span></div>'; data().then(() => mpSheetRender('idx')); return; }
+    let h = '';
+    for (let i = 0; i < 114; i++) {
+      const arr = q.surahs[i] || [];
+      const mad = REV[i] === 'D';
+      h += `<button class="mrow" data-mps="${i + 1}"><span class="n">${toAr(i + 1)}</span>
+        <span class="t">سورة ${esc(q.names[i])}</span>
+        <span class="p">${mad ? 'مدنية' : 'مكية'} · ${toAr(arr.length)}</span>
+        <span class="p">ص ${toAr(mpSurahStart(i))}</span></button>`;
+    }
+    body.innerHTML = h;
+    body.onclick = e => { const b = e.target.closest('[data-mps]'); if (!b) return; mpSheetHide(); mpGo(mpSurahStart(+b.dataset.mps - 1)); };
+  } else if (tab === 'juz') {
+    let h = '';
+    for (let j = 0; j < 30; j++) {
+      h += `<button class="mrow" data-mpj="${j + 1}"><span class="n">${toAr(j + 1)}</span>
+        <span class="t jz">الجزء ${JUZ_ORD[j]}</span>
+        <span class="p">ص ${toAr(JUZ_PAGES[j])}</span></button>`;
+    }
+    body.innerHTML = h;
+    body.onclick = e => { const b = e.target.closest('[data-mpj]'); if (!b) return; mpSheetHide(); mpGo(JUZ_PAGES[+b.dataset.mpj - 1]); };
+  } else {
+    let h = '<div class="mpggrid">';
+    for (let n = 1; n <= 604; n++) h += `<button data-mpp="${n}"${n === PAGE ? ' class="on"' : ''}>${toAr(n)}</button>`;
+    h += '</div>';
+    body.innerHTML = h;
+    body.onclick = e => { const b = e.target.closest('[data-mpp]'); if (!b) return; mpSheetHide(); mpGo(+b.dataset.mpp); };
+  }
+  body.scrollTop = 0;
 }
 function mpOpen(page) {
   showView('mpage');
@@ -2317,7 +2400,10 @@ function wire() {
 
   const pv2 = $('#pg-prev2'); if (pv2) pv2.onclick = () => { if (PAGE > 1) mpGo(PAGE - 1); };
   const nx2 = $('#pg-next2'); if (nx2) nx2.onclick = () => { if (PAGE < 604) mpGo(PAGE + 1); };
-  const mpi = $('#mp-index'); if (mpi) mpi.onclick = () => navigate('#/index');
+  const mpi = $('#mp-index'); if (mpi) mpi.onclick = () => mpSheetShow('idx');
+  const mpx = $('#mp-sheet-x'); if (mpx) mpx.onclick = mpSheetHide;
+  const mps = $('#mp-sheet'); if (mps) mps.onclick = e => { if (e.target === mps) mpSheetHide(); };
+  $$('#mp-sheet .mpsheet-h [data-mptab]').forEach(b => b.onclick = () => mpSheetRender(b.dataset.mptab));
   const mpP = $('#mp-prev'); if (mpP) mpP.onclick = () => { if (PAGE > 1) mpGo(PAGE - 1); };
   const mpN = $('#mp-next'); if (mpN) mpN.onclick = () => { if (PAGE < 604) mpGo(PAGE + 1); };
   const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
