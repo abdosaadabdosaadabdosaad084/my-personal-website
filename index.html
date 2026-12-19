@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v91">
+<meta name="app-ver" content="v92">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -795,7 +795,7 @@ nav button.on{color:var(--green)}
       <button id="pr-refresh" class="prbtn">تحديد مكاني</button>
     </div>
     <div class="prnext" id="pr-next" hidden></div>
-    <button class="prstop" id="pr-stop" hidden>الأذان شغال — دوس في أي مكان في الصفحة تسكّته</button>
+    <button class="prstop" id="pr-stop" hidden>الأذان شغال — أي لمسة على الشاشة تسكّته</button>
     <div class="prlist" id="pr-list"></div>
     <div class="prrow">
       <span>صوت المؤذن</span>
@@ -1203,7 +1203,7 @@ function route() {
   if (p[0] === 'prayer') { showView('prayer'); return; }
   if (p[0] === 'mpage') { mpOpen(p[1] ? +p[1] : 0); return; }
   if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
-  showView(p[0] || 'home');
+  showView(p[0] || 'prayer');
 }
 
 /* ================= mushaf view ================= */
@@ -1507,7 +1507,8 @@ function prPlayAdhan(name) {
     const p = PR.audio.play();
     if (p && p.catch) p.catch(() => { prBell('before'); });
     const b = $('#pr-stop'); if (b) b.hidden = false;
-    PR.audio.onended = () => { const x = $('#pr-stop'); if (x) x.hidden = true; };
+    prArmStopAdhan(true);
+    PR.audio.onended = () => { prArmStopAdhan(false); const x = $('#pr-stop'); if (x) x.hidden = true; };
   } catch (e) { prBell('before'); }
 }
 function prDoEvent(ev) {
@@ -1629,7 +1630,18 @@ function prSchedule() {
     if (txt === '00:00:00') prRender();
   }, 1000);
 }
+let prStopArmed = false;
+function prTouchStopAdhan() { if (prStopArmed) prStopAdhan(); }
+function prArmStopAdhan(on) {
+  if (on === prStopArmed) return;
+  prStopArmed = on;
+  const m = on ? 'addEventListener' : 'removeEventListener';
+  document[m]('pointerdown', prTouchStopAdhan, true);
+  document[m]('touchstart', prTouchStopAdhan, true);
+  document[m]('keydown', prTouchStopAdhan, true);
+}
 function prStopAdhan() {
+  prArmStopAdhan(false);
   try { if (PR.audio) { PR.audio.pause(); PR.audio.currentTime = 0; } } catch (e) {}
   const b = $('#pr-stop'); if (b) b.hidden = true;
 }
@@ -2716,6 +2728,7 @@ function wire() {
     if (PR.audio.src !== v.url) PR.audio.src = v.url;
     PR.audio.currentTime = 0;
     const b = $('#pr-stop'); if (b) b.hidden = false;
+    prArmStopAdhan(true);
     prButtonPlay(prT, PR.audio, 'ملف الأذان مش راضي يتحمّل — اتأكد من النت');
   };
   const prList = $('#pr-list');
@@ -3330,8 +3343,9 @@ async function initSW() {
   initInstall();
   renderSurahList();
   const wasReading = !!(S.last && S.last.open);
+  const hadHash = /^#\/(surah|mpage|mushaf|index|tafsir|search|tajweed|seerah|hadith|names|settings|prayer)/.test(location.hash || '');
   route();
-  if (wasReading) restoreReading();
+  if (wasReading && hadHash) restoreReading();
   updateNet();
   initSW();
   if (prState().lat != null) { prLoad(false); } else { prRender(); }
