@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v87">
+<meta name="app-ver" content="v88">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2198,7 +2198,90 @@ function highlight(i) {
   const y = el.getBoundingClientRect().top - bTop + body.scrollTop - 10;
   if (Math.abs(y - body.scrollTop) > 6) body.scrollTop = Math.max(0, y);
 }
-function playAyah(i) {
+/* ---------- تشغيل متصل من غير سكتة بين الآيات ---------- */
+const AY_P = new Map();
+const AY_READY = new Map();
+let ayAC = null, ayTick = null, ayHopping = false;
+function ayAudioCtx() {
+  if (!ayAC) { try { ayAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ayAC = null; } }
+  return ayAC;
+}
+function ayMeasure(buf) {
+  return new Promise(res => {
+    const ac = ayAudioCtx();
+    if (!ac || !ac.decodeAudioData) return res(null);
+    let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    try {
+      const r = ac.decodeAudioData(buf.slice(0), ab => {
+        try {
+          const ch = ab.getChannelData(0), sr = ab.sampleRate, thr = 0.006;
+          let i = ch.length - 1; while (i > 0 && Math.abs(ch[i]) < thr) i--;
+          let j = 0; while (j < ch.length && Math.abs(ch[j]) < thr) j++;
+          fin({ lead: Math.min(j / sr, 1.5), trail: Math.min((ch.length - 1 - i) / sr, 1.5), dur: ab.duration });
+        } catch (e) { fin(null); }
+      }, () => fin(null));
+      if (r && r.catch) r.catch(() => fin(null));
+    } catch (e) { fin(null); }
+  });
+}
+function prepAyah(url) {
+  if (!url) return Promise.resolve(null);
+  if (AY_READY.has(url)) return Promise.resolve(AY_READY.get(url));
+  if (AY_P.has(url)) return AY_P.get(url);
+  const p = (async () => {
+    try {
+      const r = await fetch(url, { cache: 'force-cache' });
+      if (!r || !r.ok) return null;
+      const buf = await r.arrayBuffer();
+      if (!buf || buf.byteLength < 2000) return null;
+      const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
+      const m = (await ayMeasure(buf)) || { lead: 0, trail: 0, dur: 0 };
+      const out = { blobUrl: blobUrl, lead: m.lead, trail: m.trail, dur: m.dur };
+      AY_READY.set(url, out);
+      if (AY_READY.size > 8) {
+        for (const kv of AY_READY) {
+          if (kv[0] === url) continue;
+          try { if (aud && aud.src === kv[1].blobUrl) continue; } catch (e) {}
+          try { URL.revokeObjectURL(kv[1].blobUrl); } catch (e) {}
+          AY_READY.delete(kv[0]); break;
+        }
+      }
+      return out;
+    } catch (e) { return null; }
+  })();
+  AY_P.set(url, p);
+  return p;
+}
+function prefetchAyah(i) {
+  try {
+    if (isSurahOnly() || !S.settings.autoNext) return;
+    const q = mem.quran; if (!q) return;
+    if (i > q.surahs[S.surah - 1].length) return;
+    prepAyah(ayahUrl(S.settings.reciter, S.surah, i));
+  } catch (e) {}
+}
+function startAyahTicker() { if (!ayTick) ayTick = setInterval(ayAutoHandoff, 100); }
+function stopAyahTicker() { if (ayTick) { clearInterval(ayTick); ayTick = null; } }
+function ayAutoHandoff() {
+  if (ayHopping || !S.playing) return;
+  if (isSurahOnly() || !S.settings.autoNext) return;
+  const rd = $('#reader'); if (!rd || !rd.classList.contains('open')) return;
+  const q = mem.quran; if (!q) return;
+  const total = q.surahs[S.surah - 1].length;
+  if (S.ayah >= total) return;
+  const d = aud.duration; if (!isFinite(d) || d <= 0) return;
+  const cm = AY_READY.get(ayahUrl(S.settings.reciter, S.surah, S.ayah));
+  const trail = cm ? cm.trail : 0;
+  if (trail < 0.08) return;
+  const nm = AY_READY.get(ayahUrl(S.settings.reciter, S.surah, S.ayah + 1));
+  if (!nm) return;
+  const rem = d - (aud.currentTime || 0);
+  if (rem > trail + 0.05) return;
+  ayHopping = true;
+  playAyah(S.ayah + 1, nm);
+  setTimeout(() => { ayHopping = false; }, 600);
+}
+function playAyah(i, meta) {
   if (isSurahOnly()) {
     const url = surahAudioUrl(S.surah);
     if (aud.src !== url) aud.src = url;
@@ -2212,15 +2295,27 @@ function playAyah(i) {
   }
   const url = ayahUrl(S.settings.reciter, S.surah, i);
   S.ayah = i;
-  aud.src = url;
   const token = ++playbackEpoch;
-  aud.play().then(() => {
+  const ready = meta || AY_READY.get(url) || null;
+  const lead = (ready && ready.lead) ? ready.lead : 0;
+  let fired = false;
+  const fire = () => {
+    if (fired) return; fired = true;
     if (token !== playbackEpoch) return;
-    S.playing = true; $('#r-play').textContent = '⏸'; highlight(i);
-    const rr = $('#reader'); if (rr) rr.classList.add('playing');
-    startWordSync(S.surah, i, token);
-    startAutoScroll(); setMediaMeta();
-  }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
+    if (lead > 0.03) { try { aud.currentTime = lead; } catch (e) {} }
+    aud.play().then(() => {
+      if (token !== playbackEpoch) return;
+      S.playing = true; $('#r-play').textContent = '⏸'; highlight(i);
+      const rr = $('#reader'); if (rr) rr.classList.add('playing');
+      startWordSync(S.surah, i, token);
+      startAutoScroll(); setMediaMeta();
+      prefetchAyah(i + 1);
+    }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
+  };
+  aud.src = (ready && ready.blobUrl) ? ready.blobUrl : url;
+  if (lead > 0.03) { aud.addEventListener('loadedmetadata', fire, { once: true }); setTimeout(fire, 1500); }
+  else fire();
+  if (!ready) prepAyah(url);
   saveReading(i);
 }
 aud.addEventListener('ended', () => {
@@ -2229,7 +2324,7 @@ aud.addEventListener('ended', () => {
   if (!S.settings.autoNext) { S.playing = false; $('#r-play').textContent = '▶'; return; }
   const q = mem.quran; if (!q) return;
   const total = q.surahs[S.surah - 1].length;
-  if (S.ayah < total) playAyah(S.ayah + 1);
+  if (S.ayah < total) playAyah(S.ayah + 1, AY_READY.get(ayahUrl(S.settings.reciter, S.surah, S.ayah + 1)) || null);
   else if (S.surah < 114) { const token = playbackEpoch; openSurah(S.surah + 1, 1).then(() => { if (token === playbackEpoch && !document.hidden) playAyah(1); }); }
   else { S.playing = false; $('#r-play').textContent = '▶'; }
 });
@@ -2282,8 +2377,8 @@ function setMediaMeta() {
     set('seekto', d => { try { aud.currentTime = d.seekTime || 0; } catch (e) {} });
   } catch (e) {}
 }
-aud.addEventListener('play', () => { setPlaybackState('playing'); syncPlayUI(); });
-aud.addEventListener('pause', () => { setPlaybackState('paused'); if (!S.playing) startAutoScroll(); });
+aud.addEventListener('play', () => { setPlaybackState('playing'); syncPlayUI(); startAyahTicker(); });
+aud.addEventListener('pause', () => { setPlaybackState('paused'); stopAyahTicker(); if (!S.playing) startAutoScroll(); });
 aud.addEventListener('timeupdate', () => {
   try {
     if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(aud.duration) && aud.duration > 0) {
