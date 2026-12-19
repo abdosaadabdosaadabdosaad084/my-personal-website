@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v89">
+<meta name="app-ver" content="v90">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -371,9 +371,10 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .qtext .w.now{background:var(--gold);color:var(--ink);border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
 .qtext .w.done{background:rgba(45,212,191,.26);border-radius:6px;box-shadow:0 0 0 3px rgba(45,212,191,.26)}
 .qtext .w.sel{background:var(--blue-28);border-radius:6px;box-shadow:0 0 0 3px var(--blue-28)}
-.num{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;padding:0 .3em;margin-inline-start:.6em;white-space:nowrap;
-  border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-family:'Tajawal',sans-serif;
-  font-size:.42em;vertical-align:middle}
+.num{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  width:1.75em;height:1.75em;min-width:1.75em;padding:0;margin-inline-start:.6em;white-space:nowrap;
+  border-radius:50%;border:1px solid var(--gold);color:#fff;background:transparent;
+  font-family:'Tajawal',sans-serif;font-size:.42em;line-height:1;vertical-align:middle;transform:translateY(-.05em)}
 .bismillah{font-family:'Amiri Quran',serif;font-size:calc(var(--qsize) * .8);text-align:center;color:var(--gold);
   margin:4px 0 12px}
 .tblock{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
@@ -425,8 +426,9 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   box-shadow:inset 0 0 0 1.5px #fbf6ea, inset 0 0 0 2.5px #d9bd83;
   padding:0 .5em;white-space:nowrap;overflow:hidden}
 .mline .shead::before,.mline .shead::after{content:'❁';color:#b98f3d;font-size:.95em;flex:none}
-.wend{font-family:'Tajawal',sans-serif;font-size:.6em;color:#7a5c14;flex:none;
-  border:1px solid #cbb37e;border-radius:50%;min-width:1.9em;height:1.9em;display:inline-grid;place-items:center}
+.wend{font-family:'Tajawal',sans-serif;font-size:.6em;color:#7a5c14;flex:none;box-sizing:border-box;
+  border:1px solid #cbb37e;border-radius:50%;min-width:1.9em;width:1.9em;height:1.9em;padding:0;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center}
 .mfoot{display:flex;justify-content:center;margin-top:6px;font-family:'Tajawal',sans-serif;font-size:11px;color:#8a7350}
 .pgfoot{display:flex;gap:8px;margin-top:10px}
 .pgfootbtn{flex:1;background:var(--panel);border:1px solid var(--gold-35);color:var(--gold);border-radius:10px;
