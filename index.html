@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v90">
+<meta name="app-ver" content="v91">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -349,7 +349,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .tfnav{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--border);
   border-radius:9px;padding:9px 10px;flex:none}
 .tfname{font-size:13px;font-weight:700;color:var(--gold);margin:2px 2px 10px}
-.tfq{font-size:clamp(16px, calc(var(--qsize) * .6), 25px);line-height:1.95;text-align:right;text-align-last:right;color:var(--qcolor)}
+.tfq{font-size:17px;line-height:1.95;text-align:right;text-align-last:right;color:var(--qcolor)}
 .qari{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
 .qarirow{display:flex;align-items:center;gap:6px}
@@ -596,7 +596,7 @@ nav button.on{color:var(--green)}
 
 .appbar .nav-text,.rhead .nav-text{width:auto;min-height:40px;padding:0 10px;color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap}
 .extra-fs{margin-bottom:12px}.rhead .extra-fs{margin:6px 0 0}
-#view-mushaf .surah-card .n{font-size:calc(var(--qsize) * .58)}
+#view-mushaf .surah-card .n{font-size:15px}
 #view-seerah .srcard .sbody p{font-size:var(--srsize)}
 #view-seerah .srcard .st{font-size:calc(var(--srsize) * .91)}
 #view-settings .setrow .lbl,#view-settings .about{font-size:var(--stsize)}
@@ -707,12 +707,6 @@ nav button.on{color:var(--green)}
   </section>
 
   <section class="view" id="view-mushaf">
-    <div class="fsbar extra-fs">
-      <span class="t">خط المصحف</span>
-      <button data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
-      <span class="v" data-fsv="q" aria-live="polite"></span>
-      <button data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
-    </div>
     <button class="searchlink" data-view="search"><span class="ic">🔍</span><span>ابحث في نص القرآن أو التفسير</span></button>
     <div class="seg" id="idx-seg" style="margin-bottom:10px">
       <button data-ix="surah" class="on">فهرس السور</button>
@@ -724,12 +718,6 @@ nav button.on{color:var(--green)}
 
   <!-- ======== المحفوظات ======== -->
   <section class="view" id="view-tafsir">
-    <div class="fsbar" id="tf-fsbar" style="margin-bottom:10px">
-      <span class="t">حجم خط التفسير</span>
-      <button data-fs="tf" data-d="-1" aria-label="تصغير الخط">A−</button>
-      <span class="v" id="tf-fsv">16</span>
-      <button data-fs="tf" data-d="1" aria-label="تكبير الخط">A+</button>
-    </div>
     <div class="tfhead">
       <button class="tfnav" id="tf-next">السورة اللي بعدها ›</button>
       <select class="qari" id="tf-surah"></select>
@@ -752,12 +740,6 @@ nav button.on{color:var(--green)}
 
   <!-- ======== التجويد ======== -->
   <section class="view" id="view-tajweed">
-    <div class="fsbar" id="tj-fsbar" style="margin-bottom:10px">
-      <span class="t">حجم خط الشرح والأمثلة</span>
-      <button data-fs="tj" data-d="-1" aria-label="تصغير الخط">A−</button>
-      <span class="v" id="tj-fsv">13</span>
-      <button data-fs="tj" data-d="1" aria-label="تكبير الخط">A+</button>
-    </div>
     <div class="searchbox">
       <input id="tjq" type="search" placeholder="ابحث عن حكم أو مثال" autocomplete="off">
     </div>
@@ -766,12 +748,6 @@ nav button.on{color:var(--green)}
 
   <!-- ======== السيرة ======== -->
   <section class="view" id="view-seerah">
-    <div class="fsbar extra-fs">
-      <span class="t">خط السيرة</span>
-      <button data-fs="sr" data-d="-1" aria-label="تصغير خط السيرة">A−</button>
-      <span class="v" data-fsv="sr" aria-live="polite"></span>
-      <button data-fs="sr" data-d="1" aria-label="تكبير خط السيرة">A+</button>
-    </div>
     <div class="srnote">ملخّص من كتب السيرة المعتمدة: «الرحيق المختوم» للمباركفوري، و«سيرة ابن هشام». الأحداث والتواريخ على ما هو مشهور فيها، والتفصيل في الأصل.</div>
     <div class="searchbox" style="margin-bottom:12px">
       <input id="srq" type="search" placeholder="ابحث في السيرة" autocomplete="off">
@@ -781,12 +757,6 @@ nav button.on{color:var(--green)}
 
   <!-- ======== الإعدادات ======== -->
   <section class="view" id="view-hadith">
-    <div class="fsbar extra-fs">
-      <span class="t">خط الأحاديث</span>
-      <button data-fs="hd" data-d="-1" aria-label="تصغير خط الأحاديث">A−</button>
-      <span class="v" data-fsv="hd" aria-live="polite"></span>
-      <button data-fs="hd" data-d="1" aria-label="تكبير خط الأحاديث">A+</button>
-    </div>
     <p class="source-note">مختارات من صحيحي البخاري ومسلم. كل حديث بنصه وإسناده، مع رقمه ورابط مصدره.</p>
     <div class="searchbox"><input id="hadith-query" type="search" aria-label="ابحث في الأحاديث" placeholder="ابحث في النص أو بالرقم"></div>
     <div class="seg hadith-filter" aria-label="كتاب الحديث">
@@ -795,12 +765,6 @@ nav button.on{color:var(--green)}
     <div id="hadith-list"></div>
   </section>
   <section class="view" id="view-names">
-    <div class="fsbar extra-fs">
-      <span class="t">خط الأسماء</span>
-      <button data-fs="nm" data-d="-1" aria-label="تصغير خط الأسماء">A−</button>
-      <span class="v" data-fsv="nm" aria-live="polite"></span>
-      <button data-fs="nm" data-d="1" aria-label="تكبير خط الأسماء">A+</button>
-    </div>
     <p class="source-note"><strong id="names-count"></strong></p>
     <div class="searchbox"><input id="names-query" type="search" aria-label="ابحث عن اسم" placeholder="ابحث عن اسم"></div>
     <div id="names-grid"></div>
@@ -887,24 +851,10 @@ nav button.on{color:var(--green)}
   </section>
 
   <section class="view" id="view-settings">
-    <div class="fsbar extra-fs">
-      <span class="t">خط الإعدادات</span>
-      <button data-fs="st" data-d="-1" aria-label="تصغير خط الإعدادات">A−</button>
-      <span class="v" data-fsv="st" aria-live="polite"></span>
-      <button data-fs="st" data-d="1" aria-label="تكبير خط الإعدادات">A+</button>
-    </div>
     <div class="section-title">القراءة</div>
     <div class="setrow">
       <div class="lbl">حجم خط المصحف<small id="fs-val">26</small></div>
       <input type="range" id="fs" min="18" max="44" step="2">
-    </div>
-    <div class="setrow">
-      <div class="lbl">حجم خط التفسير<small id="tf-val">16</small></div>
-      <input type="range" id="tf" min="13" max="30" step="1">
-    </div>
-    <div class="setrow">
-      <div class="lbl">حجم خط التجويد<small id="tj-val">13</small></div>
-      <input type="range" id="tj" min="11" max="24" step="1">
     </div>
     <div class="setrow">
       <div class="lbl">لون نص المصحف</div>
@@ -1138,11 +1088,9 @@ function toast(msg, ms = 2200) {
 function saveSettings() { store.set('q.settings', S.settings); }
 const FONT_SPECS = {q:['font',18,44,2], tj:['fontTajweed',11,24,1], tf:['fontTafsir',13,30,1], sr:['fontSeerah',13,30,1], st:['fontSettings',12,26,1], hd:['fontHadith',14,32,1], nm:['fontNames',16,32,1]};
 function syncFsBars() {
-  const tj = $('#tj-fsv'), tf = $('#r-fsv'), tfv = $('#tf-fsv');
+  const tf = $('#r-fsv');
   $$('[data-fsv]').forEach(el => { el.textContent = toAr(S.settings[FONT_SPECS[el.dataset.fsv][0]]); });
-  if (tj) tj.textContent = toAr(S.settings.fontTajweed);
   if (tf) tf.textContent = toAr(S.settings.fontTafsir);
-  if (tfv) tfv.textContent = toAr(S.settings.fontTafsir);
   const bar = $('#r-fsbar');
   if (bar) bar.hidden = !(S.mode === 'tafsir' && $('#reader').classList.contains('open'));
 }
@@ -1164,9 +1112,8 @@ function applySettings() {
   document.documentElement.style.setProperty('--qcolor', qc);
   const mt = document.querySelector('meta[name="theme-color"]');
   if (mt) mt.setAttribute('content', '#081614');
-  $('#fs').value = S.settings.font; $('#fs-val').textContent = S.settings.font;
-  $('#tf').value = S.settings.fontTafsir; $('#tf-val').textContent = S.settings.fontTafsir;
-  $('#tj').value = S.settings.fontTajweed; $('#tj-val').textContent = S.settings.fontTajweed;
+  const fsEl = $('#fs'); if (fsEl) fsEl.value = S.settings.font;
+  const fsvEl = $('#fs-val'); if (fsvEl) fsvEl.textContent = S.settings.font;
   syncFsBars();
   $('#reciter').value = S.settings.reciter; $('#r-qari').value = S.settings.reciter;
   const qnEl = $('#qari-note'); if (qnEl) qnEl.hidden = !isSurahOnly();
@@ -2873,9 +2820,7 @@ function wire() {
   };
 
   // settings
-  $('#fs').oninput = e => { S.settings.font = +e.target.value; saveSettings(); applySettings(); };
-  $('#tf').oninput = e => { S.settings.fontTafsir = +e.target.value; saveSettings(); applySettings(); };
-  $('#tj').oninput = e => { S.settings.fontTajweed = +e.target.value; saveSettings(); applySettings(); };
+  const fsIn = $('#fs'); if (fsIn) fsIn.oninput = e => { S.settings.font = +e.target.value; saveSettings(); applySettings(); };
   $$('[data-fs]').forEach(b => b.onclick = () => stepFont(b.dataset.fs, +b.dataset.d));
   $('#tg-auto').onclick = () => { S.settings.autoNext = !S.settings.autoNext; saveSettings(); applySettings(); };
   $('#btn-clear-audio').onclick = async () => {
