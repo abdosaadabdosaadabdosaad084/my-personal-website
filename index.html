@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v134">
+<meta name="app-ver" content="v135">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2119,7 +2119,6 @@ function pageBarHtml(s) {
   for (let i = 1; i <= total; i++) nums += `<button class="agnum" data-goayah="${i}">${toAr(i)}</button>`;
   return `<div class="pagebar">
     <button class="pbtn" id="pb-dl-ayah" title="أرقام الآيات وتحميل الآية"><span>⤓</span><small>آية</small></button>
-    <button class="pbtn gold" id="pb-play" title="استماع / إيقاف">▶️</button>
     <button class="pbtn" id="pb-dl-surah" title="حمّل صوت السورة كلها"><span>⤓</span><small>سورة</small></button>
   </div>
   <div class="agrid" id="agrid" hidden>${nums}</div>`;
@@ -4237,7 +4236,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v134', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-core-v135', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
