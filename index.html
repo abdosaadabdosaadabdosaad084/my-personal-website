@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v127">
+<meta name="app-ver" content="v128">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4029,7 +4029,7 @@ async function initSW() {
   };
   navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdate);
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    const reg = await navigator.serviceWorker.register('./sw.js?v=' + APP_VER, { updateViaCache: 'none', scope: './' });
     const checkUpdate = () => { try { reg.update(); } catch (e) {} };
     checkUpdate();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
@@ -4060,6 +4060,16 @@ async function initSW() {
   } catch (e) { console.warn('SW', e); }
 }
 
+
+
+/* keep only the current caches; wipe every stale one */
+const KEEP_CACHES = ['quran-core-v128', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+async function wipeStaleCaches() {
+  try {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => KEEP_CACHES.indexOf(k) === -1).map(k => caches.delete(k)));
+  } catch (e) {}
+}
 
 /* ================= auto update check ================= */
 const APP_VER = ((document.querySelector('meta[name=app-ver]') || {}).content || '');
@@ -4097,6 +4107,7 @@ async function checkAppVersion() {
 
 /* ================= boot ================= */
 (async function boot() {
+  wipeStaleCaches();
   fillReciters();
   applySettings();
   wire();

@@ -1,7 +1,8 @@
-const CORE = 'quran-core-v127';
+const CORE = 'quran-core-v128';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
+const SEERAH = 'quran-seerah-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png',
@@ -33,7 +34,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH && k !== SEERAH).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -51,6 +52,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') { e.respondWith(navFallback(req)); return; }
   if (/\.mp3$/i.test(url.pathname)) { e.respondWith(rangeFirst(req, AUDIO)); return; }
   if (/\.(wav|m4a|ogg)$/i.test(url.pathname)) { e.respondWith(rangeFirst(req, CORE)); return; }
+  if (/\.(html|js|json)$/i.test(url.pathname) && url.pathname.indexOf('quran-data') === -1) { e.respondWith(netFirst(req, CORE)); return; }
   e.respondWith(cacheFirst(req, CORE));
 });
 
@@ -119,6 +121,18 @@ async function cacheFirst(req, cacheName) {
     const hit2 = await c.match(req);
     if (hit2) return hit2;
     return new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json' } });
+  }
+}
+
+async function netFirst(req, cacheName) {
+  const c = await caches.open(cacheName);
+  try {
+    const r = await fetch(new Request(req.url, { cache: 'no-store' }));
+    if (r && r.ok) c.put(req, r.clone());
+    return r;
+  } catch (err) {
+    const hit = await c.match(req);
+    return hit || new Response('', { status: 503 });
   }
 }
 
