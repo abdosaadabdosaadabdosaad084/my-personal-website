@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v155">
+<meta name="app-ver" content="v156">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -334,6 +334,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 /* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
 #r-prog{position:relative;flex:none;height:24px;display:flex;align-items:center;
   touch-action:none;cursor:pointer;direction:ltr;background:transparent}
+#r-prog.prog{pointer-events:none;cursor:default}
 #r-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
   border-radius:4px;background:rgba(255,255,255,.28)}
 #r-prog #r-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
@@ -2593,6 +2594,10 @@ function audioProgress() {
 }
 function renderPos() {
   if (seekBusy) return;
+  const playingNow = !!(S.playing || (aud && !aud.paused));
+  const rbar = document.getElementById('r-prog');
+  if (rbar) rbar.classList.toggle('prog', playingNow);
+  if (!playingNow) { speedPaintAll(); return; }
   const fill = document.getElementById('r-prog-fill');
   const knob = document.getElementById('r-prog-knob');
   const b = document.getElementById('r-body');
@@ -3872,9 +3877,8 @@ function wire() {
     await renderReader();
   });
   bindSeekBar(document.getElementById('r-prog'), {
-    label: seekTargetLabel,
-    begin: () => { seekBusy = true; },
-    end: f => { seekBusy = false; seekReaderTo(f); renderPos(); }
+    label: f => 'سرعة القراءة ' + mpSpeedLabel(f < 0.05 ? 0 : Math.max(SPD_MIN, f * SPD_MAX)),
+    end: f => { mpSpeedSet(f); renderPos(); }
   });
   bindSeekBar(document.getElementById('mp-prog'), {
     label: f => 'سرعة القراءة ' + mpSpeedLabel(f < 0.05 ? 0 : Math.max(SPD_MIN, f * SPD_MAX)),
@@ -4032,14 +4036,17 @@ function mpSpeedLabel(v) {
   if (v <= 0) return 'متوقف';
   return '×' + toAr(String(v).replace('.', '٫'));
 }
-function mpSpeedPaint() {
+function speedPaintAll() {
   const v = Math.max(0, Math.min(SPD_MAX, +S.scrollSpeed || 0));
-  const pct = (v / SPD_MAX) * 100;
-  const f = document.getElementById('mp-prog-fill');
-  const k = document.getElementById('mp-prog-knob');
-  if (f) f.style.width = pct.toFixed(2) + '%';
-  if (k) k.style.left = pct.toFixed(2) + '%';
+  const pct = ((v / SPD_MAX) * 100).toFixed(2) + '%';
+  ['mp-prog', 'r-prog'].forEach(id => {
+    const f = document.getElementById(id + '-fill');
+    const k = document.getElementById(id + '-knob');
+    if (f) f.style.width = pct;
+    if (k) k.style.left = pct;
+  });
 }
+function mpSpeedPaint() { speedPaintAll(); }
 function mpSpeedSet(frac) {
   frac = Math.min(1, Math.max(0, frac));
   const v = frac < 0.05 ? 0 : Math.round(Math.max(SPD_MIN, frac * SPD_MAX) * 10) / 10;
