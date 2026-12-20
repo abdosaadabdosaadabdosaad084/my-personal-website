@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v108">
+<meta name="app-ver" content="v109">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2474,7 +2474,16 @@ function stopAutoScroll() {
   const r = $('#reader');
   if (r && !S.playing) r.classList.remove('playing');
 }
-/* زحلقة ناعمة: كل فريم بنقرّب لمكان الآية اللي بتتقرأ شوية صغيرة بدل ما ننط */
+/* انزلاق متواصل: الموضع المستهدف بيتحسب من تقدّم الصوت نفسه (نسبة داخل الآية)،
+   فالصفحة بتتحرك طول ما الصوت شغال بدل ما تنط عند بداية كل آية. */
+function centerTarget(el) {
+  const body = $('#r-body');
+  if (!body || !el) return null;
+  const max = Math.max(0, body.scrollHeight - body.clientHeight);
+  const br = body.getBoundingClientRect(), er = el.getBoundingClientRect();
+  const center = er.top - br.top + body.scrollTop + er.height / 2;
+  return Math.max(0, Math.min(max, center - body.clientHeight / 2));
+}
 function scrollFollow() {
   followRAF = 0;
   const reader = $('#reader');
@@ -2487,14 +2496,18 @@ function scrollFollow() {
     if (S.playing) {
       const el = $('#a' + S.ayah);
       if (el) {
-        const br = body.getBoundingClientRect(), er = el.getBoundingClientRect();
-        const center = er.top - br.top + body.scrollTop + er.height / 2;
-        const want = Math.max(0, Math.min(max, center - body.clientHeight / 2));
+        const yA = centerTarget(el);
+        const nx = $('#a' + (S.ayah + 1));
+        const yB = nx ? centerTarget(nx) : yA;
+        let p = 0;
+        const d = aud ? aud.duration : 0;
+        if (d > 0 && isFinite(d)) p = Math.min(1, Math.max(0, aud.currentTime / d));
+        const e = p * p * (3 - 2 * p);           /* smoothstep: هدوء في الأول والآخر */
+        const want = yA + (yB - yA) * e;
         const diff = want - body.scrollTop;
-        if (Math.abs(diff) > 0.6) {
-          const step = diff * 0.12;
+        if (Math.abs(diff) > 0.3) {
           progScroll = true;
-          body.scrollTop = body.scrollTop + (Math.abs(step) < 1 ? (step > 0 ? 1 : -1) : step);
+          body.scrollTop = body.scrollTop + diff * 0.3;
           progScroll = false;
         }
       }
