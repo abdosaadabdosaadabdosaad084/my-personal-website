@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v159">
+<meta name="app-ver" content="v160">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -227,20 +227,26 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #view-mpage.active{display:flex;flex-direction:column;height:100dvh;position:relative}
 /* المصحف الملوّن ملأ الشاشة: الهيدر والأزرار عايمين فوق الصفحة */
 body.mpfull main{padding:0}
-body.mpfull .appbar{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(11,16,30,.55);
+body.mpfull .appbar{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(11,16,30,.62);
   padding-top:calc(10px + env(safe-area-inset-top,0px));
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  border-bottom:1px solid rgba(250,204,21,.22);box-shadow:0 10px 24px -16px rgba(0,0,0,.85)}
+  border-bottom:1px solid rgba(250,204,21,.22);box-shadow:0 10px 24px -16px rgba(0,0,0,.85);
+  opacity:0;pointer-events:none;transform:translateY(-8px);
+  transition:opacity .22s ease,transform .22s ease}
+body.mpfull.mpui .appbar{opacity:1;pointer-events:auto;transform:none}
 .mpbar3{position:absolute;left:8px;right:8px;bottom:calc(8px + var(--safe-b));z-index:6;
   display:flex;gap:7px;padding:6px;border-radius:16px;
-  background:rgba(13,18,34,.60);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
-  box-shadow:0 10px 24px -10px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09)}
+  background:rgba(13,18,34,.72);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09);
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .22s ease,transform .22s ease}
+body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .mpbar3 button{flex:1;background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.34);border-radius:11px;
   color:var(--gold-2);font-size:13px;font-weight:800;padding:11px 4px}
 .mpbar3 button:active{background:rgba(250,204,21,.26)}
 .mpbar3 button:disabled{opacity:.35}
 .mpaper{background:#fbf6ea;border:0;border-radius:0;
-  padding:calc(var(--mp-ab,62px) + 6px) 10px calc(var(--mp-bar,56px) + 18px + var(--safe-b));
+  padding:18px 12px 18px;
   display:flex;flex:1;min-height:340px;position:relative;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
@@ -1367,6 +1373,7 @@ function renderNames() {
 function showView(v) {
   S.view = v;
   document.body.classList.toggle('mpfull', v === 'mpage');
+  if (v !== 'mpage') { document.body.classList.remove('mpui'); clearTimeout(mpUiT); }
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
@@ -2083,6 +2090,20 @@ function prAskNotify() {
 }
 
 /* ================= المصحف الملوّن (صفحات) ================= */
+var mpUiT = null;
+function mpUi(on) {
+  if (!document.body.classList.contains('mpfull')) return;
+  clearTimeout(mpUiT);
+  document.body.classList.toggle('mpui', !!on);
+  if (on) mpUiT = setTimeout(() => document.body.classList.remove('mpui'), 4000);
+}
+/* لمسة على أي مكان فاضي في الصفحة: تظهر/تخفي الهيدر والأزرار. لمسة الكلمة مبتلمسش الواجهة */
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('mpfull')) return;
+  if (e.target.closest('.appbar') || e.target.closest('.mpbar3') || e.target.closest('.mpsheet') || e.target.closest('#tip')) return;
+  if (e.target.closest('#mpage .ww') || e.target.closest('#mpage .wend')) return;
+  mpUi(!document.body.classList.contains('mpui'));
+});
 function mpFit() {
   const v = $('#view-mpage');
   if (!v || !v.classList.contains('active')) return;
@@ -2096,6 +2117,7 @@ function mpFit() {
   v.style.height = h + 'px';
 }
 async function mpGo(n) {
+  mpUi(true);
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   store.set('q.mppos', n);
   await renderPage(n);
