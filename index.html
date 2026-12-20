@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v124">
+<meta name="app-ver" content="v125">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -75,11 +75,10 @@ button,input,select,textarea{font-weight:600}
 small,.c,.pg,.snum,.mfoot,.prnote,.qari-note{font-weight:500;color:#c9c5e8}
 /* أثناء القراءة بالصوت: من غير blur خلفي عشان النص ما يرعشش وقت التمرير */
 #reader.playing ~ nav, body.reading-audio .appbar, body.reading-audio nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#r-body{will-change:scroll-position;transform:translateZ(0);-webkit-overflow-scrolling:touch}
+#r-body{overscroll-behavior:contain;touch-action:pan-y}
 /* ---------- app bar ---------- */
 .appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
-  padding:10px 12px;background:var(--bg-2);border-bottom:2px solid var(--gold);
-  backdrop-filter:blur(8px)}
+  padding:10px 12px;background:var(--bg-2);border-bottom:2px solid var(--gold)}
 .appbar h1{font-size:17px;font-weight:700;color:var(--gold);flex:1;text-align:center}
 .appbar .ic{width:36px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
   display:grid;place-items:center;font-size:16px}
@@ -621,7 +620,7 @@ input[type=range]{width:120px;accent-color:var(--green)}
 
 /* ---------- bottom nav ---------- */
 nav{position:fixed;bottom:0;inset-inline:0;z-index:35;display:flex;background:var(--bg-2);
-  border-top:1px solid var(--border);padding-bottom:var(--safe-b);backdrop-filter:blur(8px)}
+  border-top:1px solid var(--border);padding-bottom:var(--safe-b);background:var(--bg-2)}
 nav button{flex:1;padding:8px 1px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;
   font-size:10.5px;color:var(--muted);font-weight:700}
 nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -665,6 +664,18 @@ nav button.on{color:var(--green)}
 .name-tile b{padding-inline:20px}
 .name-tile{align-content:center;min-height:116px;gap:5px;padding:12px 8px}
 .name-tile .name-meaning{margin:0;color:#fff1d5;font:500 clamp(12px,calc(var(--nmsize)*.62),18px)/1.6 'Tajawal','Amiri Quran',sans-serif;text-wrap:balance}
+
+/* ---------- seerah: full Ibn Hisham text ---------- */
+#sr-tabs{margin:0 0 12px}
+.sflist{display:flex;flex-direction:column;gap:8px}
+.sfitem{text-align:right;border:1px solid var(--border);border-radius:14px;background:var(--card);padding:11px 13px;color:#f4f2ff;font:500 calc(var(--srsize) * .95)/1.7 'Tajawal',serif;width:100%}
+.sfitem b{color:#ffd76a;font-weight:600;font-size:calc(var(--srsize) * .95)}
+.sfitem small{display:block;color:#c9c5e8;font-size:12px;margin-top:3px;line-height:1.65}
+.sfread{border:1px solid var(--border);border-radius:16px;background:var(--card);padding:14px}
+.sfread h2{color:#ffd76a;font:700 calc(var(--srsize) * 1.03)/1.6 'Tajawal',serif;margin:0 0 12px}
+.sfread p{font:500 var(--srsize)/2.05 'Tajawal','Amiri Quran',serif;color:#f4f2ff;margin:0 0 10px;unicode-bidi:plaintext}
+.sfbar{display:flex;gap:8px;margin:0 0 12px}
+.sfbar .btn{flex:1}
 </style>
 </head>
 <body>
@@ -792,11 +803,23 @@ nav button.on{color:var(--green)}
 
   <!-- ======== السيرة ======== -->
   <section class="view" id="view-seerah">
-    <div class="srnote">ملخّص من كتب السيرة المعتمدة: «الرحيق المختوم» للمباركفوري، و«سيرة ابن هشام». الأحداث والتواريخ على ما هو مشهور فيها، والتفصيل في الأصل.</div>
-    <div class="searchbox" style="margin-bottom:12px">
-      <input id="srq" type="search" placeholder="ابحث في السيرة" autocomplete="off">
+    <div class="seg" id="sr-tabs" aria-label="السيرة">
+      <button data-srtab="sum" aria-pressed="true" class="on">الملخّص</button><button data-srtab="full" aria-pressed="false">سيرة ابن هشام كاملة</button>
     </div>
-    <div id="seerah-body"></div>
+    <div id="sr-sum">
+      <div class="srnote">ملخّص من كتب السيرة المعتمدة: «الرحيق المختوم» للمباركفوري، و«سيرة ابن هشام». الأحداث والتواريخ على ما هو مشهور فيها، والتفصيل في الأصل.</div>
+      <div class="searchbox" style="margin-bottom:12px">
+        <input id="srq" type="search" placeholder="ابحث في السيرة" autocomplete="off">
+      </div>
+      <div id="seerah-body"></div>
+    </div>
+    <div id="sr-full" hidden>
+      <div class="srnote">نص «السيرة النبوية» لابن هشام كاملًا، من أول الكتاب لآخره، مقسّمًا على أبواب. التحميل مرة واحدة (حوالي ١.٣ ميجا) وبعدها بيشتغل من غير نت.</div>
+      <div class="searchbox" style="margin-bottom:12px">
+        <input id="sfq" type="search" placeholder="ابحث في سيرة ابن هشام" autocomplete="off">
+      </div>
+      <div id="seerah-full"></div>
+    </div>
   </section>
 
   <!-- ======== الإعدادات ======== -->
@@ -1314,7 +1337,7 @@ function showView(v) {
   syncWakeLock();
   window.scrollTo(0, 0);
   if (v === 'tafsir') renderTafsirView();
-  if (v === 'seerah') renderSeerah();
+  if (v === 'seerah') { renderSeerah(); initSeerahTabs(); }
   if (v === 'names') renderNames();
   if (v === 'hadith') renderHadith();
   if (v === 'settings') refreshStorage();
@@ -2936,6 +2959,116 @@ function renderSeerah(filter = '') {
     <summary><span class="sn">${esc(x.n)}</span><span class="st">${esc(x.t)}</span><span class="scc">${toAr(x.ch.length)} باب</span><span class="sc">▾</span></summary>
     <div class="sbody">${x.ch.map(c => `<div class="sch"><div class="sch-t">${esc(c.t)}</div>${c.p.map(t => `<p>${esc(t)}</p>`).join('')}<div class="ssrc">${esc(c.src)}</div></div>`).join('')}</div>
   </details>`).join('');
+}
+
+
+/* ================= seerah full: Ibn Hisham ================= */
+const SEERAH_FILE = 'seerah-ibnhisham.json';
+const SEERAH_CACHE = 'quran-seerah-v1';
+const seerahMem = { book: null, busy: false, list: null, shown: 60, open: -1 };
+const SEERAH_PAGE = 60;
+
+async function seerahIsCached() {
+  try { const c = await caches.open(SEERAH_CACHE); return !!(await c.match(SEERAH_FILE)); } catch (e) { return false; }
+}
+async function seerahDownload() {
+  const c = await caches.open(SEERAH_CACHE);
+  const r = await fetch(SEERAH_FILE, { cache: 'reload' });
+  if (!r || !r.ok) throw new Error('http');
+  await c.put(SEERAH_FILE, r.clone());
+}
+async function seerahLoad() {
+  if (seerahMem.book) return seerahMem.book;
+  const c = await caches.open(SEERAH_CACHE);
+  const r = await c.match(SEERAH_FILE);
+  if (!r) throw new Error('not-cached');
+  seerahMem.book = await r.json();
+  return seerahMem.book;
+}
+function seerahSnippet(ch, term) {
+  const flat = ch.p.join(' ');
+  const i = hadithNorm(flat).indexOf(term);
+  if (i < 0) return flat.slice(0, 110) + '…';
+  const start = Math.max(0, i - 40);
+  return '…' + flat.slice(start, start + 130) + '…';
+}
+function seerahIndex() {
+  const box = $('#seerah-full');
+  if (!box) return;
+  const book = seerahMem.book;
+  const term = hadithNorm(($('#sfq') && $('#sfq').value) || '');
+  let items = book.ch.map((c, i) => ({ i, c }));
+  if (term) {
+    items = items.filter(x => hadithNorm(x.c.t).indexOf(term) > -1 || hadithNorm(x.c.p.join(' ')).indexOf(term) > -1);
+  }
+  if (!items.length) { box.innerHTML = '<div class="empty">مفيش حاجة بالكلمة دي في السيرة.</div>'; return; }
+  const upto = Math.min(items.length, seerahMem.shown);
+  const html = `<p class="source-note">${toAr(items.length)} باب</p><div class="sflist">` +
+    items.slice(0, upto).map(x => `<button class="sfitem" data-sf="${x.i}"><b>${toAr(x.i + 1)}. ${esc(x.c.t)}</b><small>${esc(seerahSnippet(x.c, term))}</small></button>`).join('') +
+    '</div>' + (upto < items.length ? `<button class="btn" id="sf-more" style="width:100%;margin:10px 0">عرض ${toAr(Math.min(SEERAH_PAGE, items.length - upto))} باب كمان (${toAr(upto)} من ${toAr(items.length)})</button>` : '');
+  box.innerHTML = html;
+  $$('#seerah-full .sfitem').forEach(b => b.onclick = () => seerahOpen(+b.dataset.sf));
+  const more = $('#sf-more');
+  if (more) more.onclick = () => { seerahMem.shown = Math.min(items.length, seerahMem.shown + SEERAH_PAGE); seerahIndex(); };
+}
+function seerahOpen(i) {
+  const box = $('#seerah-full');
+  const book = seerahMem.book;
+  if (!box || !book) return;
+  const ch = book.ch[i];
+  if (!ch) return;
+  seerahMem.open = i;
+  const prev = i > 0 ? `<button class="btn" data-sfn="${i - 1}">◀ السابق</button>` : '';
+  const next = i < book.ch.length - 1 ? `<button class="btn" data-sfn="${i + 1}">التالي ▶</button>` : '';
+  box.innerHTML = `<div class="sfbar"><button class="btn" id="sf-back">☰ الفهرس</button></div>
+    <div class="sfread"><h2>${toAr(i + 1)}. ${esc(ch.t)}</h2>${ch.p.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+    <div class="sfbar" style="margin:12px 0 0">${prev}${next}</div>`;
+  $('#sf-back').onclick = () => { seerahIndex(); window.scrollTo(0, 0); };
+  $$('#seerah-full [data-sfn]').forEach(b => b.onclick = () => { seerahOpen(+b.dataset.sfn); window.scrollTo(0, 0); });
+  window.scrollTo(0, 0);
+}
+async function renderSeerahFull() {
+  const box = $('#seerah-full');
+  if (!box) return;
+  if (seerahMem.book) { seerahIndex(); return; }
+  if (seerahMem.busy) return;
+  box.innerHTML = '<p class="source-note">بنجهّز السيرة…</p>';
+  if (await seerahIsCached()) {
+    try { await seerahLoad(); seerahMem.shown = 60; seerahIndex(); return; } catch (e) { }
+  }
+  box.innerHTML = `<div class="hadith-entry">
+      <h2>السيرة النبوية لابن هشام — كاملة</h2>
+      <p>النص الكامل من أول الكتاب لآخره، ${toAr('114')} بابًا. التحميل مرة واحدة (حوالي ١.٣ ميجا)، وبعدها بتشتغل من غير نت.</p>
+      <p data-sf-status class="source-note" style="margin:0 0 8px">لسه مش متحمّلة.</p>
+      <button class="btn" id="sf-dl" style="width:100%">حمّل سيرة ابن هشام (١.٣ ميجا)</button>
+    </div>`;
+  const btn = $('#sf-dl');
+  if (btn) btn.onclick = async () => {
+    seerahMem.busy = true; btn.disabled = true;
+    try {
+      await seerahDownload(); await seerahLoad();
+      seerahMem.shown = 60; seerahIndex();
+      toast('السيرة اتحمّلت وبقت شغالة أوفلاين');
+    } catch (e) {
+      const st = box.querySelector('[data-sf-status]');
+      if (st) st.textContent = 'التحميل ما كملش — اتأكد من النت وجرّب تاني.';
+      btn.disabled = false;
+    } finally { seerahMem.busy = false; }
+  };
+}
+function initSeerahTabs() {
+  const tabs = $('#sr-tabs');
+  if (!tabs || tabs.dataset.wired) return;
+  tabs.dataset.wired = '1';
+  $$('#sr-tabs button').forEach(b => b.onclick = () => {
+    const full = b.dataset.srtab === 'full';
+    $$('#sr-tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    $('#sr-sum').hidden = full;
+    $('#sr-full').hidden = !full;
+    if (full) renderSeerahFull();
+  });
+  const q = $('#sfq');
+  if (q) q.oninput = () => { seerahMem.shown = 60; seerahIndex(); };
 }
 
 /* ================= tafsir view ================= */
