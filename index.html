@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v164">
+<meta name="app-ver" content="v165">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2174,6 +2174,7 @@ function mpSheetRender(tab) {
 function mpOpen(page) {
   showView('mpage');
   store.set('q.mpopen', 1);
+  try { data().catch(() => {}); } catch (e) {}
   mpGo(page || (+store.get('q.mppos') || 1));
 }
 
@@ -4123,9 +4124,15 @@ async function renderPage(n) {
   if (nx) nx.disabled = n >= 604;
   if (sub) sub.textContent = 'صفحة';
   if (box) box.innerHTML = '<div class="mline blank">…</div>';
-  const d = await pageData(n);
-  if (!d) { if (box) box.innerHTML = '<div class="mline blank">مش قادر أحمّل الصفحة. اتأكد من الاتصال.</div>'; return; }
-  const q = mem.quran;
+  let d = await pageData(n);
+  if (!d) { await new Promise(r => setTimeout(r, 1200)); d = await pageData(n); }
+  if (!d) {
+    if (box) box.innerHTML = '<div class="mline blank">مش قادر أحمّل الصفحة. اتأكد من الاتصال وجرب تاني.</div>';
+    mpUi(true);
+    return;
+  }
+  if (!mem.quran) { try { await data(); } catch (e) {} }
+  const q = mem.quran || { names: [] };
   const lines = Array.from({ length: 15 }, () => []);
   const heads = [];
   let juz = '';
@@ -4133,7 +4140,7 @@ async function renderPage(n) {
     const [su, ay] = String(v.verse_key).split(':').map(Number);
     if (!juz && v.juz_number) juz = v.juz_number;
     const first = v.words && v.words[0];
-    if (ay === 1 && first && first.line_number) heads.push({ at: +first.line_number - 1, name: q.names[su - 1] || '' });
+    if (ay === 1 && first && first.line_number) heads.push({ at: +first.line_number - 1, name: (q.names && q.names[su - 1]) || '' });
     for (const w of (v.words || [])) {
       const ln = +w.line_number;
       if (!ln || ln > 15) continue;
