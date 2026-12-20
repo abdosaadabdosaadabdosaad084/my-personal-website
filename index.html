@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v106">
+<meta name="app-ver" content="v107">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -376,6 +376,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   text-align:justify;text-align-last:center;word-spacing:.06em}
 .qtext .w{padding:0 .04em;border-radius:4px}
 .qtext .w:active{background:var(--blue-28)}
+.qtext .w{transition:background-color .16s linear, box-shadow .16s linear, color .16s linear}
 .qtext .w.now{background:var(--gold);color:var(--ink);border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
 .qtext .w.done{background:rgba(45,212,191,.26);border-radius:6px;box-shadow:0 0 0 3px rgba(45,212,191,.26)}
 .qtext .w.sel{background:var(--blue-28);border-radius:6px;box-shadow:0 0 0 3px var(--blue-28)}
@@ -436,9 +437,12 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   box-shadow:inset 0 0 0 1.5px #fbf6ea, inset 0 0 0 2.5px #d9bd83;
   padding:0 .5em;white-space:nowrap;overflow:hidden}
 .mline .shead::before,.mline .shead::after{content:'❁';color:#b98f3d;font-size:.95em;flex:none}
-.wend{font-family:'Tajawal',sans-serif;font-size:.6em;color:#7a5c14;flex:none;box-sizing:border-box;
-  border:1px solid #cbb37e;border-radius:50%;min-width:1.9em;width:1.9em;height:1.9em;padding:0;line-height:1;
-  display:inline-flex;align-items:center;justify-content:center}
+.wend{font-family:'Tajawal',sans-serif;font-size:.78em;font-weight:800;color:#3d2a06;flex:none;box-sizing:border-box;
+  background:radial-gradient(circle at 35% 30%, #fdf3d6, #e8cf94 70%);
+  border:1.5px solid #b28a34;border-radius:50%;min-width:2.05em;width:2.05em;height:2.05em;padding:0;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 2px rgba(90,60,10,.28), inset 0 0 0 1px rgba(255,255,255,.55);
+  margin:0 .08em;vertical-align:middle;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .mfoot{display:flex;justify-content:center;margin-top:6px;font-family:'Tajawal',sans-serif;font-size:11px;color:#8a7350}
 .pgfoot{display:flex;gap:8px;margin-top:10px}
 .pgfootbtn{flex:1;background:var(--panel);border:1px solid var(--gold-35);color:var(--gold);border-radius:10px;
@@ -465,7 +469,8 @@ button.qcard .n,button.qcard .c{display:block}
 #view-pages.night .mline .shead{background:linear-gradient(#232b3a,#1a2130);border-color:#4a5470;color:#e8dcb8;
   box-shadow:inset 0 0 0 1.5px #151a24, inset 0 0 0 2.5px #39425a}
 #view-pages.night .mline .shead::before,#view-pages.night .mline .shead::after{color:#9a8a5f}
-#view-pages.night .wend{color:#e8dcb8;border-color:#5a6178}
+#view-pages.night .wend{color:#0f1420;background:radial-gradient(circle at 35% 30%, #f7e6b6, #d9b972 72%);
+  border-color:#f0dcae;box-shadow:0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.4);text-shadow:none}
 #view-pages.night .mfoot{color:#8b93a8}
 #view-pages.night .tj-ham_wasl,#view-pages.night .tj-laam_shamsiyah,#view-pages.night .tj-silent,#view-pages.night .tj-slnt{color:#8f96a8}
 #view-pages.night .tj-madda_normal{color:#8fb6ff}
@@ -2384,21 +2389,44 @@ async function startWordSync(s, a, token) {
   const ayahEl = $('#a' + a);
   const words = wordEls(ayahEl);
   if (!segs || !words.length || segs.length !== words.length) return;
-  const tick = () => {
-    if (token !== playbackEpoch || aud.paused) { stopWordSync(); return; }
-    const t = aud.currentTime * 1000;
-    let idx = -1;
-    for (let k = 0; k < segs.length; k++) {
-      const sg = segs[k];
-      if (sg && t >= sg[0] && t < sg[1]) { idx = k; break; }
+  const last = segs.length - 1;
+  const findWord = t => {
+    /* بحث ثنائي على أوقات الكلمات الحقيقية */
+    let lo = 0, hi = last, hit = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const sg = segs[mid];
+      if (!sg) { hi = mid - 1; continue; }
+      if (t < sg[0]) hi = mid - 1;
+      else if (t >= sg[1]) lo = mid + 1;
+      else { hit = mid; break; }
     }
+    if (hit >= 0) return hit;
+    /* فجوة بين كلمتين: نخلّي آخر كلمة بدأت ظاهرة عشان اللون ما يرمشش */
+    for (let k = last; k >= 0; k--) {
+      const sg = segs[k];
+      if (sg && t >= sg[0]) return k;
+    }
+    return -1;
+  };
+  const tick = () => {
+    if (token !== playbackEpoch) { stopWordSync(); return; }
+    if (aud.paused) { wordRAF = requestAnimationFrame(tick); return; }
+    const t = aud.currentTime * 1000;
+    const idx = findWord(t);
     if (idx !== wordCur) {
-      if (wordCur >= 0 && words[wordCur]) words[wordCur].classList.remove('now');
+      const prev = wordCur;
       wordCur = idx;
-      if (idx >= 0) {
-        for (let k = 0; k < idx; k++) if (words[k] && segs[k]) words[k].classList.add('done');
-        if (words[idx] && segs[idx]) words[idx].classList.add('now');
+      if (prev >= 0 && words[prev]) {
+        words[prev].classList.remove('now');
+        if (idx > prev) words[prev].classList.add('done');
       }
+      if (idx > prev) {
+        for (let k = Math.max(0, prev + 1); k < idx; k++) if (words[k] && segs[k]) words[k].classList.add('done');
+      } else if (idx < prev) {
+        for (let k = idx + 1; k <= prev; k++) if (words[k]) { words[k].classList.remove('now'); words[k].classList.remove('done'); }
+      }
+      if (idx >= 0 && words[idx] && segs[idx]) words[idx].classList.add('now');
     }
     wordRAF = requestAnimationFrame(tick);
   };
