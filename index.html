@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v121">
+<meta name="app-ver" content="v123">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -68,6 +68,12 @@ body{background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,-app
 button,select,input{font-family:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 
+/* خط أوضح وأثقل في التطبيق كله */
+body{font-weight:600}
+h1,h2,h3,h4,.section-title,.appbar h1,.notice-h{font-weight:800}
+button,input,select,textarea{font-weight:600}
+small,.c,.pg,.snum,.mfoot,.prnote,.qari-note{font-weight:600}
+.ayah .num,.wend{font-weight:800}
 /* أثناء القراءة بالصوت: من غير blur خلفي عشان النص ما يرعشش وقت التمرير */
 #reader.playing ~ nav, body.reading-audio .appbar, body.reading-audio nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #r-body{will-change:scroll-position;contain:paint}
@@ -414,7 +420,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   margin:4px 0 12px}
 .tblock{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
 .tlabel{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px}
-.ttxt{font-size:var(--tsize);line-height:1.95;color:var(--text-2);text-align:right;text-align-last:right}
+.ttxt{font-size:calc(var(--tsize) + 0.5px);line-height:2.05;color:#f2effb;text-align:right;text-align-last:right;font-weight:700;letter-spacing:.1px}
 .etxt{font-size:15px;line-height:1.7;color:var(--text-2);direction:ltr;text-align:left;text-align-last:left}
 .aactions{display:none}
 .chip{font-size:10.5px;font-weight:700;padding:4px 8px;min-height:28px;height:28px;border-radius:20px;
@@ -650,8 +656,8 @@ nav button.on{color:var(--green)}
 .source-note{margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);background:var(--panel);border-radius:12px;font-size:13px;line-height:1.7;color:var(--text-2)}
 .hadith-filter{margin:10px 0 12px}
 .hadith-entry{padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card);margin-bottom:10px}
-.hadith-entry h2{color:var(--gold);font-size:calc(var(--hdsize) * .86);margin:0;line-height:1.7}
-.hadith-entry p{font:400 var(--hdsize)/2.05 'Tajawal','Amiri Quran',serif;margin:7px 0;unicode-bidi:plaintext}
+.hadith-entry h2{color:#ffd76a;font-size:calc(var(--hdsize) * .9);margin:0;line-height:1.7;font-weight:800}
+.hadith-entry p{font:700 var(--hdsize)/2.1 'Tajawal','Amiri Quran',serif;margin:7px 0;unicode-bidi:plaintext;color:#f3f0ff;letter-spacing:.1px}
 .hadith-entry a{color:var(--blue);font-size:13px}
 #names-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .name-tile{display:grid;align-content:center;gap:6px;text-align:center;min-height:96px;padding:12px 6px;border:1px solid #ffffff36;border-radius:15px;color:#fff5df;background:linear-gradient(148deg,hsl(var(--h) 38% 16%),hsl(var(--h) 32% 27%))}
