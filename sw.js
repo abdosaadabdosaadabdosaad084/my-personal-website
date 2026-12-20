@@ -1,6 +1,7 @@
-const CORE = 'quran-core-v97';
+const CORE = 'quran-core-v98';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
+const HADITH = 'quran-hadith-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png',
@@ -32,7 +33,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -44,6 +45,7 @@ self.addEventListener('fetch', e => {
 
   if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(cacheFirst(req, AUDIO)); return; }
   if (url.pathname.indexOf('/media/') !== -1) { e.respondWith(mediaFirst(req)); return; }
+  if (/\/hadith-(bukhari|muslim)\.json$/.test(url.pathname)) { e.respondWith(cacheFirst(req, HADITH)); return; }
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') { e.respondWith(navFallback(req)); return; }
