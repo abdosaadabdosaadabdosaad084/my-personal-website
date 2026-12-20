@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v107">
+<meta name="app-ver" content="v108">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2460,46 +2460,76 @@ function spdFromClientY(y) {
   store.set('q.scrollspeed', S.scrollSpeed);
   renderSpd();
 }
-function stopAutoScroll() {
-  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-  const r = $('#reader');
-  if (r && !S.playing) r.classList.remove('playing');
-}
+let followRAF = 0, scrollPausedUntil = 0, progScroll = false;
 function startAutoScroll() {
-  stopAutoScroll();
+  if (followRAF) return;
   if (!$('#reader').classList.contains('open')) return;
   autoAcc = 0;
   renderSpd();
-  autoTimer = setTimeout(autoScrollStep, 30);
+  followRAF = requestAnimationFrame(scrollFollow);
 }
-function autoScrollStep() {
-  autoTimer = null;
+function stopAutoScroll() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  if (followRAF) { cancelAnimationFrame(followRAF); followRAF = 0; }
+  const r = $('#reader');
+  if (r && !S.playing) r.classList.remove('playing');
+}
+/* زحلقة ناعمة: كل فريم بنقرّب لمكان الآية اللي بتتقرأ شوية صغيرة بدل ما ننط */
+function scrollFollow() {
+  followRAF = 0;
   const reader = $('#reader');
-  if (!reader.classList.contains('open')) return;
-  reader.classList.toggle('playing', !!S.playing);
   const body = $('#r-body');
-  const v = spdClamp(S.scrollSpeed);
-  /* مع الصوت: مفيش أي تحريك — الصفحة واقفة مكانها */
-  if (body && !S.playing && Date.now() >= autoPausedUntil) {
-    /* من غير صوت: زحلقة ناعمة بسرعة ثابتة حسب الخط (١٨ بكسل/ثانية عند ×١) */
-    const max = body.scrollHeight - body.clientHeight;
-    if (body.scrollTop < max - 1) {
-      autoAcc += 18 * v * 0.03;
-      const step = Math.floor(autoAcc);
-      if (step >= 1) { autoAcc -= step; body.scrollTop = Math.min(max, body.scrollTop + step); }
+  if (!reader || !body || !reader.classList.contains('open')) return;
+  reader.classList.toggle('playing', !!S.playing);
+  const max = Math.max(0, body.scrollHeight - body.clientHeight);
+  const paused = Date.now() < scrollPausedUntil;
+  if (!paused) {
+    if (S.playing) {
+      const el = $('#a' + S.ayah);
+      if (el) {
+        const br = body.getBoundingClientRect(), er = el.getBoundingClientRect();
+        const center = er.top - br.top + body.scrollTop + er.height / 2;
+        const want = Math.max(0, Math.min(max, center - body.clientHeight / 2));
+        const diff = want - body.scrollTop;
+        if (Math.abs(diff) > 0.6) {
+          const step = diff * 0.12;
+          progScroll = true;
+          body.scrollTop = body.scrollTop + (Math.abs(step) < 1 ? (step > 0 ? 1 : -1) : step);
+          progScroll = false;
+        }
+      }
+    } else {
+      const v = spdClamp(S.scrollSpeed);
+      if (body.scrollTop < max - 1) {
+        autoAcc += 18 * v / 60;
+        const st = Math.floor(autoAcc);
+        if (st >= 1) {
+          autoAcc -= st;
+          progScroll = true;
+          body.scrollTop = Math.min(max, body.scrollTop + st);
+          progScroll = false;
+        }
+      }
     }
   }
-  autoTimer = setTimeout(autoScrollStep, 30);
+  followRAF = requestAnimationFrame(scrollFollow);
 }
+/* لو المستخدم سحب بإيده، الزحلقة التلقائية تستنى شوية */
+(function bindScrollPause() {
+  const pause = e => {
+    try {
+      const t = e.target;
+      if (!t || !t.closest || !t.closest('#r-body')) return;
+      scrollPausedUntil = Date.now() + 4000;
+    } catch (err) { }
+  };
+  ['pointerdown', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, pause, { passive: true }));
+})();
 function highlight(i) {
   $$('#r-body .ayah').forEach(el => el.classList.toggle('playing', +el.dataset.a === i));
   if (!S.playing) return;
-  /* وقت الصوت: الصفحة بتنقل على الآية اللي بتتقرأ (تنقّل بين الآيات، مش زحلقة) */
-  const body = $('#r-body'), el = $('#a' + i);
-  if (!body || !el) return;
-  const bTop = body.getBoundingClientRect().top;
-  const y = el.getBoundingClientRect().top - bTop + body.scrollTop - 10;
-  if (Math.abs(y - body.scrollTop) > 6) body.scrollTop = Math.max(0, y);
+  /* الآية اللي بتتقرأ بتنزلق لنص الشاشة بهدوء عن طريق scrollFollow */
+  if (!followRAF) startAutoScroll();
 }
 /* ---------- تشغيل متصل من غير سكتة بين الآيات ---------- */
 const AY_P = new Map();
