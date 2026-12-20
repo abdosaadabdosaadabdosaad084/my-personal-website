@@ -1,8 +1,9 @@
-const CORE = 'quran-core-v136';
+const CORE = 'quran-core-v172';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
 const SEERAH = 'quran-seerah-v1';
+const PAGES = 'quran-pages-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png',
@@ -18,8 +19,9 @@ self.addEventListener('install', e => {
     let done = 0;
     for (const u of ASSETS) {
       try {
-        const r = await fetch(new Request(u, { cache: 'reload' }));
-        if (r && r.ok) await c.put(u, r);
+        const abs = new URL(u, self.registration.scope).href;
+        const r = await fetch(new Request(abs, { cache: 'reload' }));
+        if (r && r.ok) await c.put(abs, r);
       } catch (err) { /* keep installing even if one asset fails */ }
       done++;
       try {
@@ -34,7 +36,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH && k !== SEERAH).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH && k !== SEERAH && k !== PAGES).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -45,6 +47,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(rangeFirst(req, AUDIO)); return; }
+  if (url.hostname === 'api.quran.com' && url.pathname.indexOf('/verses/by_page/') !== -1) { e.respondWith(cacheFirst(req, PAGES)); return; }
   if (url.pathname.indexOf('/media/') !== -1) { e.respondWith(mediaFirst(req)); return; }
   if (/\/hadith-(bukhari|muslim)\.json$/.test(url.pathname)) { e.respondWith(cacheFirst(req, HADITH)); return; }
   if (url.origin !== self.location.origin) return;
@@ -138,8 +141,9 @@ async function netFirst(req, cacheName) {
 
 async function navFallback(req) {
   const c = await caches.open(CORE);
-  const cached = (await c.match('./index.html')) || (await c.match('./'));
-  const net = fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(r => { if (r && r.ok) c.put('./index.html', r.clone()); return r; }).catch(() => null);
+  const idx = new URL('./index.html', self.registration.scope).href;
+  const cached = (await c.match(idx, { ignoreSearch: true })) || (await c.match(idx)) || (await c.match(new URL('./', self.registration.scope).href));
+  const net = fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(r => { if (r && r.ok) c.put(idx, r.clone()); return r; }).catch(() => null);
   if (!cached) {
     const r = await net;
     return r || new Response('offline', { status: 503 });
@@ -148,3 +152,4 @@ async function navFallback(req) {
   const fresh = await Promise.race([net, timeout]);
   return fresh || cached;
 }
+
