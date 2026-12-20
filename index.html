@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v105">
+<meta name="app-ver" content="v106">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1314,6 +1314,7 @@ function stopForNavigation() {
   store.set('q.audiopos', null);
   $('#r-play').textContent='▶';
   $$('#r-body .ayah').forEach(el => el.classList.remove('playing'));
+  try { syncPlayChips(); } catch (e) { }
 }
 function navigate(hash) {
   stopForNavigation();
@@ -2159,7 +2160,6 @@ async function renderReader() {
       ${extraHtml}
       <div class="aactions">
         <button class="chip" data-play="${i + 1}">▶ استماع</button>
-        <button class="chip" data-stop="${i + 1}">■ توقف</button>
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         ${isSurahOnly() ? '' : `<button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>`}
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
@@ -2608,6 +2608,17 @@ aud.addEventListener('ended', () => {
 aud.addEventListener('error', () => {
   if (aud.src) toast('تعذر تحميل الصوت. اتأكد من الاتصال أو نزّل السورة.');
 });
+function syncPlayChips() {
+  try {
+    const playing = S.playing && aud && !aud.paused;
+    $$('#r-body [data-play]').forEach(b => {
+      const a = +b.dataset.play;
+      const on = playing && a === S.ayah;
+      b.textContent = on ? '■ إيقاف' : '▶ استماع';
+      b.classList.toggle('on', on);
+    });
+  } catch (e) { }
+}
 function togglePlay() {
   if (S.playing || !aud.paused) { stopForNavigation(); }
   else playAyah(S.ayah || 1);
@@ -2615,6 +2626,7 @@ function togglePlay() {
 
 /* ---------- الصوت بيكمل في الخلفية (شاشة مقفولة / تطبيق في الخلفية) ---------- */
 function syncPlayUI() {
+  syncPlayChips();
   const pb = $('#r-play');
   if (pb) pb.textContent = S.playing ? '⏸' : '▶';
   if (S.playing) {
@@ -3119,7 +3131,12 @@ function wire() {
     const stp = e.target.closest('[data-stop]');
     if (stp) { stopForNavigation(); return; }
     const play = e.target.closest('[data-play]');
-    if (play) { playAyah(+play.dataset.play); return; }
+    if (play) {
+      const pa = +play.dataset.play;
+      if (S.playing && S.ayah === pa && aud && !aud.paused) { stopForNavigation(); return; }
+      playAyah(pa);
+      return;
+    }
     const bm = e.target.closest('[data-bm]');
     if (bm) { toggleBookmark(+bm.dataset.bm); return; }
     const dla = e.target.closest('[data-dl-ayah]');
