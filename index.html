@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v104">
+<meta name="app-ver" content="v105">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -3009,6 +3009,20 @@ function wire() {
   const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
   const prM = $('#pr-method'); if (prM) prM.onchange = () => { const st = prState(); st.method = +prM.value; st.cache = {}; prSave(); prLoad(true); };
   const prN = $('#pr-notify'); if (prN) prN.onclick = prAskNotify;
+  /* لمس الشاشة بيوقف الأذان اللي شغّال من خدمة التطبيق */
+  if (!window.__stopTapBound) {
+    window.__stopTapBound = 1;
+    document.addEventListener('pointerdown', e => {
+      try {
+        let stopped = false;
+        if (window.QuranNative && typeof QuranNative.isAdhanPlaying === 'function' && QuranNative.isAdhanPlaying()) {
+          QuranNative.stopAdhan(); stopped = true;
+        }
+        if (PR.audio && !PR.audio.paused) { PR.audio.pause(); PR.audio.currentTime = 0; stopped = true; prArmStopAdhan(false); const x = $('#pr-stop'); if (x) x.hidden = true; }
+        if (stopped) toast('اتوقف الأذان', 2000);
+      } catch (err) { }
+    }, true);
+  }
   const prDiag = $('#pr-diag');
   if (prDiag) {
     prDiag.style.display = (window.QuranNative && typeof QuranNative.showDiag === 'function') ? '' : 'none';
