@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v92">
+<meta name="app-ver" content="v93">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -803,6 +803,7 @@ nav button.on{color:var(--green)}
         <option value="basit">عبد الباسط عبد الصمد</option>
         <option value="rifaat">محمد رفعت</option>
         <option value="haram">الحرم المكي</option>
+        <option value="tablawi">محمد الطبلاوي</option>
       </select>
       <button class="prbtn" id="pr-voice-test">جرّب</button>
     </div>
@@ -1307,7 +1308,8 @@ const PRAYERS = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 
 const ADHAN_VOICES = {
   basit:  { name: 'عبد الباسط عبد الصمد', url: './adhan-1.mp3' },
   rifaat: { name: 'محمد رفعت',            url: './adhan-2.mp3' },
-  haram:  { name: 'الحرم المكي',          url: './adhan-3.mp3' }
+  haram:  { name: 'الحرم المكي',          url: './adhan-3.mp3' },
+  tablawi:{ name: 'محمد الطبلاوي',        url: './adhan-4.mp3' }
 };
 const PR = { busy: false, timer: null, tick: null, audio: null, bell: null, bellSeq: 0, bellReady: false };
 
