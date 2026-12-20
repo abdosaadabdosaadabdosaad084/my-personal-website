@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v152">
+<meta name="app-ver" content="v153">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -332,8 +332,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #dlprog .sub{font-size:11.5px;color:var(--muted)}
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
 /* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
-#r-prog{position:relative;flex:none;height:24px;display:flex;align-items:center;touch-action:none;
-  cursor:pointer;direction:ltr;background:transparent}
+#r-prog{position:relative;flex:none;height:24px;display:flex;align-items:center;
+  pointer-events:none;direction:ltr;background:transparent}
 #r-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
   border-radius:4px;background:rgba(255,255,255,.28)}
 #r-prog #r-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
@@ -343,7 +343,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
 #r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
 /* شريط تقدم المصحف الملوّن — قابل للسحب كذلك */
-#mp-prog{position:relative;flex:none;height:22px;margin:0 2px 2px;display:flex;align-items:center;
+#mp-prog{position:relative;flex:none;height:24px;margin:0 2px 2px;display:flex;align-items:center;
   touch-action:none;cursor:pointer;direction:ltr}
 #mp-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
   border-radius:4px;background:rgba(255,255,255,.28)}
@@ -1121,7 +1121,7 @@ const S = {
   settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, fontSeerah: 16, fontSettings: 14, fontHadith: 18, fontNames: 22, tafsirSurah: 1, color: '#ffffff', autoNext: true }, store.get('q.settings', {})),
   bookmarks: store.get('q.bookmarks', []),
   last: store.get('q.last', null),
-  scrollSpeed: +store.get('q.scrollspeed') || 1
+  scrollSpeed: (function () { const v = store.get('q.scrollspeed'); return (v === 0 || v) ? +v : 1; })()
 };
 delete S.settings.theme;
 const aud = $('#aud');
@@ -2144,6 +2144,8 @@ function mpSheetRender(tab) {
 function mpOpen(page) {
   showView('mpage');
   mpGo(page || (+store.get('q.mppos') || 1));
+  mpSpeedPaint();
+  mpAutoTurn();
 }
 
 /* ================= reader ================= */
@@ -3868,15 +3870,11 @@ function wire() {
     if (S.mode === 'en') await data().catch(() => {});
     await renderReader();
   });
-  bindSeekBar(document.getElementById('r-prog'), {
-    label: seekTargetLabel,
-    begin: () => { seekBusy = true; },
-    end: f => { seekBusy = false; seekReaderTo(f); renderPos(); }
-  });
   bindSeekBar(document.getElementById('mp-prog'), {
-    label: f => 'صفحة ' + toAr(Math.min(604, Math.max(1, Math.round(f * 604)))),
-    end: f => { mpGo(Math.min(604, Math.max(1, Math.round(f * 604)))); }
+    label: f => 'سرعة القراءة ' + mpSpeedLabel(f < 0.05 ? 0 : Math.max(SPD_MIN, f * SPD_MAX)),
+    end: f => { mpSpeedSet(f); mpAutoTurn(); }
   });
+  mpSpeedPaint();
   $('#r-qari').onchange = e => {
     const _picked = e.target.value;
     if (!_picked) return;
@@ -4021,18 +4019,44 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function (
 window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undefined' && PAGE) fitPage(); } catch (e) {} });
 window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) fitPage(); } catch (e) {} }, 250); });
 
-function mpProg(n) {
+/* ===== شريط سرعة القراءة في المصحف الملوّن ===== */
+let mpSpeedTimer = 0;
+function mpSpeedLabel(v) {
+  v = Math.round((+v || 0) * 10) / 10;
+  if (v <= 0) return 'متوقف';
+  return '×' + toAr(String(v).replace('.', '٫'));
+}
+function mpSpeedPaint() {
+  const v = Math.max(0, Math.min(SPD_MAX, +S.scrollSpeed || 0));
+  const pct = (v / SPD_MAX) * 100;
   const f = document.getElementById('mp-prog-fill');
   const k = document.getElementById('mp-prog-knob');
-  if (!f) return;
-  const pct = Math.max(0, Math.min(100, (n / 604) * 100));
-  f.style.width = pct.toFixed(3) + '%';
-  if (k) k.style.left = pct.toFixed(3) + '%';
+  if (f) f.style.width = pct.toFixed(2) + '%';
+  if (k) k.style.left = pct.toFixed(2) + '%';
+}
+function mpSpeedSet(frac) {
+  frac = Math.min(1, Math.max(0, frac));
+  const v = frac < 0.05 ? 0 : Math.round(Math.max(SPD_MIN, frac * SPD_MAX) * 10) / 10;
+  S.scrollSpeed = v;
+  store.set('q.scrollspeed', v);
+  mpSpeedPaint();
+  return v;
+}
+function mpAutoTurn() {
+  if (mpSpeedTimer) { clearTimeout(mpSpeedTimer); mpSpeedTimer = 0; }
+  const v = +S.scrollSpeed || 0;
+  const view = document.getElementById('view-mpage');
+  if (v <= 0 || !view || !view.classList.contains('active') || PAGE >= 604) return;
+  const ms = Math.max(2000, Math.round(60000 / v));
+  mpSpeedTimer = setTimeout(() => {
+    mpSpeedTimer = 0;
+    if (PAGE < 604) mpGo(PAGE + 1);
+    mpAutoTurn();
+  }, ms);
 }
 async function renderPage(n) {
   n = Math.min(604, Math.max(1, n || 1));
   PAGE = n;
-  mpProg(n);
   const box = $('#mpage');
   const qn = $('#pg-num'), sub = $('#pg-sub');
   if (qn) qn.textContent = toAr(n);
