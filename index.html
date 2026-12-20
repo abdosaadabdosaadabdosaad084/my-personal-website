@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v114">
+<meta name="app-ver" content="v115">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -161,10 +161,12 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .rhead .rrow2 .qarirow{flex:1 1 auto;min-width:0;display:flex;gap:4px;align-items:center}
 .rhead .rrow2 .qari{flex:1 1 auto;min-width:0;font-size:11.5px;padding:6px 8px}
 .rhead .rrow2 .fsbtn{flex:none;width:30px;height:30px;font-size:12px}
-.rhead .rbtn{flex:1;min-width:0;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
+.rhead .rbtn{flex:1;min-width:0;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
   color:var(--text);font-family:'Tajawal',sans-serif;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .rhead .rbtn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .rhead .rbtn:active{transform:scale(.98)}
+.rhead .rbtn.playbtn{flex:0 0 52px;font-size:16px;padding:0}
+.rhead .rbtn.playbtn.on{background:#f87171;border-color:#f87171;color:#1a1030}
 .seg{display:flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
 .seg button{flex:1;padding:6px 4px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted)}
 .seg button.on{background:var(--green);color:var(--ink)}
@@ -953,9 +955,9 @@ nav button.on{color:var(--green)}
       <button class="ibtn nav-text" id="r-bm" title="علامة على الآية اللي في النص">☆</button>
     </div>
     <div class="rbar">
-      <button class="rbtn" id="r-dl-ayah" title="حمّل الآية اللي في نص الشاشة">⤓ تحميل الآية</button>
-      <button class="rbtn" id="r-dl" title="حمّل صوت السورة كلها">⤓ تحميل السورة</button>
-      <button class="rbtn gold" id="r-play">▶ استماع</button>
+      <button class="rbtn" id="r-dl-ayah" title="حمّل الآية اللي في نص الشاشة">⤓ آية</button>
+      <button class="rbtn" id="r-dl" title="حمّل صوت السورة كلها">⤓ سورة</button>
+      <button class="rbtn gold playbtn" id="r-play" title="استماع / إيقاف">▶</button>
     </div>
     <div class="rrow2">
       <div class="seg" id="r-seg">
@@ -1338,7 +1340,7 @@ function stopForNavigation() {
   startAutoScroll();
   S.bg = null;
   store.set('q.audiopos', null);
-  $('#r-play').textContent='▶ استماع';
+  $('#r-play').textContent='▶';
   $$('#r-body .ayah').forEach(el => el.classList.remove('playing'));
   try { syncPlayChips(); } catch (e) { }
 }
@@ -2667,7 +2669,7 @@ function playAyah(i, meta) {
     const token = ++playbackEpoch;
     aud.play().then(() => {
       if (token !== playbackEpoch) return;
-      S.playing = true; $('#r-play').textContent = '■ إيقاف';
+      S.playing = true; $('#r-play').textContent = '⏸';
     }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
     saveReading(i);
     return;
@@ -2684,7 +2686,7 @@ function playAyah(i, meta) {
     if (lead > 0.03) { try { aud.currentTime = lead; } catch (e) {} }
     aud.play().then(() => {
       if (token !== playbackEpoch) return;
-      S.playing = true; $('#r-play').textContent = '■ إيقاف'; highlight(i);
+      S.playing = true; $('#r-play').textContent = '⏸'; highlight(i);
       const rr = $('#reader'); if (rr) rr.classList.add('playing');
       startWordSync(S.surah, i, token);
       startAutoScroll(); setMediaMeta();
@@ -2700,13 +2702,13 @@ function playAyah(i, meta) {
 }
 aud.addEventListener('ended', () => {
   if (!S.playing || !$('#reader').classList.contains('open')) return;
-  if (isSurahOnly()) { S.playing = false; $('#r-play').textContent = '▶ استماع'; return; }
-  if (!S.settings.autoNext) { S.playing = false; $('#r-play').textContent = '▶ استماع'; return; }
+  if (isSurahOnly()) { S.playing = false; $('#r-play').textContent = '▶'; return; }
+  if (!S.settings.autoNext) { S.playing = false; $('#r-play').textContent = '▶'; return; }
   const q = mem.quran; if (!q) return;
   const total = q.surahs[S.surah - 1].length;
   if (S.ayah < total) playAyah(S.ayah + 1, AY_READY.get(ayahUrl(S.settings.reciter, S.surah, S.ayah + 1)) || null);
   else if (S.surah < 114) { const token = playbackEpoch; openSurah(S.surah + 1, 1).then(() => { if (token === playbackEpoch && !document.hidden) playAyah(1); }); }
-  else { S.playing = false; $('#r-play').textContent = '▶ استماع'; }
+  else { S.playing = false; $('#r-play').textContent = '▶'; }
 });
 aud.addEventListener('error', () => {
   if (aud.src) toast('تعذر تحميل الصوت. اتأكد من الاتصال أو نزّل السورة.');
@@ -2717,7 +2719,7 @@ function syncPlayChips() {
     $$('#r-body [data-play]').forEach(b => {
       const a = +b.dataset.play;
       const on = playing && a === S.ayah;
-      b.textContent = on ? '■ إيقاف' : '▶ استماع';
+      b.textContent = on ? '⏸' : '▶';
       b.classList.toggle('on', on);
     });
   } catch (e) { }
@@ -2731,8 +2733,8 @@ function togglePlay() {
 function syncPlayUI() {
   syncPlayChips();
   const pb = $('#r-play');
-  if (pb) pb.textContent = S.playing ? '■ إيقاف' : '▶ استماع';
-  if (pb) pb.textContent = S.playing ? '■ إيقاف' : '▶ استماع';
+  if (pb) { pb.textContent = S.playing ? '⏸' : '▶'; pb.classList.toggle('on', !!S.playing); }
+  if (pb) { pb.textContent = S.playing ? '⏸' : '▶'; pb.classList.toggle('on', !!S.playing); }
   if (S.playing) {
     highlight(S.ayah);
     const token = ++playbackEpoch;
