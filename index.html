@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v153">
+<meta name="app-ver" content="v154">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -344,7 +344,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
 /* شريط تقدم المصحف الملوّن — قابل للسحب كذلك */
 #mp-prog{position:relative;flex:none;height:24px;margin:0 2px 2px;display:flex;align-items:center;
-  touch-action:none;cursor:pointer;direction:ltr}
+  touch-action:none;cursor:pointer;direction:ltr;z-index:6}
+#mp-prog .seek-tip{top:100%;bottom:auto;margin-top:2px}
 #mp-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
   border-radius:4px;background:rgba(255,255,255,.28)}
 #mp-prog #mp-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
