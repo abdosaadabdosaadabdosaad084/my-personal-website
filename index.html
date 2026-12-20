@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v130">
+<meta name="app-ver" content="v131">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2816,6 +2816,7 @@ function miniTitle() {
 function syncMini() {
   const p = document.getElementById('minip');
   if (!p) return;
+  if (!p.dataset.wired) wireMini();
   const has = !!(aud && aud.getAttribute('src'));
   p.hidden = !has;
   if (!has) return;
@@ -4146,7 +4147,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v130', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-core-v131', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
