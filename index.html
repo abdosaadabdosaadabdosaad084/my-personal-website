@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v133">
+<meta name="app-ver" content="v134">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1008,12 +1008,12 @@ nav button.on{color:var(--green)}
   <div class="rhead">
     <div class="row1">
       <button class="ibtn nav-text" id="r-back">رجوع</button>
+      <button class="ibtn gold" id="r-play" title="تشغيل / إيقاف السورة">▶️</button>
       <div class="title" id="r-title">سورة الفاتحة<small id="r-sub"></small></div>
       <button class="ibtn nav-text" id="r-bm" title="علامة على الآية اللي في النص">☆</button>
       <button class="fsbtn" data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
       <button class="fsbtn" data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
     </div>
-    <button id="r-play" hidden>▶️</button>
     <button id="r-dl" hidden>تحميل</button>
     <div class="rrow2">
       <div class="seg" id="r-seg">
@@ -2823,8 +2823,9 @@ function syncMini() {
   p.hidden = !has;
   if (!has) return;
   const playing = !!S.playing && !aud.paused;
-  const b = document.getElementById('mplay');
-  if (b) { b.textContent = playing ? '⏸️' : '▶️'; b.setAttribute('aria-label', playing ? 'إيقاف الصوت' : 'تشغيل الصوت'); }
+  const rp = document.getElementById('r-play');
+  if (rp) { rp.textContent = playing ? '⏸️' : '▶️'; rp.classList.toggle('on', playing); }
+  if (mini.drag && Date.now() - (mini.dragAt || 0) > 5000) { mini.drag = false; }
   if (mini.drag) return;
   const d = aud.duration || 0, c = aud.currentTime || 0;
   paintSeek(d > 0 ? c / d : 0, c, d);
@@ -2863,13 +2864,17 @@ function wireMini() {
   const p = document.getElementById('minip');
   if (!p || p.dataset.wired) return;
   p.dataset.wired = '1';
-  document.getElementById('mplay').onclick = miniToggle;
+  const mp = document.getElementById('mplay');
+  if (mp) mp.onclick = miniToggle;
   document.getElementById('mstop').onclick = () => {
     try { aud.pause(); aud.removeAttribute('src'); aud.load(); } catch (e) {}
     S.playing = false; syncPlayUI(); syncMini();
   };
   const sk = document.getElementById('mseek');
   let drag = false;
+  window.addEventListener('pointerup', e => { if (drag) up(e); }, true);
+  window.addEventListener('pointercancel', e => { if (drag) up(e); }, true);
+  window.addEventListener('touchend', e => { if (drag) up(e); }, true);
   const paint = e => {
     const ratio = seekRatio(e);
     const d = aud.duration || 0;
@@ -2877,9 +2882,10 @@ function wireMini() {
     return ratio;
   };
   const down = e => {
-    drag = true; mini.drag = true;
-    try { sk.setPointerCapture(e.pointerId); } catch (err) {}
-    paint(e); e.preventDefault();
+    drag = true; mini.drag = true; mini.dragAt = Date.now();
+    try { if (e.pointerId != null) sk.setPointerCapture(e.pointerId); } catch (err) {}
+    paint(e);
+    if (e.cancelable) e.preventDefault();
   };
   const move = e => { if (!drag) return; paint(e); e.preventDefault(); };
   const up = e => {
@@ -4231,7 +4237,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v133', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-core-v134', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
@@ -4287,7 +4293,6 @@ async function checkAppVersion() {
   const hadHash = /^#\/(surah|mpage|mushaf|index|tafsir|search|tajweed|seerah|hadith|names|settings|prayer)/.test(location.hash || '');
   if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
   route();
-  if (wasReading && hadHash) restoreReading();
   updateNet();
   initSW();
   checkAppVersion();
@@ -4298,7 +4303,6 @@ async function checkAppVersion() {
 })();
 </script>
 <div id="minip" hidden>
-  <button class="mplay" id="mplay" type="button" aria-label="تشغيل/إيقاف">▶️</button>
   <div class="mseek" id="mseek" role="slider" tabindex="0" aria-label="موضع الصوت" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="mfill" id="mfill"></i><b class="mthumb" id="mthumb"></b></div>
   <span class="mt" id="mt">٠:٠٠ / ٠:٠٠</span>
   <button class="mx" id="mstop" type="button" aria-label="إيقاف وإغلاق">✕</button>
