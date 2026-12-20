@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v96">
+<meta name="app-ver" content="v97">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -404,10 +404,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .snav-btn:active{transform:scale(.97);background:var(--panel-2)}
 .snav-btn[disabled]{opacity:.35;pointer-events:none}
 .ayah.mode-en .qtext{font-size:calc(var(--qsize) * .82)}
-.wcell{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em}
-.wtr{font-family:'Tajawal',system-ui,sans-serif;font-size:.3em;line-height:1.35;color:#facc15;direction:ltr;
-  text-align:center;white-space:nowrap;opacity:.92;cursor:pointer;padding:0 2px}
-.wtr:active{opacity:1;text-decoration:underline}
+.etxt .tw{cursor:pointer;border-radius:4px;padding:0 1px}
+.etxt .tw:active{background:rgba(250,204,21,.28);color:#fff}
 
 /* ---------- mushaf page (604) ---------- */
 .pgbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
@@ -1834,14 +1832,15 @@ function mpOpen(page) {
 }
 
 /* ================= reader ================= */
-function wordSpans(text, tr) {
-  return esc(text).split(' ').map(w => {
-    if (!tr) return `<span class="w">${w}</span>`;
-    const k = norm(w);
-    const g = tr[k] || tr[k.replace(/^\u0627\u0644/, '')] || '';
-    if (!g) return `<span class="w">${w}</span>`;
-    return `<span class="wcell"><span class="wtr" data-say="${esc(g)}">${esc(g)}</span><span class="w">${w}</span></span>`;
-  }).join(' ');
+function wordSpans(text) {
+  return esc(text).split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+}
+/* كل كلمة في الترجمة الإنجليزية تتغطس لوحدها وتتنطق لوحدها */
+function enSpans(text) {
+  return esc(String(text || '')).split(/(\s+)/).map(w => {
+    if (!w || /^\s+$/.test(w)) return w;
+    return `<span class="tw" data-say="${w}">${w}</span>`;
+  }).join('');
 }
 let ttsVoice = null;
 function speakEnglish(text) {
@@ -1940,8 +1939,8 @@ async function renderReader() {
   if (qn) qn.hidden = !isSurahOnly();
 
   if (S.mode === 'tafsir') S.mode = 'quran';
-  let extra = null, trMap = null;
-  if (S.mode === 'en') { const d = await data(); extra = d.en[s - 1]; trMap = d.words || null; }
+  let extra = null;
+  if (S.mode === 'en') extra = (await data()).en[s - 1];
 
   let html = '';
   if (s !== 1 && s !== 9) html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
@@ -1953,11 +1952,11 @@ async function renderReader() {
       const tk = t.split(' ');
       if (tk.length > 4 && norm(tk[0]) === 'بسم') bodyText = tk.slice(4).join(' ');
     }
-    const body = wordSpans(bodyText, S.mode === 'en' ? trMap : null);
+    const body = wordSpans(bodyText);
     const bm = S.bookmarks.some(b => b.s === s && b.a === i + 1);
     let extraHtml = '';
     if (S.mode === 'tafsir' && extra) extraHtml = `<div class="tblock"><div class="tlabel">التفسير الميسر</div><div class="ttxt">${esc(extra[i] || '')}</div></div>`;
-    if (S.mode === 'en' && extra) extraHtml = `<div class="tblock"><div class="tlabel">English — Sahih International</div><div class="etxt">${esc(extra[i] || '')}</div></div>`;
+    if (S.mode === 'en' && extra) extraHtml = `<div class="tblock"><div class="tlabel">English — Sahih International</div><div class="etxt">${enSpans(extra[i] || '')}</div></div>`;
     html += `<div class="ayah" id="a${i + 1}" data-a="${i + 1}">
       <div class="qtext">${body}<span class="num">${toAr(i + 1)}</span></div>
       ${extraHtml}
