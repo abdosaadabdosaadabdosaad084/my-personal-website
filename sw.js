@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v101';
+const CORE = 'quran-core-v102';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
@@ -43,15 +43,62 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(cacheFirst(req, AUDIO)); return; }
+  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(rangeFirst(req, AUDIO)); return; }
   if (url.pathname.indexOf('/media/') !== -1) { e.respondWith(mediaFirst(req)); return; }
   if (/\/hadith-(bukhari|muslim)\.json$/.test(url.pathname)) { e.respondWith(cacheFirst(req, HADITH)); return; }
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') { e.respondWith(navFallback(req)); return; }
-  if (/\.mp3$/i.test(url.pathname)) { e.respondWith(cacheFirst(req, AUDIO)); return; }
+  if (/\.mp3$/i.test(url.pathname)) { e.respondWith(rangeFirst(req, AUDIO)); return; }
+  if (/\.(wav|m4a|ogg)$/i.test(url.pathname)) { e.respondWith(rangeFirst(req, CORE)); return; }
   e.respondWith(cacheFirst(req, CORE));
 });
+
+/* Audio elements ask with a Range header; a cached full file must be sliced by hand. */
+async function rangeFirst(req, cacheName) {
+  const c = await caches.open(cacheName);
+  const range = req.headers.get('range');
+  const hit = (await c.match(req, { ignoreSearch: true })) || (await c.match(req.url, { ignoreSearch: true }));
+  if (hit) {
+    if (range) return sliceResponse(hit, range);
+    return hit;
+  }
+  try {
+    const res = await fetch(req);
+    if (res && res.ok && res.status === 200) c.put(req, res.clone());
+    return res;
+  } catch (err) {
+    const again = await c.match(req, { ignoreSearch: true });
+    if (again) return range ? sliceResponse(again, range) : again;
+    return new Response('', { status: 503 });
+  }
+}
+
+async function sliceResponse(res, rangeHeader) {
+  try {
+    const buf = await res.clone().arrayBuffer();
+    const m = /bytes=(\d*)-(\d*)/.exec(rangeHeader || '');
+    let start = 0, end = buf.byteLength - 1;
+    if (m) {
+      if (m[1]) start = +m[1];
+      if (m[2]) end = Math.min(+m[2], end);
+    }
+    if (start > end) start = 0;
+    const chunk = buf.slice(start, end + 1);
+    return new Response(chunk, {
+      status: 206,
+      statusText: 'Partial Content',
+      headers: {
+        'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg',
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + buf.byteLength,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': String(chunk.byteLength)
+      }
+    });
+  } catch (e) {
+    return res;
+  }
+}
 
 async function mediaFirst(req) {
   const c = await caches.open(MEDIA);
