@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v165">
+<meta name="app-ver" content="v166">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4044,7 +4044,11 @@ const pageUrl = n => `https://api.quran.com/api/v4/verses/by_page/${n}?words=tru
 function tjHtml(t) {
   return esc(t || '')
     .replace(/&lt;(?:tajweed|rule) class=([a-z_\-]+)&gt;/g, '<span class="tj-$1">')
-    .replace(/&lt;\/(?:tajweed|rule)&gt;/g, '</span>');
+    .replace(/&lt;\/(?:tajweed|rule)&gt;/g, '</span>')
+    /* في بيانات quran.com بيطلع أحيانًا كيان &gt; غريب جوه الكلمة (زي صفحة ٤١٥) — بيتشال */
+    .replace(/&amp;(?:gt|lt);/g, '')
+    /* الحرف ٮ (بدون نقط) هو بديل برمجي للحرف ى في نفس البيانات */
+    .replace(/\u066E/g, '\u0649');
 }
 async function pageData(n) {
   if (pageMem.has(n)) return pageMem.get(n);
@@ -4548,9 +4552,7 @@ async function checkAppVersion() {
   renderSurahList();
   const wasReading = !!(S.last && S.last.open);
   const hadHash = /^#\/(surah|mpage|mushaf|index|tafsir|search|tajweed|seerah|hadith|names|settings|prayer)/.test(location.hash || '');
-  const lastMp = store.get('q.mpopen') ? (+store.get('q.mppos') || 0) : 0;
-  if (!hadHash && lastMp) { try { location.replace('#/mpage/' + lastMp); } catch (e) { location.hash = '#/mpage/' + lastMp; } }
-  else if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
+  if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
   route();
   updateNet();
   initSW();
