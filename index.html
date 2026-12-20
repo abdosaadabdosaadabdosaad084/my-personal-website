@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v157">
+<meta name="app-ver" content="v158">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -354,17 +354,6 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #r-prog #r-prog-knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;
   background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
 #r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
-/* شريط تقدم المصحف الملوّن — قابل للسحب كذلك */
-#mp-prog{position:relative;flex:none;height:24px;margin:0 2px 2px;display:flex;align-items:center;
-  touch-action:none;cursor:pointer;direction:ltr;z-index:6}
-#mp-prog .seek-tip{top:100%;bottom:auto;margin-top:2px}
-#mp-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
-  border-radius:4px;background:rgba(255,255,255,.28)}
-#mp-prog #mp-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
-  background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s linear}
-#mp-prog #mp-prog-knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;
-  background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
-#mp-prog.drag #mp-prog-knob{width:18px;height:18px;margin-left:-9px}
 /* فقاعة الوقت وقت السحب */
 .seek-tip{position:absolute;bottom:100%;left:0;transform:translateX(-50%);background:rgba(0,0,0,.85);
   color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap;
@@ -878,7 +867,6 @@ nav button.on{color:var(--green)}
     <div id="names-grid"></div>
   </section>
   <section class="view" id="view-mpage">
-    <div id="mp-prog"><i id="mp-prog-fill"></i><b id="mp-prog-knob"></b><span class="seek-tip" id="mp-prog-tip" hidden></span></div>
     <div class="mpaper"><div class="mpage" id="mpage"></div></div>
     <div class="mpbar3">
       <button id="mp-index">الفهرس</button>
@@ -2158,8 +2146,6 @@ function mpSheetRender(tab) {
 function mpOpen(page) {
   showView('mpage');
   mpGo(page || (+store.get('q.mppos') || 1));
-  mpSpeedPaint();
-  mpAutoTurn();
 }
 
 /* ================= reader ================= */
@@ -3925,10 +3911,6 @@ function wire() {
     label: f => 'سرعة القراءة ' + mpSpeedLabel(f < 0.05 ? 0 : Math.max(SPD_MIN, f * SPD_MAX)),
     end: f => { mpSpeedSet(f); renderPos(); }
   });
-  bindSeekBar(document.getElementById('mp-prog'), {
-    label: f => 'سرعة القراءة ' + mpSpeedLabel(f < 0.05 ? 0 : Math.max(SPD_MIN, f * SPD_MAX)),
-    end: f => { mpSpeedSet(f); mpAutoTurn(); }
-  });
   mpSpeedPaint();
   $('#r-qari').onchange = e => {
     const _picked = e.target.value;
@@ -4075,7 +4057,6 @@ window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undef
 window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) fitPage(); } catch (e) {} }, 250); });
 
 /* ===== شريط سرعة القراءة في المصحف الملوّن ===== */
-let mpSpeedTimer = 0;
 function mpSpeedLabel(v) {
   v = Math.round((+v || 0) * 10) / 10;
   if (v <= 0) return 'متوقف';
@@ -4084,7 +4065,7 @@ function mpSpeedLabel(v) {
 function speedPaintAll() {
   const v = Math.max(0, Math.min(SPD_MAX, +S.scrollSpeed || 0));
   const pct = ((v / SPD_MAX) * 100).toFixed(2) + '%';
-  ['mp-prog', 'r-prog'].forEach(id => {
+  ['r-prog'].forEach(id => {
     const f = document.getElementById(id + '-fill');
     const k = document.getElementById(id + '-knob');
     if (f) f.style.width = pct;
@@ -4100,18 +4081,7 @@ function mpSpeedSet(frac) {
   mpSpeedPaint();
   return v;
 }
-function mpAutoTurn() {
-  if (mpSpeedTimer) { clearTimeout(mpSpeedTimer); mpSpeedTimer = 0; }
-  const v = +S.scrollSpeed || 0;
-  const view = document.getElementById('view-mpage');
-  if (v <= 0 || !view || !view.classList.contains('active') || PAGE >= 604) return;
-  const ms = Math.max(2000, Math.round(60000 / v));
-  mpSpeedTimer = setTimeout(() => {
-    mpSpeedTimer = 0;
-    if (PAGE < 604) mpGo(PAGE + 1);
-    mpAutoTurn();
-  }, ms);
-}
+function mpAutoTurn() { }
 async function renderPage(n) {
   n = Math.min(604, Math.max(1, n || 1));
   PAGE = n;
