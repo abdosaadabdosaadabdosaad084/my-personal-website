@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v162">
+<meta name="app-ver" content="v163">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2107,7 +2107,7 @@ function mpFit() {
   v.style.height = h + 'px';
 }
 async function mpGo(n) {
-  mpUi(true);
+  if (document.body.classList.contains('mpui')) mpUi(true);
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   store.set('q.mppos', n);
   await renderPage(n);
