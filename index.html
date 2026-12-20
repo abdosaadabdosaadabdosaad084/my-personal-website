@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v169">
+<meta name="app-ver" content="v170">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4231,7 +4231,7 @@ function fitPage() {
   const rowH = boxH / grid;
   const px = Math.max(18, Math.floor(rowH));
   lines.forEach(l => {
-    if (!l.children.length && grid < 15) { l.style.display = 'none'; return; }
+    if (!l.children.length) { l.style.display = 'none'; l.style.flex = '0 0 0px'; l.style.height = '0px'; return; }
     l.style.display = 'flex';
     l.style.flex = '0 0 ' + px + 'px';
     l.style.height = px + 'px';
