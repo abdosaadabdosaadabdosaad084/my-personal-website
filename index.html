@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v154">
+<meta name="app-ver" content="v155">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -333,7 +333,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
 /* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
 #r-prog{position:relative;flex:none;height:24px;display:flex;align-items:center;
-  pointer-events:none;direction:ltr;background:transparent}
+  touch-action:none;cursor:pointer;direction:ltr;background:transparent}
 #r-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
   border-radius:4px;background:rgba(255,255,255,.28)}
 #r-prog #r-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
@@ -3870,6 +3870,11 @@ function wire() {
     S.mode = b.dataset.mode;
     if (S.mode === 'en') await data().catch(() => {});
     await renderReader();
+  });
+  bindSeekBar(document.getElementById('r-prog'), {
+    label: seekTargetLabel,
+    begin: () => { seekBusy = true; },
+    end: f => { seekBusy = false; seekReaderTo(f); renderPos(); }
   });
   bindSeekBar(document.getElementById('mp-prog'), {
     label: f => 'سرعة القراءة ' + mpSpeedLabel(f < 0.05 ? 0 : Math.max(SPD_MIN, f * SPD_MAX)),
