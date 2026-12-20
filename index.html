@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v109">
+<meta name="app-ver" content="v111">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -369,7 +369,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .qari-note{font-size:11px;color:var(--muted);margin-top:-2px;text-align:right;line-height:1.5}
 .qari-note[hidden]{display:none}
 .rbody{flex:1;overflow-y:auto;padding:16px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch;position:relative;z-index:1}
-.ayah{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;margin-bottom:10px;scroll-margin-top:8px}
+.ayah{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 10px 6px;margin-bottom:4px;scroll-margin-top:8px}
 .ayah.playing{background:#2b2468;border-color:rgba(139,148,255,.85);
   box-shadow:0 0 0 1px rgba(129,140,248,.35) inset,0 8px 22px -14px rgba(99,102,241,.85)}
 .qtext{font-family:'Amiri Quran',serif;font-size:var(--qsize);line-height:2.15;color:var(--qcolor);
@@ -390,8 +390,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .tlabel{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px}
 .ttxt{font-size:var(--tsize);line-height:1.95;color:var(--text-2);text-align:right;text-align-last:right}
 .etxt{font-size:15px;line-height:1.7;color:var(--text-2);direction:ltr;text-align:left;text-align-last:left}
-.aactions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.chip{font-size:11.5px;font-weight:700;padding:7px 9px;min-height:34px;border-radius:20px;
+.aactions{display:flex;gap:6px;margin-top:4px;flex-wrap:nowrap;overflow:hidden;height:30px;align-items:center}
+.chip{font-size:10.5px;font-weight:700;padding:4px 8px;min-height:28px;height:28px;border-radius:20px;
   display:inline-flex;align-items:center;gap:5px;background:rgba(139,148,255,.16);
   border:1px solid rgba(139,148,255,.55);color:#dad7ff}
 .chip:active{background:rgba(139,148,255,.32)}
@@ -923,6 +923,10 @@ nav button.on{color:var(--green)}
       <b>صدقة جارية عن كل مسلم ومسلمة</b><br>
       إعداد وتصميم: عبدالله محمد عبدالسيد سعد<br>
       <span style="font-size:11px">يعمل بدون إنترنت بعد أول فتح</span>
+    </div>
+    <div class="setrow" style="margin-top:10px">
+      <div class="lbl">نسخة التطبيق<small id="ver-line">…</small></div>
+      <button class="prnotify" id="ver-update" style="max-width:150px;margin:0">تحديث النسخة</button>
     </div>
   </section>
 </main>
@@ -2386,6 +2390,10 @@ async function startWordSync(s, a, token) {
       }
     }
   }
+  try {
+    const lastSeg = segs && segs.length ? segs[segs.length - 1] : null;
+    if (lastSeg && lastSeg[1] > 500) S.ayahDur = lastSeg[1] / 1000;
+  } catch (e) { }
   const ayahEl = $('#a' + a);
   const words = wordEls(ayahEl);
   if (!segs || !words.length || segs.length !== words.length) return;
@@ -2465,64 +2473,70 @@ function startAutoScroll() {
   if (followRAF) return;
   if (!$('#reader').classList.contains('open')) return;
   autoAcc = 0;
+  followLast = 0;
+  autoPos.a = -1;
   renderSpd();
   followRAF = requestAnimationFrame(scrollFollow);
 }
 function stopAutoScroll() {
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   if (followRAF) { cancelAnimationFrame(followRAF); followRAF = 0; }
+  followLast = 0;
+  autoPos.a = -1;
   const r = $('#reader');
   if (r && !S.playing) r.classList.remove('playing');
 }
-/* انزلاق متواصل: الموضع المستهدف بيتحسب من تقدّم الصوت نفسه (نسبة داخل الآية)،
-   فالصفحة بتتحرك طول ما الصوت شغال بدل ما تنط عند بداية كل آية. */
-function centerTarget(el) {
-  const body = $('#r-body');
-  if (!body || !el) return null;
+/* انزلاق متواصل بسرعة ثابتة مربوطة بتقدّم الصوت:
+   بنحسب المسافة بين الآية الحالية واللي بعدها، ونقسمها على مدة الآية → بكسل/ثانية،
+   وبنزوّد scrollTop بنفس المعدل كل إطار. مفيش أي قفزة عند حدود الآيات. */
+let autoPos = { a: -1, yA: 0, yB: 0, dur: 0 };
+let followLast = 0;
+function bodyBox() { return $('#r-body'); }
+function measureAyah(a) {
+  const body = bodyBox();
+  const out = { a: a, yA: 0, yB: 0, dur: 0 };
+  if (!body) return out;
   const max = Math.max(0, body.scrollHeight - body.clientHeight);
-  const br = body.getBoundingClientRect(), er = el.getBoundingClientRect();
-  const center = er.top - br.top + body.scrollTop + er.height / 2;
-  return Math.max(0, Math.min(max, center - body.clientHeight / 2));
+  const center = el => {
+    if (!el) return null;
+    const br = body.getBoundingClientRect(), er = el.getBoundingClientRect();
+    return Math.max(0, Math.min(max, er.top - br.top + body.scrollTop + er.height / 2 - body.clientHeight / 2));
+  };
+  const cur = center($('#a' + a));
+  const nxt = center($('#a' + (a + 1)));
+  out.yA = cur == null ? body.scrollTop : cur;
+  out.yB = nxt == null ? out.yA : nxt;
+  out.dur = (S.ayahDur && S.ayahDur > 0.5) ? S.ayahDur : 0;
+  if (!out.dur) {
+    const d = aud ? aud.duration : 0;
+    if (d > 0.5 && isFinite(d)) out.dur = d;
+  }
+  if (!out.dur) out.dur = 8;      /* تقدير معقول لو المدة لسه مش معروفة */
+  return out;
 }
-function scrollFollow() {
+function scrollFollow(ts) {
   followRAF = 0;
   const reader = $('#reader');
-  const body = $('#r-body');
-  if (!reader || !body || !reader.classList.contains('open')) return;
+  const body = bodyBox();
+  if (!reader || !body || !reader.classList.contains('open')) { followLast = 0; return; }
   reader.classList.toggle('playing', !!S.playing);
   const max = Math.max(0, body.scrollHeight - body.clientHeight);
-  const paused = Date.now() < scrollPausedUntil;
-  if (!paused) {
+  const now = ts || Date.now();
+  const dt = followLast ? Math.min(0.1, Math.max(0, (now - followLast) / 1000)) : 0.016;
+  followLast = now;
+  if (Date.now() >= scrollPausedUntil) {
     if (S.playing) {
-      const el = $('#a' + S.ayah);
-      if (el) {
-        const yA = centerTarget(el);
-        const nx = $('#a' + (S.ayah + 1));
-        const yB = nx ? centerTarget(nx) : yA;
-        let p = 0;
-        const d = aud ? aud.duration : 0;
-        if (d > 0 && isFinite(d)) p = Math.min(1, Math.max(0, aud.currentTime / d));
-        const e = p * p * (3 - 2 * p);           /* smoothstep: هدوء في الأول والآخر */
-        const want = yA + (yB - yA) * e;
-        const diff = want - body.scrollTop;
-        if (Math.abs(diff) > 0.3) {
-          progScroll = true;
-          body.scrollTop = body.scrollTop + diff * 0.3;
-          progScroll = false;
-        }
-      }
+      if (autoPos.a !== S.ayah) autoPos = measureAyah(S.ayah);
+      const span = autoPos.yB - autoPos.yA;
+      const speed = span / Math.max(1.5, autoPos.dur);     /* بكسل في الثانية */
+      let next = body.scrollTop + speed * dt;
+      /* تصحيح هادي جداً لو بعيد عن مكان الآية الحالية (بحد أقصى ٦٠ بكسل/ثانية) */
+      const off = autoPos.yA - body.scrollTop;
+      if (Math.abs(off) > 12) next += Math.sign(off) * Math.min(60, Math.abs(off) * 0.5) * dt;
+      body.scrollTop = Math.max(0, Math.min(max, next));
     } else {
       const v = spdClamp(S.scrollSpeed);
-      if (body.scrollTop < max - 1) {
-        autoAcc += 18 * v / 60;
-        const st = Math.floor(autoAcc);
-        if (st >= 1) {
-          autoAcc -= st;
-          progScroll = true;
-          body.scrollTop = Math.min(max, body.scrollTop + st);
-          progScroll = false;
-        }
-      }
+      if (body.scrollTop < max - 1) body.scrollTop = Math.min(max, body.scrollTop + 18 * v * dt);
     }
   }
   followRAF = requestAnimationFrame(scrollFollow);
@@ -3106,6 +3120,24 @@ function wire() {
       } catch (err) { }
     }, true);
   }
+  const verLine = $('#ver-line');
+  if (verLine) {
+    const mv = (document.querySelector('meta[name=app-ver]') || {}).content || '?';
+    const swOn = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    verLine.textContent = mv + (swOn ? ' · الكاش شغال' : ' · من غير كاش');
+  }
+  const verBtn = $('#ver-update');
+  if (verBtn) verBtn.onclick = async e => {
+    e.stopPropagation();
+    try {
+      verBtn.textContent = 'بيحدّث…';
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) await r.unregister();
+      const keys = await caches.keys();
+      for (const k of keys) await caches.delete(k);
+      location.reload();
+    } catch (err) { toast('مش قادر أحدّث — اقفل التطبيق وافتحه', 3000); }
+  };
   const prDiag = $('#pr-diag');
   if (prDiag) {
     prDiag.style.display = (window.QuranNative && typeof QuranNative.showDiag === 'function') ? '' : 'none';
