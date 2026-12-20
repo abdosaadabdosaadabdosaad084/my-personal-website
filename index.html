@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v125">
+<meta name="app-ver" content="v126">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -676,6 +676,11 @@ nav button.on{color:var(--green)}
 .sfread p{font:500 var(--srsize)/2.05 'Tajawal','Amiri Quran',serif;color:#f4f2ff;margin:0 0 10px;unicode-bidi:plaintext}
 .sfbar{display:flex;gap:8px;margin:0 0 12px}
 .sfbar .btn{flex:1}
+#updbar{position:fixed;inset-inline:0;top:0;z-index:70;display:flex;align-items:center;gap:10px;
+  padding:10px 12px;background:linear-gradient(90deg,#2b1f00,#4a3400);border-bottom:2px solid var(--gold);
+  color:#ffe9a8;font-size:13px;font-weight:700}
+#updbar span{flex:1}
+#updbar button{background:var(--gold);color:#1a1206;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -4055,6 +4060,41 @@ async function initSW() {
   } catch (e) { console.warn('SW', e); }
 }
 
+
+/* ================= auto update check ================= */
+const APP_VER = ((document.querySelector('meta[name=app-ver]') || {}).content || '');
+function hardUpdate() {
+  (async () => {
+    try { const regs = await navigator.serviceWorker.getRegistrations(); for (const r of regs) { try { await r.unregister(); } catch (e) {} } } catch (e) {}
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.indexOf('quran-core') === 0).map(k => caches.delete(k)));
+    } catch (e) {}
+    location.replace(location.pathname + '?u=' + Date.now());
+  })();
+}
+function showUpdateBar(newVer) {
+  if (document.getElementById('updbar')) return;
+  const el = document.createElement('div');
+  el.id = 'updbar';
+  el.innerHTML = '<span>فيه تحديث جديد (' + esc(newVer) + ') — التطبيق عندك على ' + esc(APP_VER) + '</span><button type="button">تحديث الآن</button>';
+  document.body.appendChild(el);
+  el.querySelector('button').onclick = hardUpdate;
+  const home = !location.hash || location.hash === '#' || location.hash === '#/';
+  const busy = document.body.classList.contains('reading-audio');
+  if (home && !busy) setTimeout(() => { if (document.getElementById('updbar')) hardUpdate(); }, 6000);
+}
+async function checkAppVersion() {
+  try {
+    const r = await fetch('./index.html?cb=' + Date.now(), { cache: 'no-store' });
+    if (!r || !r.ok) return;
+    const t = await r.text();
+    const m = /app-ver" content="([^"]+)"/.exec(t);
+    if (!m || !m[1] || m[1] === APP_VER) return;
+    showUpdateBar(m[1]);
+  } catch (e) {}
+}
+
 /* ================= boot ================= */
 (async function boot() {
   fillReciters();
@@ -4068,6 +4108,9 @@ async function initSW() {
   if (wasReading && hadHash) restoreReading();
   updateNet();
   initSW();
+  checkAppVersion();
+  setTimeout(checkAppVersion, 4000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAppVersion(); });
   if (prState().lat != null) { prLoad(false); } else { prRender(); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prRender(); } });
 })();

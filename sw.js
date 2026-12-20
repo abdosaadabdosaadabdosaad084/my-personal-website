@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v125';
+const CORE = 'quran-core-v126';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
@@ -125,12 +125,12 @@ async function cacheFirst(req, cacheName) {
 async function navFallback(req) {
   const c = await caches.open(CORE);
   const cached = (await c.match('./index.html')) || (await c.match('./'));
-  const net = fetch(req).then(r => { if (r && r.ok) c.put('./index.html', r.clone()); return r; }).catch(() => null);
+  const net = fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(r => { if (r && r.ok) c.put('./index.html', r.clone()); return r; }).catch(() => null);
   if (!cached) {
     const r = await net;
     return r || new Response('offline', { status: 503 });
   }
-  const timeout = new Promise(res => setTimeout(() => res(null), 3000));
+  const timeout = new Promise(res => setTimeout(() => res(null), 2500));
   const fresh = await Promise.race([net, timeout]);
   return fresh || cached;
 }
