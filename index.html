@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v116">
+<meta name="app-ver" content="v117">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -165,6 +165,13 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   color:var(--text);font-family:'Tajawal',sans-serif;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .rhead .rbtn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .rhead .rbtn:active{transform:scale(.98)}
+.rhead .fsbtn{width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:700}
+.pagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.pagebar .pbtn{width:42px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:16px;display:grid;place-items:center}
+.pagebar .pbtn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold);flex:none}
+.agrid{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px;padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.agrid .agnum{min-width:30px;height:28px;border-radius:8px;background:rgba(139,148,255,.14);border:1px solid var(--border);color:var(--text);font-size:11.5px;font-weight:700;font-family:'Tajawal',sans-serif}
+.agrid .agnum.on{background:var(--gold);color:var(--ink)}
 .rhead .rbtn.playbtn{flex:0 0 52px;font-size:16px;padding:0}
 .rhead .rbtn.playbtn.on{background:#f87171;border-color:#f87171;color:#1a1030}
 .seg{display:flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
@@ -954,12 +961,11 @@ nav button.on{color:var(--green)}
       <button class="ibtn nav-text" id="r-back">رجوع</button>
       <div class="title" id="r-title">سورة الفاتحة<small id="r-sub"></small></div>
       <button class="ibtn nav-text" id="r-bm" title="علامة على الآية اللي في النص">☆</button>
+      <button class="fsbtn" data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
+      <button class="fsbtn" data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
     </div>
-    <div class="rbar">
-      <button class="rbtn" id="r-dl-ayah" title="حمّل الآية اللي في نص الشاشة">⤓ آية</button>
-      <button class="rbtn" id="r-dl" title="حمّل صوت السورة كلها">⤓ سورة</button>
-      <button class="rbtn gold playbtn" id="r-play" title="استماع / إيقاف">▶</button>
-    </div>
+    <button id="r-play" hidden>▶</button>
+    <button id="r-dl" hidden>تحميل</button>
     <div class="rrow2">
       <div class="seg" id="r-seg">
         <button data-mode="quran" class="on">مصحف</button>
@@ -967,8 +973,6 @@ nav button.on{color:var(--green)}
       </div>
       <div class="qarirow">
         <select class="qari" id="r-qari"></select>
-        <button class="fsbtn" data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
-        <button class="fsbtn" data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
       </div>
     </div>
     <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
@@ -1342,6 +1346,7 @@ function stopForNavigation() {
   S.bg = null;
   store.set('q.audiopos', null);
   $('#r-play').textContent='▶';
+  const pbp0 = $('#pb-play'); if (pbp0) pbp0.textContent='▶';
   $$('#r-body .ayah').forEach(el => el.classList.remove('playing'));
   try { syncPlayChips(); } catch (e) { }
 }
@@ -1438,7 +1443,8 @@ async function refreshCachedMarks() {
     const dlEl = card.querySelector('.dl');
     if (dlEl) dlEl.textContent = '';
     const box = card.querySelector('.dlmarks');
-    if (!box) return;
+    if (box) box.innerHTML = '';
+    return;
     let html = '';
     RECITERS.forEach(function (pair) {
       const rid = pair[0], nm = pair[1];
@@ -2056,6 +2062,17 @@ function mpOpen(page) {
 }
 
 /* ================= reader ================= */
+function pageBarHtml(s) {
+  const total = (mem.quran && mem.quran.surahs[s - 1] || []).length || 0;
+  let nums = '';
+  for (let i = 1; i <= total; i++) nums += `<button class="agnum" data-goayah="${i}">${toAr(i)}</button>`;
+  return `<div class="pagebar">
+    <button class="pbtn" id="pb-dl-ayah" title="حمّل الآية اللي في نص الشاشة">⤓</button>
+    <button class="pbtn gold" id="pb-play" title="استماع / إيقاف">▶</button>
+    <button class="pbtn" id="pb-dl-surah" title="حمّل صوت السورة كلها">⤓</button>
+  </div>
+  <div class="agrid" id="agrid" hidden>${nums}</div>`;
+}
 function wordSpans(text) {
   return esc(text).split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
 }
@@ -2198,7 +2215,7 @@ async function renderReader() {
   html += surahNavHtml(s);
   stopWordSync();
   const body = $('#r-body');
-  body.innerHTML = html;
+  body.innerHTML = pageBarHtml(s) + html;
   body.scrollTop = 0;
   const target = $('#a' + S.ayah);
   const off = S.restoreOff;
@@ -2736,6 +2753,8 @@ function syncPlayUI() {
   syncPlayChips();
   const pb = $('#r-play');
   if (pb) { pb.textContent = S.playing ? '⏸' : '▶'; pb.classList.toggle('on', !!S.playing); }
+  const pbp = $('#pb-play');
+  if (pbp) { pbp.textContent = S.playing ? '⏸' : '▶'; pbp.classList.toggle('on', !!S.playing); }
   if (pb) { pb.textContent = S.playing ? '⏸' : '▶'; pb.classList.toggle('on', !!S.playing); }
   if (S.playing) {
     highlight(S.ayah);
@@ -3280,6 +3299,36 @@ function wire() {
   });
 
   $('#r-body').addEventListener('click', e => {
+    const dlA = e.target.closest('#pb-dl-ayah');
+    if (dlA) {
+      e.preventDefault(); e.stopPropagation();
+      const g = $('#agrid');
+      if (g) g.hidden = !g.hidden;
+      return;
+    }
+    const num = e.target.closest('[data-goayah]');
+    if (num) {
+      e.preventDefault(); e.stopPropagation();
+      const a = +num.dataset.goayah;
+      const g = $('#agrid'); if (g) g.hidden = true;
+      const el = $('#a' + a);
+      if (el) { const body = $('#r-body'); body.scrollTop = el.offsetTop - 40; S.pick = a; }
+      return;
+    }
+    const pb = e.target.closest('#pb-play');
+    if (pb) {
+      e.preventDefault(); e.stopPropagation();
+      if (S.playing || !aud.paused) { stopForNavigation(); return; }
+      const a = (S.pick && S.pick >= 1) ? S.pick : 1;
+      S.ayah = a; playAyah(a);
+      return;
+    }
+    const ds = e.target.closest('#pb-dl-surah');
+    if (ds) {
+      e.preventDefault(); e.stopPropagation();
+      const btn = $('#r-dl'); if (btn) btn.click();
+      return;
+    }
     const sn = e.target.closest('[data-snav]');
     if (sn && !sn.disabled) { e.preventDefault(); e.stopPropagation(); goSurah(+sn.dataset.snav); return; }
     const b = e.target.closest('[data-sw]');
