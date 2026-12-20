@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v147">
+<meta name="app-ver" content="v148">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -331,8 +331,13 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #dlprog .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);transition:width .25s}
 #dlprog .sub{font-size:11.5px;color:var(--muted)}
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
-#r-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.10);overflow:hidden}
-#r-prog #r-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s linear}
+#r-prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.22);
+  border-top:1px solid rgba(0,0,0,.35);overflow:hidden;z-index:4}
+#r-prog #r-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));
+  box-shadow:0 0 6px rgba(124,240,192,.55);transition:width .25s linear}
+/* شريط تقدم المصحف الملوّن */
+#mp-prog{flex:none;height:5px;margin:0 2px 6px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+#mp-prog #mp-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s linear}
 
 .hcard .htxt{display:flex;flex-direction:column;gap:4px;flex:1;text-align:right}
 .hcard .arw{color:var(--gold);font-size:20px;flex:none;margin-inline-start:2px;opacity:.9}
@@ -841,6 +846,7 @@ nav button.on{color:var(--green)}
     <div id="names-grid"></div>
   </section>
   <section class="view" id="view-mpage">
+    <div id="mp-prog" aria-hidden="true"><i id="mp-prog-fill"></i></div>
     <div class="mpaper"><div class="mpage" id="mpage"></div></div>
     <div class="mpbar3">
       <button id="mp-index">الفهرس</button>
@@ -3914,9 +3920,16 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function (
 window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undefined' && PAGE) fitPage(); } catch (e) {} });
 window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) fitPage(); } catch (e) {} }, 250); });
 
+function mpProg(n) {
+  const f = document.getElementById('mp-prog-fill');
+  if (!f) return;
+  const pct = Math.max(0, Math.min(100, (n / 604) * 100));
+  f.style.width = pct.toFixed(3) + '%';
+}
 async function renderPage(n) {
   n = Math.min(604, Math.max(1, n || 1));
   PAGE = n;
+  mpProg(n);
   const box = $('#mpage');
   const qn = $('#pg-num'), sub = $('#pg-sub');
   if (qn) qn.textContent = toAr(n);
