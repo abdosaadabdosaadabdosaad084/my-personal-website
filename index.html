@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v98">
+<meta name="app-ver" content="v99">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -763,7 +763,7 @@ nav button.on{color:var(--green)}
 
   <!-- ======== الإعدادات ======== -->
   <section class="view" id="view-hadith">
-    <p class="source-note">مختارات من صحيحي البخاري ومسلم. كل حديث بنصه وإسناده، مع رقمه ورابط مصدره.</p>
+    <p class="source-note">صحيح البخاري وصحيح مسلم كاملين، بالتسلسل وبرقم كل حديث وكتابه، مع النص والإسناد ورابط المصدر.</p>
     <div class="searchbox"><input id="hadith-query" type="search" aria-label="ابحث في الأحاديث" placeholder="ابحث في النص أو بالرقم"></div>
     <div class="seg hadith-filter" aria-label="كتاب الحديث">
       <button data-hbook="" aria-pressed="true" class="on">الكل</button><button data-hbook="bukhari" aria-pressed="false">البخاري</button><button data-hbook="muslim" aria-pressed="false">مسلم</button>
@@ -1162,7 +1162,7 @@ async function hadithDownload() {
   const box = $('#hadith-list');
   for (let i = 0; i < HADITH_FILES.length; i++) {
     if (box) box.querySelector('[data-hdl-status]') && (box.querySelector('[data-hdl-status]').textContent = 'بنزّل ' + toAr(i + 1) + ' من ' + toAr(HADITH_FILES.length) + '…');
-    const r = await fetch(HADITH_FILES[i] + '?v=' + Date.now(), { cache: 'reload' });
+    const r = await fetch(HADITH_FILES[i], { cache: 'reload' });
     if (!r || !r.ok) throw new Error('http');
     await c.put(HADITH_FILES[i], r.clone());
   }
