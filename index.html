@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v163">
+<meta name="app-ver" content="v164">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -239,7 +239,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
 .mpbar3 button:active{background:rgba(13,18,34,.9)}
 .mpaper{background:#fbf6ea;border:0;border-radius:0;
-  padding:18px 12px 18px;
+  padding:6px 12px 6px;
   display:flex;flex:1;min-height:340px;position:relative;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
@@ -485,7 +485,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100vh - 242px);height:calc(100dvh - 242px);min-height:360px}
 .mpage{display:flex;flex-direction:column;width:100%;height:100%;font-size:21px}
 .mline{display:flex;align-items:center;justify-content:space-between;gap:.1em;direction:rtl;overflow:hidden;min-height:0;
-  font-family:'Amiri Quran',serif;font-size:1em;line-height:1.5;color:#100e08;
+  font-family:'Amiri Quran',serif;font-size:1em;line-height:1.5;color:#000;
   font-weight:500;text-shadow:none}
 .mline>*{flex:none}
 .mline.blank{min-height:1em}
@@ -1364,7 +1364,7 @@ function renderNames() {
 function showView(v) {
   S.view = v;
   document.body.classList.toggle('mpfull', v === 'mpage');
-  if (v !== 'mpage') { document.body.classList.remove('mpui'); clearTimeout(mpUiT); }
+  if (v !== 'mpage') { document.body.classList.remove('mpui'); clearTimeout(mpUiT); store.set('q.mpopen', 0); }
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
@@ -2173,6 +2173,7 @@ function mpSheetRender(tab) {
 }
 function mpOpen(page) {
   showView('mpage');
+  store.set('q.mpopen', 1);
   mpGo(page || (+store.get('q.mppos') || 1));
 }
 
@@ -4540,7 +4541,9 @@ async function checkAppVersion() {
   renderSurahList();
   const wasReading = !!(S.last && S.last.open);
   const hadHash = /^#\/(surah|mpage|mushaf|index|tafsir|search|tajweed|seerah|hadith|names|settings|prayer)/.test(location.hash || '');
-  if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
+  const lastMp = store.get('q.mpopen') ? (+store.get('q.mppos') || 0) : 0;
+  if (!hadHash && lastMp) { try { location.replace('#/mpage/' + lastMp); } catch (e) { location.hash = '#/mpage/' + lastMp; } }
+  else if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
   route();
   updateNet();
   initSW();
