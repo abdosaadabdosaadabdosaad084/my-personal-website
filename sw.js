@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v167';
+const CORE = 'quran-core-v168';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
@@ -19,8 +19,9 @@ self.addEventListener('install', e => {
     let done = 0;
     for (const u of ASSETS) {
       try {
-        const r = await fetch(new Request(u, { cache: 'reload' }));
-        if (r && r.ok) await c.put(u, r);
+        const abs = new URL(u, self.registration.scope).href;
+        const r = await fetch(new Request(abs, { cache: 'reload' }));
+        if (r && r.ok) await c.put(abs, r);
       } catch (err) { /* keep installing even if one asset fails */ }
       done++;
       try {
@@ -140,8 +141,9 @@ async function netFirst(req, cacheName) {
 
 async function navFallback(req) {
   const c = await caches.open(CORE);
-  const cached = (await c.match('./index.html')) || (await c.match('./'));
-  const net = fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(r => { if (r && r.ok) c.put('./index.html', r.clone()); return r; }).catch(() => null);
+  const idx = new URL('./index.html', self.registration.scope).href;
+  const cached = (await c.match(idx, { ignoreSearch: true })) || (await c.match(idx)) || (await c.match(new URL('./', self.registration.scope).href));
+  const net = fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(r => { if (r && r.ok) c.put(idx, r.clone()); return r; }).catch(() => null);
   if (!cached) {
     const r = await net;
     return r || new Response('offline', { status: 503 });
