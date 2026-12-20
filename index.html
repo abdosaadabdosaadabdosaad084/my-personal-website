@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v158">
+<meta name="app-ver" content="v159">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -223,14 +223,26 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #home-resume .hs{font-size:12px;color:var(--gold-2);font-weight:700;line-height:1.5}
 #home-resume[hidden]{display:none}
 /* ---------- المصحف الملوّن (صفحات) ---------- */
-#view-mpage{padding:0 6px}
-#view-mpage.active{display:flex;flex-direction:column;height:calc(100dvh - 100px)}
-.mpbar3{display:flex;gap:8px;padding:6px 0 6px}
-.mpbar3 button{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;
-  color:var(--gold-2);font-size:13px;font-weight:800;padding:12px 4px}
+#view-mpage{padding:0}
+#view-mpage.active{display:flex;flex-direction:column;height:100dvh;position:relative}
+/* المصحف الملوّن ملأ الشاشة: الهيدر والأزرار عايمين فوق الصفحة */
+body.mpfull main{padding:0}
+body.mpfull .appbar{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(11,16,30,.55);
+  padding-top:calc(10px + env(safe-area-inset-top,0px));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(250,204,21,.22);box-shadow:0 10px 24px -16px rgba(0,0,0,.85)}
+.mpbar3{position:absolute;left:8px;right:8px;bottom:calc(8px + var(--safe-b));z-index:6;
+  display:flex;gap:7px;padding:6px;border-radius:16px;
+  background:rgba(13,18,34,.60);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09)}
+.mpbar3 button{flex:1;background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.34);border-radius:11px;
+  color:var(--gold-2);font-size:13px;font-weight:800;padding:11px 4px}
+.mpbar3 button:active{background:rgba(250,204,21,.26)}
 .mpbar3 button:disabled{opacity:.35}
-.mpaper{background:#fbf6ea;border:0;border-radius:10px;padding:14px 14px 8px;
-  display:flex;flex:1;min-height:340px;position:relative;overflow:hidden}
+.mpaper{background:#fbf6ea;border:0;border-radius:0;
+  padding:calc(var(--mp-ab,62px) + 6px) 10px calc(var(--mp-bar,56px) + 18px + var(--safe-b));
+  display:flex;flex:1;min-height:340px;position:relative;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 
 /* ---------- شيت فهرس المصحف الملوّن ---------- */
@@ -1354,6 +1366,7 @@ function renderNames() {
 /* ================= router ================= */
 function showView(v) {
   S.view = v;
+  document.body.classList.toggle('mpfull', v === 'mpage');
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
@@ -2073,10 +2086,13 @@ function prAskNotify() {
 function mpFit() {
   const v = $('#view-mpage');
   if (!v || !v.classList.contains('active')) return;
-  window.scrollTo(0, 0);
   const ab = document.querySelector('.appbar');
   const abH = ab ? Math.round(ab.getBoundingClientRect().height) : 62;
-  const h = Math.max(320, Math.round(window.innerHeight - abH - 12));
+  const bar = document.querySelector('.mpbar3');
+  const barH = bar ? Math.round(bar.getBoundingClientRect().height) : 56;
+  v.style.setProperty('--mp-ab', abH + 'px');
+  v.style.setProperty('--mp-bar', barH + 'px');
+  const h = Math.max(320, Math.round(window.innerHeight));
   v.style.height = h + 'px';
 }
 async function mpGo(n) {
@@ -4139,7 +4155,9 @@ function fitPage() {
   const filled = lines.filter(l => l.children.length);
   const rows = filled.length || 15;
   const grid = Math.min(15, Math.max(1, rows));
-  const boxH = box.clientHeight || 480;
+  const foot = box.querySelector('.mfoot');
+  const footH = foot ? (foot.offsetHeight + 4) : 0;
+  const boxH = Math.max(200, (box.clientHeight || 480) - footH);
   const rowH = boxH / grid;
   const px = Math.max(18, Math.floor(rowH));
   lines.forEach(l => {
