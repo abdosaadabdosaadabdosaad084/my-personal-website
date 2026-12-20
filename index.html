@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v151">
+<meta name="app-ver" content="v152">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -331,19 +331,31 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #dlprog .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);transition:width .25s}
 #dlprog .sub{font-size:11.5px;color:var(--muted)}
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
-.rhead .spdrow{display:flex;align-items:center;gap:4px}
-.rhead .spdrow .lbl{font-size:10.5px;color:var(--muted);flex:none;margin-inline-end:2px}
-.rhead .spdrow button{flex:1;min-width:0;height:28px;border-radius:8px;background:var(--panel);
-  border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:700;padding:0}
-.rhead .spdrow button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-#r-prog{flex:none;height:6px;margin:2px 0 0;border-radius:4px;background:rgba(255,255,255,.28);
-  border-top:1px solid rgba(0,0,0,.35);overflow:hidden;direction:ltr}
-#r-prog #r-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));
-  box-shadow:0 0 6px rgba(124,240,192,.55);transition:width .25s linear}
-/* شريط تقدم المصحف الملوّن */
-#mp-prog{flex:none;height:5px;margin:0 2px 6px;border-radius:4px;background:rgba(255,255,255,.22);
-  border-top:1px solid rgba(0,0,0,.3);overflow:hidden;direction:ltr}
-#mp-prog #mp-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s linear}
+/* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
+#r-prog{position:relative;flex:none;height:24px;display:flex;align-items:center;touch-action:none;
+  cursor:pointer;direction:ltr;background:transparent}
+#r-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
+  border-radius:4px;background:rgba(255,255,255,.28)}
+#r-prog #r-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
+  background:linear-gradient(90deg,#7cf0c0,var(--gold));box-shadow:0 0 6px rgba(124,240,192,.55);
+  transition:width .25s linear}
+#r-prog #r-prog-knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
+#r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
+/* شريط تقدم المصحف الملوّن — قابل للسحب كذلك */
+#mp-prog{position:relative;flex:none;height:22px;margin:0 2px 2px;display:flex;align-items:center;
+  touch-action:none;cursor:pointer;direction:ltr}
+#mp-prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);
+  border-radius:4px;background:rgba(255,255,255,.28)}
+#mp-prog #mp-prog-fill{position:relative;height:6px;width:0;border-radius:4px;
+  background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s linear}
+#mp-prog #mp-prog-knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
+#mp-prog.drag #mp-prog-knob{width:18px;height:18px;margin-left:-9px}
+/* فقاعة الوقت وقت السحب */
+.seek-tip{position:absolute;bottom:100%;left:0;transform:translateX(-50%);background:rgba(0,0,0,.85);
+  color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap;
+  pointer-events:none;z-index:9}
 
 .hcard .htxt{display:flex;flex-direction:column;gap:4px;flex:1;text-align:right}
 .hcard .arw{color:var(--gold);font-size:20px;flex:none;margin-inline-start:2px;opacity:.9}
@@ -852,7 +864,7 @@ nav button.on{color:var(--green)}
     <div id="names-grid"></div>
   </section>
   <section class="view" id="view-mpage">
-    <div id="mp-prog" aria-hidden="true"><i id="mp-prog-fill"></i></div>
+    <div id="mp-prog"><i id="mp-prog-fill"></i><b id="mp-prog-knob"></b><span class="seek-tip" id="mp-prog-tip" hidden></span></div>
     <div class="mpaper"><div class="mpage" id="mpage"></div></div>
     <div class="mpbar3">
       <button id="mp-index">الفهرس</button>
@@ -1021,15 +1033,7 @@ nav button.on{color:var(--green)}
       <button class="fsbtn" data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
     </div>
     <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
-    <div class="spdrow" id="spd-row">
-      <span class="lbl">السرعة</span>
-      <button type="button" data-spd="0.75">×٠٫٧٥</button>
-      <button type="button" data-spd="1" class="on">×١</button>
-      <button type="button" data-spd="1.25">×١٫٢٥</button>
-      <button type="button" data-spd="1.5">×١٫٥</button>
-      <button type="button" data-spd="2">×٢</button>
-    </div>
-    <div id="r-prog" aria-hidden="true"><i id="r-prog-fill"></i></div>
+    <div id="r-prog"><i id="r-prog-fill"></i><b id="r-prog-knob"></b><span class="seek-tip" id="r-prog-tip" hidden></span></div>
   </div>
   <div class="rbody" id="r-body"></div>
 
@@ -1114,7 +1118,7 @@ const S = {
   quran: null, tafsir: null, en: null, words: null,
   surah: 1, ayah: 1, mode: 'quran', playing: false, autoplay: false,
   view: 'home', searchMode: 'quran', cached: new Map(), audioBytes: 0,
-  settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, fontSeerah: 16, fontSettings: 14, fontHadith: 18, fontNames: 22, tafsirSurah: 1, color: '#ffffff', autoNext: true, audioSpeed: 1 }, store.get('q.settings', {})),
+  settings: Object.assign({ reciter: 'Alafasy_128kbps', font: 26, fontTafsir: 16, fontTajweed: 13, fontSeerah: 16, fontSettings: 14, fontHadith: 18, fontNames: 22, tafsirSurah: 1, color: '#ffffff', autoNext: true }, store.get('q.settings', {})),
   bookmarks: store.get('q.bookmarks', []),
   last: store.get('q.last', null),
   scrollSpeed: +store.get('q.scrollspeed') || 1
@@ -1213,9 +1217,6 @@ function applySettings() {
   $('#reciter').value = S.settings.reciter;
   if ($('#r-qari')) $('#r-qari').value = S.settings.reciter;
   const qnEl = $('#qari-note'); if (qnEl) qnEl.hidden = !isSurahOnly();
-  const asv = Math.min(2, Math.max(0.5, +S.settings.audioSpeed || 1));
-  try { aud.preservesPitch = true; aud.playbackRate = asv; } catch (e) { }
-  $$('#spd-row button').forEach(b => b.classList.toggle('on', +b.dataset.spd === asv));
   $('#tg-auto').classList.toggle('on', !!S.settings.autoNext);
   $$('#colors .dot').forEach(d => d.classList.toggle('on', d.dataset.c === S.settings.color));
 }
@@ -2575,6 +2576,7 @@ function spdLabel() {
 }
 function renderSpd() { renderPos(); }
 let posRaf = 0;
+let seekBusy = false;
 function audioProgress() {
   const q = mem.quran;
   if (!q || !q.surahs || !q.surahs[S.surah - 1]) return -1;
@@ -2587,11 +2589,9 @@ function audioProgress() {
   return Math.min(1, (idx + frac) / total);
 }
 function renderPos() {
-  try {
-    const asv = Math.min(2, Math.max(0.5, +S.settings.audioSpeed || 1));
-    if (aud && Math.abs((aud.playbackRate || 1) - asv) > 0.01) aud.playbackRate = asv;
-  } catch (e) { }
+  if (seekBusy) return;
   const fill = document.getElementById('r-prog-fill');
+  const knob = document.getElementById('r-prog-knob');
   const b = document.getElementById('r-body');
   let p = -1;
   const ap = (S.playing || (aud && !aud.paused)) ? audioProgress() : -1;
@@ -2604,6 +2604,77 @@ function renderPos() {
   }
   p = Math.min(1, Math.max(0, p));
   if (fill) fill.style.width = (p * 100) + '%';
+  if (knob) knob.style.left = (p * 100) + '%';
+}
+
+/* ===== السحب على الشريط للتنقل في التلاوة ===== */
+function fmtClock(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(sec / 60), r2 = sec % 60;
+  return toAr(m) + ':' + toAr(String(r2).padStart(2, '0'));
+}
+function seekTargetLabel(f) {
+  const q = mem.quran;
+  if (isSurahOnly()) {
+    const d = (aud && isFinite(aud.duration)) ? aud.duration : 0;
+    if (d > 0) return fmtClock(f * d) + ' / ' + fmtClock(d);
+    return toAr(Math.round(f * 100)) + '٪';
+  }
+  const total = (q && q.surahs[S.surah - 1] || []).length || 1;
+  const ay = Math.min(total, Math.max(1, Math.ceil(f * total) || 1));
+  return 'آية ' + toAr(ay);
+}
+function seekReaderTo(f) {
+  f = Math.min(1, Math.max(0, f));
+  const q = mem.quran; if (!q) return;
+  if (isSurahOnly()) {
+    const d = (aud && isFinite(aud.duration)) ? aud.duration : 0;
+    if (d > 0) { try { aud.currentTime = f * d; } catch (e) { } }
+    if (aud.paused) playAyah(S.ayah || 1);
+    return;
+  }
+  const total = (q.surahs[S.surah - 1] || []).length || 1;
+  const ay = Math.min(total, Math.max(1, Math.ceil(f * total) || 1));
+  playAyah(ay);
+}
+function bindSeekBar(el, opts) {
+  if (!el) return;
+  const fill = el.querySelector('i');
+  const knob = el.querySelector('b');
+  const tip = el.querySelector('.seek-tip');
+  let dragging = false, last = 0;
+  const fracOf = e => {
+    const r = el.getBoundingClientRect();
+    const x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+    return Math.min(1, Math.max(0, (x - r.left) / Math.max(1, r.width)));
+  };
+  const paint = f => {
+    if (fill) fill.style.width = (f * 100) + '%';
+    if (knob) knob.style.left = (f * 100) + '%';
+    if (tip) {
+      tip.hidden = false;
+      tip.textContent = opts.label(f);
+      tip.style.left = Math.min(92, Math.max(8, f * 100)) + '%';
+    }
+  };
+  const down = e => {
+    dragging = true; el.classList.add('drag');
+    if (opts.begin) opts.begin();
+    const f = fracOf(e); last = f; paint(f);
+    try { if (el.setPointerCapture) el.setPointerCapture(e.pointerId); } catch (err) { }
+    e.preventDefault();
+  };
+  const move = e => { if (!dragging) return; const f = fracOf(e); last = f; paint(f); e.preventDefault(); };
+  const up = () => {
+    if (!dragging) return;
+    dragging = false; el.classList.remove('drag');
+    if (tip) tip.hidden = true;
+    if (opts.end) opts.end(last);
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
 }
 let posTimer = 0;
 function startPosTicker() {
@@ -3797,10 +3868,14 @@ function wire() {
     if (S.mode === 'en') await data().catch(() => {});
     await renderReader();
   });
-  $$('#spd-row button').forEach(b => b.onclick = () => {
-    S.settings.audioSpeed = +b.dataset.spd;
-    saveSettings(); applySettings();
-    toast('سرعة الصوت ' + b.textContent, 1400);
+  bindSeekBar(document.getElementById('r-prog'), {
+    label: seekTargetLabel,
+    begin: () => { seekBusy = true; },
+    end: f => { seekBusy = false; seekReaderTo(f); renderPos(); }
+  });
+  bindSeekBar(document.getElementById('mp-prog'), {
+    label: f => 'صفحة ' + toAr(Math.min(604, Math.max(1, Math.round(f * 604)))),
+    end: f => { mpGo(Math.min(604, Math.max(1, Math.round(f * 604)))); }
   });
   $('#r-qari').onchange = e => {
     const _picked = e.target.value;
@@ -3948,9 +4023,11 @@ window.addEventListener('orientationchange', function () { setTimeout(function (
 
 function mpProg(n) {
   const f = document.getElementById('mp-prog-fill');
+  const k = document.getElementById('mp-prog-knob');
   if (!f) return;
   const pct = Math.max(0, Math.min(100, (n / 604) * 100));
   f.style.width = pct.toFixed(3) + '%';
+  if (k) k.style.left = pct.toFixed(3) + '%';
 }
 async function renderPage(n) {
   n = Math.min(604, Math.max(1, n || 1));
