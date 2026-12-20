@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v166">
+<meta name="app-ver" content="v167">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -491,18 +491,19 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .mline.blank{min-height:1em}
 .ww{white-space:nowrap}
 .mline.sheadline{justify-content:center}
+.mline.basmala{justify-content:center;color:#000}
+.mline.basmala span{display:block;width:100%;text-align:center}
 .mline .shead{width:100%;display:flex;align-items:center;justify-content:center;gap:.6em;
   font-family:'Tajawal',sans-serif;font-size:.5em;font-weight:700;color:#6d4f10;line-height:1.9;
   background:linear-gradient(#f9f0da,#eeddb6);border:1.5px solid #c9a75f;border-radius:5px;
   box-shadow:inset 0 0 0 1.5px #fbf6ea, inset 0 0 0 2.5px #d9bd83;
   padding:0 .5em;white-space:nowrap;overflow:hidden}
 .mline .shead::before,.mline .shead::after{content:'❁';color:#b98f3d;font-size:.95em;flex:none}
-.wend{font-family:'Tajawal',sans-serif;font-size:.78em;font-weight:800;color:#3d2a06;flex:none;box-sizing:border-box;
-  background:radial-gradient(circle at 35% 30%, #fdf3d6, #e8cf94 70%);
-  border:1.5px solid #b28a34;border-radius:50%;min-width:2.05em;width:2.05em;height:2.05em;padding:0;line-height:1;
+.wend{font-family:'Tajawal',sans-serif;font-size:.6em;font-weight:800;color:#5c3f0c;flex:none;box-sizing:border-box;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Ccircle cx='22' cy='22' r='21' fill='%23fdf7e6' stroke='%23b98f3d' stroke-width='1.5'/%3E%3Cg fill='%23f4e4bf' stroke='%23b98f3d' stroke-width='1'%3E%3Ccircle cx='22' cy='7' r='4.2'/%3E%3Ccircle cx='22' cy='37' r='4.2'/%3E%3Ccircle cx='7' cy='22' r='4.2'/%3E%3Ccircle cx='37' cy='22' r='4.2'/%3E%3Ccircle cx='11.4' cy='11.4' r='4.2'/%3E%3Ccircle cx='32.6' cy='11.4' r='4.2'/%3E%3Ccircle cx='11.4' cy='32.6' r='4.2'/%3E%3Ccircle cx='32.6' cy='32.6' r='4.2'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='13' fill='%23fdf7e6' stroke='%23b98f3d' stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  min-width:2.3em;width:2.3em;height:2.3em;padding:0;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;
-  box-shadow:0 1px 2px rgba(90,60,10,.28), inset 0 0 0 1px rgba(255,255,255,.55);
-  margin:0 .08em;vertical-align:middle;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+  margin:0 .1em;vertical-align:middle}
 .mfoot{display:flex;justify-content:center;margin-top:6px;font-family:'Tajawal',sans-serif;font-size:12px;color:#3d2c10;font-weight:700}
 .pgfoot{display:flex;gap:8px;margin-top:10px}
 .pgfootbtn{flex:1;background:var(--panel);border:1px solid var(--gold-35);color:var(--gold);border-radius:10px;
@@ -2171,10 +2172,50 @@ function mpSheetRender(tab) {
   }
   body.scrollTop = 0;
 }
+let mpDlBusy = false;
+async function mpPrefetchPages() {
+  if (mpDlBusy || !navigator.onLine) return;
+  if (store.get('q.mpdl') === 1) return;
+  mpDlBusy = true;
+  const banner = $('#banner'), txt = $('#banner-txt'), bar = $('#banner-bar');
+  const show = (t, pct) => { if (!banner) return; banner.classList.add('show'); if (txt) txt.textContent = t; if (bar) bar.style.width = pct + '%'; };
+  show('بنزّل صفحات المصحف الملوّن للأوفلاين…', 0);
+  let c = null;
+  try { c = await caches.open(PAGE_CACHE); } catch (e) { mpDlBusy = false; return; }
+  const queue = [];
+  for (let n = 1; n <= 604; n++) queue.push(n);
+  let done = 0, ok = 0;
+  const worker = async () => {
+    while (queue.length) {
+      const n = queue.shift();
+      try {
+        const hit = await c.match(pageUrl(n));
+        if (hit) ok++;
+        else {
+          const r = await fetch(pageUrl(n), { cache: 'no-store' });
+          if (r && r.ok) { await c.put(pageUrl(n), r.clone()); ok++; }
+        }
+      } catch (e) {}
+      done++;
+      if (done % 10 === 0) show(`بنزّل صفحات المصحف الملوّن للأوفلاين… ${toAr(done)} / ${toAr(604)}`, Math.round(done / 604 * 100));
+    }
+  };
+  try { await Promise.all([worker(), worker(), worker()]); } catch (e) {}
+  mpDlBusy = false;
+  if (ok >= 600) {
+    store.set('q.mpdl', 1);
+    show('المصحف الملوّن كامل أوفلاين ✓', 100);
+    setTimeout(() => banner && banner.classList.remove('show'), 2200);
+  } else {
+    show('نزّلنا ' + toAr(ok) + ' صفحة من ٦٠٤ — هنكمل لما النت يرجع', Math.round(ok / 604 * 100));
+    setTimeout(() => banner && banner.classList.remove('show'), 3000);
+  }
+}
 function mpOpen(page) {
   showView('mpage');
   store.set('q.mpopen', 1);
   try { data().catch(() => {}); } catch (e) {}
+  setTimeout(() => { mpPrefetchPages().catch(() => {}); }, 1200);
   mpGo(page || (+store.get('q.mppos') || 1));
 }
 
@@ -4144,7 +4185,7 @@ async function renderPage(n) {
     const [su, ay] = String(v.verse_key).split(':').map(Number);
     if (!juz && v.juz_number) juz = v.juz_number;
     const first = v.words && v.words[0];
-    if (ay === 1 && first && first.line_number) heads.push({ at: +first.line_number - 1, name: (q.names && q.names[su - 1]) || '' });
+    if (ay === 1 && first && first.line_number) heads.push({ at: +first.line_number - 1, name: (q.names && q.names[su - 1]) || '', su });
     for (const w of (v.words || [])) {
       const ln = +w.line_number;
       if (!ln || ln > 15) continue;
@@ -4157,11 +4198,16 @@ async function renderPage(n) {
     let i = h.at - 1;
     if (i < 0 || lines[i].length) i = h.at;
     while (i < 15 && (lines[i].length || headsAt[i])) i++;
-    if (i < 15) headsAt[i] = h.name;
+    if (i < 15) headsAt[i] = { name: h.name, su: h.su };
   }
   if (box) {
     box.innerHTML = lines.map((l, i) => {
-      if (headsAt[i]) return `<div class="mline sheadline"><span class="shead">سورة ${esc(headsAt[i])}</span></div>`;
+      if (headsAt[i]) {
+        const h = headsAt[i];
+        const bs = (h.su !== 1 && h.su !== 9)
+          ? '<div class="mline basmala"><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></div>' : '';
+        return `<div class="mline sheadline"><span class="shead">سورة ${esc(h.name)}</span></div>` + bs;
+      }
       return l.length ? `<div class="mline">${l.join('')}</div>` : '<div class="mline blank"></div>';
     }).join('') + `<div class="mfoot">${toAr(n)}</div>`;
     box.scrollTop = 0;
@@ -4178,7 +4224,7 @@ function fitPage() {
   const lines = $$('.mline', box);
   const filled = lines.filter(l => l.children.length);
   const rows = filled.length || 15;
-  const grid = Math.min(15, Math.max(1, rows));
+  const grid = Math.min(17, Math.max(1, rows));
   const foot = box.querySelector('.mfoot');
   const footH = foot ? (foot.offsetHeight + 4) : 0;
   const boxH = Math.max(200, (box.clientHeight || 480) - footH);
@@ -4193,7 +4239,7 @@ function fitPage() {
   });
   let fs = Math.max(13, Math.min(34, Math.floor(rowH * 0.56)));
   box.style.fontSize = fs + 'px';
-  const measure = filled.filter(l => !l.classList.contains('sheadline'));
+  const measure = filled.filter(l => !l.classList.contains('sheadline') && !l.classList.contains('basmala'));
   for (let k = 0; k < 12; k++) {
     let over = false;
     for (const ln of measure) {
@@ -4207,6 +4253,7 @@ function fitPage() {
     box.style.fontSize = fs + 'px';
   }
   for (const ln of filled) {
+    if (ln.classList.contains('sheadline') || ln.classList.contains('basmala')) { ln.style.justifyContent = 'center'; continue; }
     ln.style.justifyContent = 'space-between';
     ln.style.gap = '.05em';
   }
