@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v102">
+<meta name="app-ver" content="v103">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1770,6 +1770,7 @@ async function prPlayAdhan(name) {
   const st = prState();
   const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
   try {
+    if (window.QuranNative && typeof QuranNative.playAdhan === 'function') { QuranNative.playAdhan(); return; }
     if (!PR.audio) PR.audio = new Audio();
     const src = await prAdhanSrc(v);
     const abs = src;
