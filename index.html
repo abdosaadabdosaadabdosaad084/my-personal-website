@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v123">
+<meta name="app-ver" content="v124">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -68,15 +68,14 @@ body{background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,-app
 button,select,input{font-family:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 
-/* خط أوضح وأثقل في التطبيق كله */
-body{font-weight:600}
-h1,h2,h3,h4,.section-title,.appbar h1,.notice-h{font-weight:800}
+/* خط مريح للعين: وزن طبيعي + حجم وسطر وتباين أوضح (من غير تخانة) */
+body{font-weight:500;line-height:1.75;color:#f4f2ff}
+h1,h2,h3,h4,.section-title,.appbar h1,.notice-h{font-weight:700}
 button,input,select,textarea{font-weight:600}
-small,.c,.pg,.snum,.mfoot,.prnote,.qari-note{font-weight:600}
-.ayah .num,.wend{font-weight:800}
+small,.c,.pg,.snum,.mfoot,.prnote,.qari-note{font-weight:500;color:#c9c5e8}
 /* أثناء القراءة بالصوت: من غير blur خلفي عشان النص ما يرعشش وقت التمرير */
 #reader.playing ~ nav, body.reading-audio .appbar, body.reading-audio nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#r-body{will-change:scroll-position;contain:paint}
+#r-body{will-change:scroll-position;transform:translateZ(0);-webkit-overflow-scrolling:touch}
 /* ---------- app bar ---------- */
 .appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
   padding:10px 12px;background:var(--bg-2);border-bottom:2px solid var(--gold);
@@ -139,10 +138,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .surah-card .c{font-size:10px;color:var(--muted);margin-top:3px}
 .surah-card .snum{font-size:12px;font-weight:800;color:var(--gold)}
 .surah-card .dl{position:absolute;top:5px;inset-inline-start:6px;font-size:10px;color:var(--gold)}
-.surah-card.dl-full{border-color:#22c55e;background:rgba(34,197,94,.14)}
-.surah-card.dl-full .n{color:#eafff2}
-.surah-card.dl-part{border-color:#facc15;background:rgba(250,204,21,.10)}
-.surah-card.dl-part .n{color:#fff8dc}
+.surah-card.dl-full,.surah-card.dl-part{border-color:var(--border);background:var(--panel)}
+.surah-card.dl-full .n,.surah-card.dl-part .n{color:var(--green)}
 .surah-card .pg{position:absolute;top:5px;inset-inline-end:6px;font-size:9px;color:var(--muted-2)}
 .surah-card .dlmarks{position:absolute;bottom:4px;inset-inline-start:5px;display:flex;flex-wrap:wrap;gap:3px;max-width:96%}
 .surah-card .dm{font-style:normal;font-size:8px;line-height:1.5;padding:0 4px;border-radius:6px;background:rgba(34,197,94,.22);color:#b7f7cd;border:1px solid rgba(34,197,94,.5);white-space:nowrap}
@@ -400,12 +397,11 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .qari-note{font-size:11px;color:var(--muted);margin-top:-2px;text-align:right;line-height:1.5}
 .qari-note[hidden]{display:none}
 .rbody{flex:1;overflow-y:auto;padding:16px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch;position:relative;z-index:1}
-.ayah{background:transparent;border:0;border-radius:10px;padding:3px 6px;margin:0 -6px 3px;scroll-margin-top:8px;transition:background-color .25s ease}
+.ayah{background:transparent;border:0;border-radius:10px;padding:3px 6px;margin:0 -6px 3px;scroll-margin-top:8px}
 .ayah.playing{background:rgba(129,140,248,.14)}
 .ayah.picked{box-shadow:inset 0 0 0 1px rgba(250,204,21,.35);border-radius:10px}
 .qtext{font-family:'Amiri Quran',serif;font-size:var(--qsize);line-height:2.05;color:var(--qcolor);
   text-align:justify;text-align-last:center;word-spacing:.06em;
-  font-weight:700;-webkit-text-stroke:0.35px currentColor;paint-order:stroke fill}
 .qtext .w{padding:0 .04em;border-radius:4px}
 .qtext .w:active{background:var(--blue-28)}
 .qtext .w{transition:background-color .16s linear, box-shadow .16s linear, color .16s linear}
@@ -420,7 +416,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
   margin:4px 0 12px}
 .tblock{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
 .tlabel{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px}
-.ttxt{font-size:calc(var(--tsize) + 0.5px);line-height:2.05;color:#f2effb;text-align:right;text-align-last:right;font-weight:700;letter-spacing:.1px}
+.ttxt{font-size:calc(var(--tsize) + 1px);line-height:2.1;color:#f4f2ff;text-align:right;text-align-last:right;font-weight:500}
 .etxt{font-size:15px;line-height:1.7;color:var(--text-2);direction:ltr;text-align:left;text-align-last:left}
 .aactions{display:none}
 .chip{font-size:10.5px;font-weight:700;padding:4px 8px;min-height:28px;height:28px;border-radius:20px;
@@ -657,7 +653,7 @@ nav button.on{color:var(--green)}
 .hadith-filter{margin:10px 0 12px}
 .hadith-entry{padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card);margin-bottom:10px}
 .hadith-entry h2{color:#ffd76a;font-size:calc(var(--hdsize) * .9);margin:0;line-height:1.7;font-weight:800}
-.hadith-entry p{font:700 var(--hdsize)/2.1 'Tajawal','Amiri Quran',serif;margin:7px 0;unicode-bidi:plaintext;color:#f3f0ff;letter-spacing:.1px}
+.hadith-entry p{font:500 var(--hdsize)/2.15 'Tajawal','Amiri Quran',serif;margin:7px 0;unicode-bidi:plaintext;color:#f6f4ff}
 .hadith-entry a{color:var(--blue);font-size:13px}
 #names-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .name-tile{display:grid;align-content:center;gap:6px;text-align:center;min-height:96px;padding:12px 6px;border:1px solid #ffffff36;border-radius:15px;color:#fff5df;background:linear-gradient(148deg,hsl(var(--h) 38% 16%),hsl(var(--h) 32% 27%))}
@@ -1390,8 +1386,7 @@ async function renderSurahList() {
     return `<div class="surah-card" data-s="${n}">
       <div class="n">${q.names[i]}</div>
       <div class="c snum">${toAr(n)}</div>
-      <span class="dl" data-dl="${n}"></span>
-      <span class="dlmarks"></span>
+
     </div>`;
   }).join('');
   refreshCachedMarks();
@@ -1454,9 +1449,10 @@ async function refreshCachedMarks() {
     card.classList.toggle('dl-full', got >= total && total > 0);
     card.classList.toggle('dl-part', got > 0 && got < total);
     const dlEl = card.querySelector('.dl');
-    if (dlEl) dlEl.textContent = '';
+    if (dlEl) dlEl.remove();
     const box = card.querySelector('.dlmarks');
-    if (box) box.innerHTML = '';
+    if (box) box.remove();
+    card.classList.remove('dl-full', 'dl-part');
     return;
     let html = '';
     RECITERS.forEach(function (pair) {
@@ -2959,10 +2955,11 @@ async function renderTafsirView() {
   for (let i = 0; i < ayahs.length; i++) {
     const a = i + 1;
     const bm = S.bookmarks.some(b => b.s === s && b.a === a);
+    const tf = ((q.tafsir || [])[s - 1] || [])[i] || '';
     html += `<div class="ayah" id="tfa${a}">
       <div class="qtext tfq">${wordSpans(ayahs[i][0])}<span class="num">${toAr(a)}</span></div>
+      ${tf ? `<div class="tblock"><div class="tlabel">التفسير الميسر</div><div class="ttxt">${esc(tf)}</div></div>` : ''}
       <div class="aactions">
-        <button class="chip gold" data-mysir="${a}" data-tbs="${s}">📖 التفسير الميسر</button>
         <button class="chip gold" data-sw="${a}" data-sws="${s}">📖 خواطر الشعراوي</button>
         <button class="chip ${bm ? 'on' : ''}" data-tbm="${a}" data-tbs="${s}">${bm ? '★ علامة' : '☆ علامة'}</button>
       </div></div>`;
