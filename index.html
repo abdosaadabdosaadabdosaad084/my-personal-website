@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v115">
+<meta name="app-ver" content="v116">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -386,6 +386,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .rbody{flex:1;overflow-y:auto;padding:16px 10px calc(24px + var(--safe-b));-webkit-overflow-scrolling:touch;position:relative;z-index:1}
 .ayah{background:transparent;border:0;border-radius:10px;padding:3px 6px;margin:0 -6px 3px;scroll-margin-top:8px;transition:background-color .25s ease}
 .ayah.playing{background:rgba(129,140,248,.14)}
+.ayah.picked{box-shadow:inset 0 0 0 1px rgba(250,204,21,.35);border-radius:10px}
 .qtext{font-family:'Amiri Quran',serif;font-size:var(--qsize);line-height:2.05;color:var(--qcolor);
   text-align:justify;text-align-last:center;word-spacing:.06em}
 .qtext .w{padding:0 .04em;border-radius:4px}
@@ -2083,6 +2084,7 @@ function speakEnglish(text) {
 }
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { ttsVoice = null; };
 async function openSurah(s, a) {
+  if (S.surah !== s) S.pick = null;
   S.surah = s; S.ayah = a || 1;
   if (S.restoreOff == null && S.last && S.last.s === S.surah && S.last.a === S.ayah && typeof S.last.off === 'number') {
     S.restoreOff = S.last.off;
@@ -3269,7 +3271,12 @@ function wire() {
     const w = e.target.closest('.qtext .w');
     if (w) { showTip(w, e); return; }
     const ay = e.target.closest('.ayah');
-    if (ay && !e.target.closest('.aactions')) { playAyah(+ay.dataset.a); }
+    if (ay && !e.target.closest('.aactions')) {
+      S.pick = +ay.dataset.a;
+      $$('#r-body .ayah.picked').forEach(x => x.classList.remove('picked'));
+      ay.classList.add('picked');
+      playAyah(+ay.dataset.a);
+    }
   });
 
   $('#r-body').addEventListener('click', e => {
@@ -3303,9 +3310,10 @@ function wire() {
   const bmBtn = $('#r-bm');
   if (bmBtn) bmBtn.onclick = e => { e.stopPropagation(); toggleBookmark(centred()); };
   $('#r-play').onclick = () => {
-    const a = centred();
     if (S.playing || !aud.paused) { stopForNavigation(); return; }
-    if (a !== S.ayah) S.ayah = a;
+    const picked = (S.pick && S.pick >= 1) ? S.pick : 0;
+    const a = picked || 1;              /* من غير اختيار: من أول السورة */
+    S.ayah = a;
     playAyah(a);
   };
   $('#r-dl').onclick = downloadSurahAudio;
