@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v129">
+<meta name="app-ver" content="v130">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -681,14 +681,18 @@ nav button.on{color:var(--green)}
   color:#ffe9a8;font-size:13px;font-weight:700}
 #updbar span{flex:1}
 #updbar button{background:var(--gold);color:#1a1206;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px}
-#fabplay{position:fixed;inset-inline-end:14px;bottom:calc(78px + var(--safe-b));z-index:46;
-  display:flex;align-items:center;gap:8px;padding:10px 15px;border:0;border-radius:999px;
-  background:var(--gold);color:#1a1206;font:800 14px/1 'Tajawal',sans-serif;
-  box-shadow:0 8px 22px rgba(0,0,0,.45)}
-#fabplay[hidden]{display:none}
-#fabplay .fi{font-size:17px}
-#fabplay .ft{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:12px}
-#fabplay.on{background:#ffd76a}
+#minip{position:fixed;inset-inline:10px;bottom:calc(70px + var(--safe-b));z-index:46;
+  display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:16px;
+  background:rgba(26,21,60,.97);border:1px solid var(--border);box-shadow:0 10px 24px #0007}
+#minip[hidden]{display:none}
+#minip .mplay{width:46px;height:46px;border-radius:50%;background:var(--gold);color:#1a1206;border:0;font-size:19px;flex:none}
+#minip .mx{width:38px;height:38px;border-radius:11px;background:#2a2350;color:#c9c5e8;border:1px solid var(--border);flex:none;font-size:15px}
+#minip .mseek{flex:1;min-width:0;height:44px;direction:rtl;-webkit-appearance:none;appearance:none;background:transparent;accent-color:var(--gold)}
+#minip .mseek::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#4a3f7a}
+#minip .mseek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#ffd76a;border:0}
+#minip .mseek::-moz-range-track{height:6px;border-radius:3px;background:#4a3f7a}
+#minip .mseek::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#ffd76a}
+#minip .mt{font-size:11px;color:#c9c5e8;min-width:80px;text-align:center;font-variant-numeric:tabular-nums;flex:none}
 </style>
 </head>
 <body>
@@ -2795,44 +2799,77 @@ function togglePlay() {
 
 /* ---------- الصوت بيكمل في الخلفية (شاشة مقفولة / تطبيق في الخلفية) ---------- */
 
-/* ===== floating surah play/pause: always reachable ===== */
-function fabTitle() {
+/* ===== mini player: play/pause + seek, always reachable ===== */
+const mini = { drag: false };
+function fmtT(t) {
+  if (!isFinite(t) || t < 0) t = 0;
+  const m = Math.floor(t / 60), sec = Math.floor(t % 60);
+  return toAr(m) + ':' + toAr(String(sec).padStart(2, '0'));
+}
+function miniTitle() {
   try {
     const q = mem.quran;
     const nm = (q && q.names && q.names[S.surah - 1]) || '';
     return nm ? 'سورة ' + nm : 'السورة';
   } catch (e) { return 'السورة'; }
 }
-function syncFab() {
-  const f = document.getElementById('fabplay');
-  if (!f) return;
+function syncMini() {
+  const p = document.getElementById('minip');
+  if (!p) return;
   const has = !!(aud && aud.getAttribute('src'));
-  f.hidden = !has;
+  p.hidden = !has;
   if (!has) return;
   const playing = !!S.playing && !aud.paused;
-  f.classList.toggle('on', playing);
-  f.querySelector('.fi').textContent = playing ? '⏸️' : '▶️';
-  f.querySelector('.ft').textContent = playing ? 'إيقاف · ' + fabTitle() : 'تشغيل · ' + fabTitle();
-  f.setAttribute('aria-label', playing ? 'إيقاف الصوت' : 'تشغيل الصوت');
+  const b = document.getElementById('mplay');
+  if (b) { b.textContent = playing ? '⏸️' : '▶️'; b.setAttribute('aria-label', playing ? 'إيقاف الصوت' : 'تشغيل الصوت'); }
+  if (mini.drag) return;
+  const sk = document.getElementById('mseek');
+  const d = aud.duration || 0, c = aud.currentTime || 0;
+  if (sk) { sk.max = String(Math.max(1, Math.round(d * 10))); sk.value = String(Math.round(c * 10)); }
+  const mt = document.getElementById('mt');
+  if (mt) mt.textContent = fmtT(c) + ' / ' + fmtT(d);
 }
-function fabToggle() {
+function miniToggle() {
   if (S.playing && !aud.paused) {
     try { aud.pause(); } catch (e) {}
-    S.playing = false;
-    syncPlayUI();
-    return;
+    S.playing = false; syncPlayUI(); return;
   }
   if (aud.getAttribute('src')) {
-    aud.play().then(() => { S.playing = true; syncPlayUI(); })
-      .catch(() => toast('مش قادر يشغّل الصوت. جرب تاني.'));
+    aud.play().then(() => { S.playing = true; syncPlayUI(); }).catch(() => toast('مش قادر يشغّل الصوت. جرب تاني.'));
     return;
   }
   playAyah(S.ayah || 1);
 }
-
+function wireMini() {
+  const p = document.getElementById('minip');
+  if (!p || p.dataset.wired) return;
+  p.dataset.wired = '1';
+  document.getElementById('mplay').onclick = miniToggle;
+  document.getElementById('mstop').onclick = () => {
+    try { aud.pause(); aud.removeAttribute('src'); aud.load(); } catch (e) {}
+    S.playing = false; syncPlayUI(); syncMini();
+  };
+  const sk = document.getElementById('mseek');
+  const begin = () => { mini.drag = true; };
+  const end = () => {
+    const v = (+sk.value || 0) / 10;
+    try { if (isFinite(aud.duration) && aud.duration > 0) aud.currentTime = Math.min(aud.duration - 0.05, Math.max(0, v)); } catch (e) {}
+    mini.drag = false; syncMini();
+  };
+  sk.addEventListener('pointerdown', begin);
+  sk.addEventListener('touchstart', begin, { passive: true });
+  sk.addEventListener('input', () => {
+    mini.drag = true;
+    const mt = document.getElementById('mt');
+    if (mt) mt.textContent = fmtT((+sk.value || 0) / 10) + ' / ' + fmtT(aud.duration || 0);
+  });
+  sk.addEventListener('change', end);
+  sk.addEventListener('pointerup', end);
+  sk.addEventListener('touchend', end);
+}
 function syncPlayUI() {
   syncPlayChips();
-  syncFab();
+  syncMini();
   const pb = $('#r-play');
   if (pb) { pb.textContent = S.playing ? '⏸️' : '▶️'; pb.classList.toggle('on', !!S.playing); }
   const pbp = $('#pb-play');
@@ -2875,9 +2912,10 @@ function setMediaMeta() {
     set('seekto', d => { try { aud.currentTime = d.seekTime || 0; } catch (e) {} });
   } catch (e) {}
 }
-aud.addEventListener('play', () => { setPlaybackState('playing'); syncPlayUI(); syncFab(); startAyahTicker(); });
-aud.addEventListener('pause', () => { setPlaybackState('paused'); syncFab(); stopAyahTicker(); if (!S.playing) startAutoScroll(); });
+aud.addEventListener('play', () => { setPlaybackState('playing'); syncPlayUI(); syncMini(); startAyahTicker(); });
+aud.addEventListener('pause', () => { setPlaybackState('paused'); syncMini(); stopAyahTicker(); if (!S.playing) startAutoScroll(); });
 aud.addEventListener('timeupdate', () => {
+  syncMini();
   try {
     if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(aud.duration) && aud.duration > 0) {
       navigator.mediaSession.setPositionState({ duration: aud.duration, position: Math.min(aud.duration, aud.currentTime || 0), playbackRate: 1 });
@@ -4108,7 +4146,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v129', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-core-v130', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
@@ -4153,9 +4191,8 @@ async function checkAppVersion() {
 /* ================= boot ================= */
 (async function boot() {
   wipeStaleCaches();
-  const fabBtn = document.getElementById('fabplay');
-  if (fabBtn) fabBtn.onclick = fabToggle;
-  setTimeout(syncFab, 1200);
+  wireMini();
+  setTimeout(syncMini, 1200);
   fillReciters();
   applySettings();
   wire();
@@ -4174,6 +4211,11 @@ async function checkAppVersion() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prRender(); } });
 })();
 </script>
-<button id="fabplay" type="button" hidden><span class="fi">▶️</span><span class="ft"></span></button>
+<div id="minip" hidden>
+  <button class="mplay" id="mplay" type="button" aria-label="تشغيل/إيقاف">▶️</button>
+  <input class="mseek" id="mseek" type="range" min="0" max="1000" value="0" step="1" aria-label="موضع الصوت">
+  <span class="mt" id="mt">٠:٠٠ / ٠:٠٠</span>
+  <button class="mx" id="mstop" type="button" aria-label="إيقاف وإغلاق">✕</button>
+</div>
 </body>
                                                                                                                                                                                                                </html>
