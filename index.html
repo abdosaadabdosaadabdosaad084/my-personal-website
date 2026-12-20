@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v95">
+<meta name="app-ver" content="v96">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1967,7 +1967,6 @@ async function renderReader() {
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         ${isSurahOnly() ? '' : `<button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>`}
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
-        ${S.mode === 'en' && extra && extra[i] ? `<button class="chip gold" data-say="${esc(extra[i])}">🔊 الترجمة</button>` : ''}
       </div></div>`;
   }
   html += surahNavHtml(s);
