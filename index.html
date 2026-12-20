@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v103">
+<meta name="app-ver" content="v104">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1730,6 +1730,11 @@ function prAudioUnlock() {
 }
 function prBell(kind) {
   try {
+    if (prNative() && typeof QuranNative.playBell === 'function') {
+      QuranNative.playBell(kind === 'after' ? 'after' : 'before');
+      prNativeNote('web: bell → native service (' + kind + ')');
+      return;
+    }
     if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
     PR.bellSeq++;
     PR.bell.muted = false;
@@ -1766,11 +1771,21 @@ async function prAdhanSrc(v) {
   } catch (e) { }
   return abs;
 }
+async function prNative() {
+  try { return !!(window.QuranNative && typeof QuranNative.playAdhan === 'function'); } catch (e) { return false; }
+}
+function prNativeNote(msg) {
+  try { if (window.QuranNative && typeof QuranNative.note === 'function') QuranNative.note(String(msg)); } catch (e) { }
+}
 async function prPlayAdhan(name) {
   const st = prState();
   const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
   try {
-    if (window.QuranNative && typeof QuranNative.playAdhan === 'function') { QuranNative.playAdhan(); return; }
+    if (window.QuranNative && typeof QuranNative.playAdhan === 'function') {
+      QuranNative.playAdhan();
+      prNativeNote('web: adhan → native service');
+      return;
+    }
     if (!PR.audio) PR.audio = new Audio();
     const src = await prAdhanSrc(v);
     const abs = src;
@@ -3018,6 +3033,10 @@ function wire() {
   const prB2 = $('#pr-bell-test');
   if (prB2) prB2.onclick = e => {
     e.stopPropagation();
+    if (prNative() && typeof QuranNative.playBell === 'function') {
+      try { QuranNative.playBell('before'); prNativeNote('web: test bell → native service'); toast('الجرس بيشتغل من خدمة التطبيق الأصلية', 3500); } catch (err) { }
+      return;
+    }
     if (!PR.bell) { PR.bell = new Audio('./bell.wav'); PR.bell.preload = 'auto'; }
     PR.bellSeq++;
     PR.bell.muted = false;
@@ -3029,6 +3048,14 @@ function wire() {
   const prT = $('#pr-voice-test');
   if (prT) prT.onclick = e => {
     e.stopPropagation();
+    if (prNative()) {
+      try {
+        QuranNative.playAdhan();
+        prNativeNote('web: test adhan → native service');
+        toast('بيشتغل من خدمة التطبيق الأصلية — الصوت هيطلع من الجهاز مش من المتصفح', 4000);
+      } catch (err) { prNativeNote('web: test adhan failed ' + err); }
+      return;
+    }
     const st = prState();
     const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
     if (!PR.audio) PR.audio = new Audio();
