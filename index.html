@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v156">
+<meta name="app-ver" content="v157">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -330,6 +330,17 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 #dlprog .track{height:8px;background:var(--border-soft);border-radius:6px;overflow:hidden;margin:12px 0 8px}
 #dlprog .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);transition:width .25s}
 #dlprog .sub{font-size:11.5px;color:var(--muted)}
+/* ---------- شريط تحميل صغير مش بيعطّل التطبيق ---------- */
+#dlpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  z-index:70;display:flex;align-items:center;gap:8px;max-width:88vw;padding:8px 12px;border-radius:14px;
+  background:rgba(16,18,40,.96);border:1px solid var(--gold-40);box-shadow:0 8px 24px rgba(0,0,0,.5);
+  pointer-events:none;direction:rtl}
+#dlpill[hidden]{display:none}
+#dlpill .t{font-size:11.5px;font-weight:700;color:var(--gold-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#dlpill .bar{width:80px;height:6px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;flex:none;direction:ltr}
+#dlpill .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s}
+#dlpill .p{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
 /* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
 #r-prog{position:relative;flex:none;height:24px;display:flex;align-items:center;
@@ -708,6 +719,7 @@ nav button.on{color:var(--green)}
 
 <div id="banner"><span id="banner-txt">جاري تجهيز المصحف للأوفلاين…</span><span class="bar"><i id="banner-bar"></i></span></div>
 
+<div id="dlpill" hidden aria-live="polite"><span class="t"></span><span class="bar"><i></i></span><b class="p"></b></div>
 <div id="dlprog" aria-live="polite">
   <div class="box">
     <div class="ttl">تنزيل السورة كاملة</div>
@@ -3144,23 +3156,54 @@ async function cacheOne(url) {
     return true;
   } catch (e) { return false; }
 }
+function blobToB64(blob) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const s2 = String(fr.result || ''); res(s2.slice(s2.indexOf(',') + 1)); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+function ayahFileName(s, a) {
+  const q = mem.quran;
+  const nm = (q && q.names && q.names[s - 1]) ? q.names[s - 1] : ('سورة ' + s);
+  return nm + ' - آية ' + toAr(a) + '.mp3';
+}
 async function downloadAyahFile(a) {
-  const url = playUrl(S.surah, a);
-  toast('جاري التحميل…', 1500);
+  const s = S.surah;
+  const url = playUrl(s, a);
+  const name = ayahFileName(s, a);
+  toast('جاري تحميل الآية…', 1500);
   try {
     const r = await fetch(url);
     if (!r.ok) throw 0;
     const blob = await r.blob();
     const c = await caches.open(AUDIO_CACHE);
     await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${pad3(S.surah)}${pad3(a)}.mp3`;
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-    toast('اتحفظ الملف واتخزن للاستماع أوفلاين');
+    if (window.QuranNative && QuranNative.saveFile) {
+      const b64 = await blobToB64(blob);
+      QuranNative.saveFile(name, b64);
+    } else {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = name;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 8000);
+      toast('اتحفظ في التنزيلات: ' + name, 4200);
+    }
     refreshCachedMarks();
   } catch (e) { toast('التحميل فشل. اتأكد من الاتصال.'); }
+}
+/* ---------- شريط تحميل صغير ---------- */
+function dlPill(show, pct, txt) {
+  const el = document.getElementById('dlpill');
+  if (!el) return;
+  if (show === false) { el.hidden = true; return; }
+  el.hidden = false;
+  if (pct != null) { const i = el.querySelector('i'); if (i) i.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+  if (txt != null) { const t = el.querySelector('.t'); if (t) t.textContent = txt; }
+  const p = el.querySelector('.p');
+  if (p) p.textContent = pct != null ? toAr(Math.round(pct)) + '٪' : '';
 }
 /* ---------- مؤشر نسبة تنزيل السورة ---------- */
 function dlProg(show, pct, sub) {
@@ -3200,32 +3243,34 @@ async function cacheOneProgress(url, onPct) {
     return true;
   } catch (e) { return false; }
 }
+let dlBusy = false;
 async function downloadSurahAudio() {
   const q = mem.quran; if (!q) return;
+  if (dlBusy) { toast('التحميل شغال بالفعل', 1800); return; }
+  dlBusy = true;
   const s = S.surah, total = q.surahs[s - 1].length, nm = q.names[s - 1] || '';
-  if (isSurahOnly()) {
-    dlProg(true, 0, 'سورة ' + nm);
-    const ok = await cacheOneProgress(surahAudioUrl(s), f => dlProg(true, f * 100, 'سورة ' + nm));
-    dlProg(true, 100, ok ? 'خلص ✓' : 'التحميل فشل');
-    await new Promise(r => setTimeout(r, 900));
-    dlProg(false);
-    toast(ok ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'التحميل فشل. اتأكد من الاتصال.', 3000);
-    refreshStorage(); refreshCachedMarks();
-    return;
-  }
-  let done = 0, ok = 0;
-  dlProg(true, 0, '٠ من ' + toAr(total) + ' آية');
-  for (let a = 1; a <= total; a++) {
-    if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
-    done++;
-    dlProg(true, done / total * 100, toAr(done) + ' من ' + toAr(total) + ' آية');
-    if (done % 5 === 0) await new Promise(r => setTimeout(r, 0));
-  }
-  dlProg(true, 100, 'خلص ✓');
-  await new Promise(r => setTimeout(r, 900));
-  dlProg(false);
-  toast(ok === total ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'اتخزن ' + toAr(ok) + ' من ' + toAr(total) + ' آية');
-  refreshCachedMarks(); refreshStorage();
+  const label = 'سورة ' + nm;
+  try {
+    if (isSurahOnly()) {
+      dlPill(true, 0, label);
+      const ok = await cacheOneProgress(surahAudioUrl(s), f => dlPill(true, f * 100, label));
+      dlPill(false);
+      toast(ok ? 'السورة اتحمّلت: ' + label : 'التحميل اتقطع. اضغط تحميل تاني وهيكمّل من حيث وقف.', 3600);
+      refreshStorage(); refreshCachedMarks();
+      return;
+    }
+    let done = 0, ok = 0;
+    dlPill(true, 0, label);
+    for (let a = 1; a <= total; a++) {
+      if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
+      done++;
+      dlPill(true, done / total * 100, label + ' — ' + toAr(done) + ' من ' + toAr(total));
+      await new Promise(r => setTimeout(r, 0));
+    }
+    dlPill(false);
+    toast(ok === total ? 'السورة اتحمّلت: ' + label : 'اتخزن ' + toAr(ok) + ' من ' + toAr(total) + ' آية. اضغط تحميل تاني وهيكمّل الباقي.', 4000);
+    refreshCachedMarks(); refreshStorage();
+  } finally { dlBusy = false; dlPill(false); }
 }
 
 /* ================= bookmarks ================= */
