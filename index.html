@@ -2879,14 +2879,9 @@ function wireMini() {
   const down = e => {
     drag = true; mini.drag = true;
     try { sk.setPointerCapture(e.pointerId); } catch (err) {}
-    paint(e);
-    e.preventDefault();
+    paint(e); e.preventDefault();
   };
-  const move = e => {
-    if (!drag) return;
-    paint(e);
-    e.preventDefault();
-  };
+  const move = e => { if (!drag) return; paint(e); e.preventDefault(); };
   const up = e => {
     if (!drag) return;
     drag = false;
@@ -2895,9 +2890,7 @@ function wireMini() {
       const d = aud.duration || 0;
       if (isFinite(d) && d > 0) aud.currentTime = Math.min(d - 0.05, Math.max(0, ratio * d));
     } catch (err) {}
-    mini.drag = false;
-    syncMini();
-    e.preventDefault();
+    mini.drag = false; syncMini(); e.preventDefault();
   };
   sk.addEventListener('pointerdown', down);
   sk.addEventListener('pointermove', move);
@@ -2910,12 +2903,304 @@ function wireMini() {
     const d = aud.duration || 0;
     if (!d) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      const step = (e.key === 'ArrowRight' ? -1 : 1) * 5;
-      aud.currentTime = Math.min(d - 0.05, Math.max(0, (aud.currentTime || 0) + step));
+      aud.currentTime = Math.min(d - 0.05, Math.max(0, (aud.currentTime || 0) + (e.key === 'ArrowRight' ? -5 : 5)));
       syncMini(); e.preventDefault();
     }
   });
 }
+function syncPlayUI() {
+  syncPlayChips();
+  syncMini();
+  const pb = $('#r-play');
+  if (pb) { pb.textContent = S.playing ? '⏸️' : '▶️'; pb.classList.toggle('on', !!S.playing); }
+  const pbp = $('#pb-play');
+  if (pbp) { pbp.textContent = S.playing ? '⏸️' : '▶️'; pbp.classList.toggle('on', !!S.playing); }
+  if (pb) { pb.textContent = S.playing ? '⏸️' : '▶️'; pb.classList.toggle('on', !!S.playing); }
+  if (S.playing) {
+    highlight(S.ayah);
+    const token = ++playbackEpoch;
+    if (!isSurahOnly()) startWordSync(S.surah, S.ayah, token);
+  }
+  startAutoScroll();
+}
+function setPlaybackState(st) {
+  try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = st; } catch (e) {}
+}
+function setMediaMeta() {
+  if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+  try {
+    const q = mem.quran;
+    const nm = (q && q.names && q.names[S.surah - 1]) || '';
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'سورة ' + nm,
+      artist: 'القرآن الكريم',
+      album: 'المصحف المرتل',
+      artwork: [
+        { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: './icon-512.png', sizes: '512x512', type: 'image/png' }
+      ]
+    });
+    const set = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch (e) {} };
+    set('play', () => playAyah(S.ayah || 1));
+    set('pause', () => { try { aud.pause(); } catch (e) {} });
+    set('nexttrack', () => {
+      const q2 = mem.quran; if (!q2) return;
+      if (S.ayah < q2.surahs[S.surah - 1].length) playAyah(S.ayah + 1);
+    });
+    set('previoustrack', () => { if (S.ayah > 1) playAyah(S.ayah - 1); });
+    set('seekbackward', d => { try { aud.currentTime = Math.max(0, (aud.currentTime || 0) - (d.seekOffset || 10)); } catch (e) {} });
+    set('seekforward', d => { try { aud.currentTime = Math.min(aud.duration || 0, (aud.currentTime || 0) + (d.seekOffset || 10)); } catch (e) {} });
+    set('seekto', d => { try { aud.currentTime = d.seekTime || 0; } catch (e) {} });
+  } catch (e) {}
+}
+aud.addEventListener('play', () => { setPlaybackState('playing'); syncPlayUI(); syncMini(); startAyahTicker(); });
+aud.addEventListener('pause', () => { setPlaybackState('paused'); syncMini(); stopAyahTicker(); if (!S.playing) startAutoScroll(); });
+aud.addEventListener('timeupdate', () => {
+  syncMini();
+  try {
+    if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(aud.duration) && aud.duration > 0) {
+      navigator.mediaSession.setPositionState({ duration: aud.duration, position: Math.min(aud.duration, aud.currentTime || 0), playbackRate: 1 });
+    }
+  } catch (e) {}
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { saveReading(); return; }
+  syncPlayUI();
+});
+window.addEventListener('pagehide', () => saveReading());
+
+/* ---------- offline audio ---------- */
+async function cacheOne(url) {
+  try {
+    const c = await caches.open(AUDIO_CACHE);
+    const hit = await c.match(url);
+    if (hit) return true;
+    const r = await fetch(url);
+    if (!r.ok) return false;
+    await c.put(url, r.clone());
+    return true;
+  } catch (e) { return false; }
+}
+async function downloadAyahFile(a) {
+  const url = playUrl(S.surah, a);
+  toast('جاري التحميل…', 1500);
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw 0;
+    const blob = await r.blob();
+    const c = await caches.open(AUDIO_CACHE);
+    await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${pad3(S.surah)}${pad3(a)}.mp3`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    toast('اتحفظ الملف واتخزن للاستماع أوفلاين');
+    refreshCachedMarks();
+  } catch (e) { toast('التحميل فشل. اتأكد من الاتصال.'); }
+}
+/* ---------- مؤشر نسبة تنزيل السورة ---------- */
+function dlProg(show, pct, sub) {
+  const el = $('#dlprog');
+  if (!el) return;
+  if (show === false) { el.classList.remove('show'); return; }
+  el.classList.add('show');
+  const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  const b = el.querySelector('.pct b');
+  if (b) b.textContent = toAr(p);
+  const f = el.querySelector('.fill');
+  if (f) f.style.width = p + '%';
+  const sb = el.querySelector('.sub');
+  if (sb && sub != null) sb.textContent = sub;
+}
+async function cacheOneProgress(url, onPct) {
+  try {
+    const c = await caches.open(AUDIO_CACHE);
+    if (await c.match(url)) { onPct && onPct(1); return true; }
+    const r = await fetch(url);
+    if (!r.ok) return false;
+    const len = +(r.headers.get('content-length') || 0);
+    if (!r.body || !len) { await c.put(url, r.clone()); onPct && onPct(1); return true; }
+    const rd = r.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const step = await rd.read();
+      if (step.done) break;
+      chunks.push(step.value);
+      got += step.value.length;
+      onPct && onPct(Math.min(0.99, got / len));
+    }
+    const blob = new Blob(chunks, { type: 'audio/mpeg' });
+    await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    onPct && onPct(1);
+    return true;
+  } catch (e) { return false; }
+}
+async function downloadSurahAudio() {
+  const q = mem.quran; if (!q) return;
+  const s = S.surah, total = q.surahs[s - 1].length, nm = q.names[s - 1] || '';
+  if (isSurahOnly()) {
+    dlProg(true, 0, 'سورة ' + nm);
+    const ok = await cacheOneProgress(surahAudioUrl(s), f => dlProg(true, f * 100, 'سورة ' + nm));
+    dlProg(true, 100, ok ? 'خلص ✓' : 'التحميل فشل');
+    await new Promise(r => setTimeout(r, 900));
+    dlProg(false);
+    toast(ok ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'التحميل فشل. اتأكد من الاتصال.', 3000);
+    refreshStorage(); refreshCachedMarks();
+    return;
+  }
+  let done = 0, ok = 0;
+  dlProg(true, 0, '٠ من ' + toAr(total) + ' آية');
+  for (let a = 1; a <= total; a++) {
+    if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
+    done++;
+    dlProg(true, done / total * 100, toAr(done) + ' من ' + toAr(total) + ' آية');
+    if (done % 5 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  dlProg(true, 100, 'خلص ✓');
+  await new Promise(r => setTimeout(r, 900));
+  dlProg(false);
+  toast(ok === total ? 'صوت السورة اتخزن كامل، يشتغل من غير نت' : 'اتخزن ' + toAr(ok) + ' من ' + toAr(total) + ' آية');
+  refreshCachedMarks(); refreshStorage();
+}
+
+/* ================= bookmarks ================= */
+function toggleBookmarkAt(s, a, btn) {
+  const i = S.bookmarks.findIndex(b => b.s === s && b.a === a);
+  if (i >= 0) S.bookmarks.splice(i, 1); else S.bookmarks.push({ s, a, ts: Date.now() });
+  store.set('q.bookmarks', S.bookmarks);
+  const on = S.bookmarks.some(b => b.s === s && b.a === a);
+  if (btn) { btn.classList.toggle('on', on); btn.textContent = on ? '★ علامة' : '☆ علامة'; }
+  toast(on ? 'اتضافت علامة' : 'اتشالت العلامة', 1400);
+}
+function toggleBookmark(a) { toggleBookmarkAt(S.surah, a, $(`[data-bm="${a}"]`)); }
+
+/* ================= seerah ================= */
+function renderSeerah(filter = '') {
+  const body = $('#seerah-body');
+  if (!body) return;
+  const q = (filter || '').trim();
+  const txt = x => x.t + ' ' + x.ch.map(c => c.t + ' ' + c.p.join(' ')).join(' ');
+  const items = SEERAH_DATA.filter(x => !q || txt(x).indexOf(q) >= 0);
+  if (!items.length) { body.innerHTML = '<div class="empty">مفيش حاجة بالكلمة دي.</div>'; return; }
+  body.innerHTML = items.map(x => `<details class="srcard"${q ? ' open' : ''}>
+    <summary><span class="sn">${esc(x.n)}</span><span class="st">${esc(x.t)}</span><span class="scc">${toAr(x.ch.length)} باب</span><span class="sc">▾</span></summary>
+    <div class="sbody">${x.ch.map(c => `<div class="sch"><div class="sch-t">${esc(c.t)}</div>${c.p.map(t => `<p>${esc(t)}</p>`).join('')}<div class="ssrc">${esc(c.src)}</div></div>`).join('')}</div>
+  </details>`).join('');
+}
+
+
+/* ================= seerah full: Ibn Hisham ================= */
+const SEERAH_FILE = 'seerah-ibnhisham.json';
+const SEERAH_CACHE = 'quran-seerah-v1';
+const seerahMem = { book: null, busy: false, list: null, shown: 60, open: -1 };
+const SEERAH_PAGE = 60;
+
+async function seerahIsCached() {
+  try { const c = await caches.open(SEERAH_CACHE); return !!(await c.match(SEERAH_FILE)); } catch (e) { return false; }
+}
+async function seerahDownload() {
+  const c = await caches.open(SEERAH_CACHE);
+  const r = await fetch(SEERAH_FILE, { cache: 'reload' });
+  if (!r || !r.ok) throw new Error('http');
+  await c.put(SEERAH_FILE, r.clone());
+}
+async function seerahLoad() {
+  if (seerahMem.book) return seerahMem.book;
+  const c = await caches.open(SEERAH_CACHE);
+  const r = await c.match(SEERAH_FILE);
+  if (!r) throw new Error('not-cached');
+  seerahMem.book = await r.json();
+  return seerahMem.book;
+}
+function seerahSnippet(ch, term) {
+  const flat = ch.p.join(' ');
+  const i = hadithNorm(flat).indexOf(term);
+  if (i < 0) return flat.slice(0, 110) + '…';
+  const start = Math.max(0, i - 40);
+  return '…' + flat.slice(start, start + 130) + '…';
+}
+function seerahIndex() {
+  const box = $('#seerah-full');
+  if (!box) return;
+  const book = seerahMem.book;
+  const term = hadithNorm(($('#sfq') && $('#sfq').value) || '');
+  let items = book.ch.map((c, i) => ({ i, c }));
+  if (term) {
+    items = items.filter(x => hadithNorm(x.c.t).indexOf(term) > -1 || hadithNorm(x.c.p.join(' ')).indexOf(term) > -1);
+  }
+  if (!items.length) { box.innerHTML = '<div class="empty">مفيش حاجة بالكلمة دي في السيرة.</div>'; return; }
+  const upto = Math.min(items.length, seerahMem.shown);
+  const html = `<p class="source-note">${toAr(items.length)} باب</p><div class="sflist">` +
+    items.slice(0, upto).map(x => `<button class="sfitem" data-sf="${x.i}"><b>${toAr(x.i + 1)}. ${esc(x.c.t)}</b><small>${esc(seerahSnippet(x.c, term))}</small></button>`).join('') +
+    '</div>' + (upto < items.length ? `<button class="btn" id="sf-more" style="width:100%;margin:10px 0">عرض ${toAr(Math.min(SEERAH_PAGE, items.length - upto))} باب كمان (${toAr(upto)} من ${toAr(items.length)})</button>` : '');
+  box.innerHTML = html;
+  $$('#seerah-full .sfitem').forEach(b => b.onclick = () => seerahOpen(+b.dataset.sf));
+  const more = $('#sf-more');
+  if (more) more.onclick = () => { seerahMem.shown = Math.min(items.length, seerahMem.shown + SEERAH_PAGE); seerahIndex(); };
+}
+function seerahOpen(i) {
+  const box = $('#seerah-full');
+  const book = seerahMem.book;
+  if (!box || !book) return;
+  const ch = book.ch[i];
+  if (!ch) return;
+  seerahMem.open = i;
+  const prev = i > 0 ? `<button class="btn" data-sfn="${i - 1}">◀ السابق</button>` : '';
+  const next = i < book.ch.length - 1 ? `<button class="btn" data-sfn="${i + 1}">التالي ▶</button>` : '';
+  box.innerHTML = `<div class="sfbar"><button class="btn" id="sf-back">☰ الفهرس</button></div>
+    <div class="sfread"><h2>${toAr(i + 1)}. ${esc(ch.t)}</h2>${ch.p.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+    <div class="sfbar" style="margin:12px 0 0">${prev}${next}</div>`;
+  $('#sf-back').onclick = () => { seerahIndex(); window.scrollTo(0, 0); };
+  $$('#seerah-full [data-sfn]').forEach(b => b.onclick = () => { seerahOpen(+b.dataset.sfn); window.scrollTo(0, 0); });
+  window.scrollTo(0, 0);
+}
+async function renderSeerahFull() {
+  const box = $('#seerah-full');
+  if (!box) return;
+  if (seerahMem.book) { seerahIndex(); return; }
+  if (seerahMem.busy) return;
+  box.innerHTML = '<p class="source-note">بنجهّز السيرة…</p>';
+  if (await seerahIsCached()) {
+    try { await seerahLoad(); seerahMem.shown = 60; seerahIndex(); return; } catch (e) { }
+  }
+  box.innerHTML = `<div class="hadith-entry">
+      <h2>السيرة النبوية لابن هشام — كاملة</h2>
+      <p>النص الكامل من أول الكتاب لآخره، ${toAr('114')} بابًا. التحميل مرة واحدة (حوالي ١.٣ ميجا)، وبعدها بتشتغل من غير نت.</p>
+      <p data-sf-status class="source-note" style="margin:0 0 8px">لسه مش متحمّلة.</p>
+      <button class="btn" id="sf-dl" style="width:100%">حمّل سيرة ابن هشام (١.٣ ميجا)</button>
+    </div>`;
+  const btn = $('#sf-dl');
+  if (btn) btn.onclick = async () => {
+    seerahMem.busy = true; btn.disabled = true;
+    try {
+      await seerahDownload(); await seerahLoad();
+      seerahMem.shown = 60; seerahIndex();
+      toast('السيرة اتحمّلت وبقت شغالة أوفلاين');
+    } catch (e) {
+      const st = box.querySelector('[data-sf-status]');
+      if (st) st.textContent = 'التحميل ما كملش — اتأكد من النت وجرّب تاني.';
+      btn.disabled = false;
+    } finally { seerahMem.busy = false; }
+  };
+}
+function initSeerahTabs() {
+  const tabs = $('#sr-tabs');
+  if (!tabs || tabs.dataset.wired) return;
+  tabs.dataset.wired = '1';
+  $$('#sr-tabs button').forEach(b => b.onclick = () => {
+    const full = b.dataset.srtab === 'full';
+    $$('#sr-tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    $('#sr-sum').hidden = full;
+    $('#sr-full').hidden = !full;
+    if (full) renderSeerahFull();
+  });
+  const q = $('#sfq');
+  if (q) q.oninput = () => { seerahMem.shown = 60; seerahIndex(); };
+}
+
+/* ================= tafsir view ================= */
 
 /* ---- tafsir tabs: الميسر / خواطر الشعراوي ---- */
 let tfIO = null;
