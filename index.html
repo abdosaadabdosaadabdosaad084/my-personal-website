@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v119">
+<meta name="app-ver" content="v120">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -169,7 +169,8 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .pagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
 .pagebar .pbtn{min-width:46px;height:40px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0 6px}
 .pagebar .pbtn small{font-size:9px;color:var(--muted);font-weight:700}
-.pagebar .pbtn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold);flex:none}
+.pagebar .pbtn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold);flex:none;min-width:56px;height:46px;border-radius:50%;font-size:20px}
+.pagebar .pbtn.gold.on{background:#f87171;border-color:#f87171;color:#1a1030}
 .agrid[hidden]{display:none!important}
 .agrid{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px;padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;max-height:132px;overflow-y:auto}
 .agrid .agnum{min-width:30px;height:28px;border-radius:8px;background:rgba(139,148,255,.14);border:1px solid var(--border);color:var(--text);font-size:11.5px;font-weight:700;font-family:'Tajawal',sans-serif}
@@ -966,7 +967,7 @@ nav button.on{color:var(--green)}
       <button class="fsbtn" data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
       <button class="fsbtn" data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
     </div>
-    <button id="r-play" hidden>▶</button>
+    <button id="r-play" hidden>▶️</button>
     <button id="r-dl" hidden>تحميل</button>
     <div class="rrow2">
       <div class="seg" id="r-seg">
@@ -1161,7 +1162,8 @@ function applySettings() {
   const fsEl = $('#fs'); if (fsEl) fsEl.value = S.settings.font;
   const fsvEl = $('#fs-val'); if (fsvEl) fsvEl.textContent = S.settings.font;
   syncFsBars();
-  $('#reciter').value = S.settings.reciter; $('#r-qari').value = S.settings.reciter;
+  $('#reciter').value = S.settings.reciter;
+  if ($('#r-qari')) $('#r-qari').value = '';
   const qnEl = $('#qari-note'); if (qnEl) qnEl.hidden = !isSurahOnly();
   $('#tg-auto').classList.toggle('on', !!S.settings.autoNext);
   $$('#colors .dot').forEach(d => d.classList.toggle('on', d.dataset.c === S.settings.color));
@@ -1176,7 +1178,8 @@ function afterReciterChange() {
 }
 function fillReciters() {
   const html = RECITERS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
-  $('#reciter').innerHTML = html; $('#r-qari').innerHTML = html;
+  $('#reciter').innerHTML = html;
+  $('#r-qari').innerHTML = '<option value="">القارئ</option>' + html;
 }
 
 const NAMES_SELECTION = [["الله","المعبود بحق وحده"],["الرحمن","واسع الرحمة بجميع خلقه"],["الرحيم","يوصل رحمته إلى من يشاء"],["الملك","له الملك والتصرف في كل شيء"],["القدوس","المنزّه عن كل نقص"],["السلام","السالم من كل عيب"],["المؤمن","يمنح عباده الأمن ويصدق وعده"],["المهيمن","الرقيب على خلقه والحافظ لهم"],["العزيز","الغالب الذي لا يُغلب"],["الجبار","يجبر الضعيف ويقهر المتكبر"],["المتكبر","له العظمة فوق كل عظمة"],["الخالق","أوجد الخلق بعد العدم"],["الباري","أنشأ الخلق على ما أراد"],["المصور","أعطى كل مخلوق صورته"],["الغفار","يغفر الذنوب مرة بعد مرة"],["القهار","غلب الخلق كلهم بقدرته"],["الوهاب","كثير العطاء بلا مقابل"],["الرزاق","يوصل الرزق إلى كل مخلوق"],["الفتاح","يفتح أبواب الخير وييسر الأمور"],["العليم","يعلم كل شيء ظاهر وخفي"],["القابض","يضيّق الرزق بحكمته"],["الباسط","يوسّع الرزق بفضله"],["الخافض","يخفض من يشاء بحكمته"],["الرافع","يرفع درجات من يشاء"],["المعز","يمنح العزة لمن يشاء"],["المذل","يُذل من يشاء بحكمته"],["السميع","يسمع كل سر ونجوى"],["البصير","يرى كل ظاهر وخفي"],["الحكم","يفصل بين عباده بالحق"],["العدل","لا يظلم أحدًا أبدًا"],["اللطيف","يرفق بعباده بطرق لا يشعرون بها"],["الخبير","يعلم حقيقة الأمور وخفاياها"],["الحليم","لا يعجل بعقوبة المخطئ"],["العظيم","له العظمة وكمال الشأن"],["الغفور","واسع المغفرة لعباده"],["الشكور","يثيب على العمل القليل كثيرًا"],["العلي","له كمال العلو والرفعة"],["الكبير","عظيم الشأن فوق كل أحد"],["الحفيظ","يحفظ خلقه ويحصي أعمالهم"],["المقيت","يوصل القوت إلى خلقه"],["الحسيب","يحاسب العباد على أعمالهم"],["الجليل","له الجلال ورفعة القدر"],["الكريم","كثير الخير واسع العطاء"],["الرقيب","لا يغيب عنه شيء"],["المجيب","يجيب دعاء من يدعوه"],["الواسع","وسع علمه وفضله كل شيء"],["الحكيم","يضع كل شيء في موضعه"],["الودود","يحب عباده الصالحين ويحبونه"],["المجيد","عظيم المجد واسع الإحسان"],["الباعث","يحيي الموتى للحساب والجزاء"],["الشهيد","شاهد على كل شيء"],["الحق","الثابت الذي لا شك فيه"],["الوكيل","يكفي من يعتمد عليه"],["القوي","كامل القوة لا يعجز"],["المتين","قوته لا تضعف أبدًا"],["الولي","ينصر عباده ويتولى أمورهم"],["الحميد","المستحق لكل حمد وثناء"],["المحصي","أحاط بكل شيء علمًا وعددًا"],["المبدئ","بدأ الخلق من غير مثال"],["المعيد","يعيد الخلق للحياة بعد الموت"],["المحيي","يمنح الحياة ويحيي الموتى"],["المميت","يقدر الموت على الأحياء"],["الحي","له الحياة التي لا تنتهي"],["القيوم","يقوم بنفسه ويدبّر أمر خلقه"],["الواجد","لا يفتقر إلى شيء"],["الماجد","عظيم القدر واسع الكرم"],["الواحد","المتفرد الذي لا شريك له"],["الأحد","لا شبيه له ولا نظير"],["الصمد","يقصده الخلق في حاجاتهم"],["القادر","قدرته تشمل كل شيء"],["المقتدر","تام القدرة لا يمتنع عليه شيء"],["المقدم","يقدّم من يشاء بحكمته"],["المؤخر","يؤخّر من يشاء بحكمته"],["الأول","ليس قبله أي شيء"],["الآخر","ليس بعده أي شيء"],["الظاهر","ظهرت دلائل قدرته في خلقه"],["الباطن","المطّلع على ما خفي"],["الوالي","يتولى تدبير شؤون خلقه"],["المتعالي","متنزّه عن مشابهة خلقه"],["البر","واسع الإحسان إلى خلقه"],["التواب","يقبل توبة من يرجع إليه"],["المنتقم","يجازي المسيئين بعدله"],["العفو","يصفح عن الذنوب ويمحوها"],["الرؤوف","شديد الرحمة بعباده"],["مالك الملك","يؤتي الملك وينزعه بحكمته"],["ذو الجلال والإكرام","له العظمة ويكرم عباده"],["المقسط","يحكم بين خلقه بالعدل"],["الجامع","يجمع الخلائق يوم القيامة"],["الغني","لا يحتاج إلى أحد"],["المغني","يغني من يشاء من فضله"],["المانع","يمنع ما يشاء بحكمته"],["الضار","لا يقع ضرر إلا بإذنه"],["النافع","يوصل النفع لمن يشاء"],["النور","بنوره يهتدي من يشاء"],["الهادي","يهدي عباده إلى طريق الحق"],["البديع","أبدع الخلق بلا مثال سابق"],["الباقي","وجوده دائم لا يزول"],["الوارث","له الملك بعد زوال المالكين"],["الرشيد","يرشد عباده إلى ما يصلحهم"],["الصبور","يمهل العصاة ولا يعاجلهم بالعقوبة"]];
@@ -1347,8 +1350,8 @@ function stopForNavigation() {
   startAutoScroll();
   S.bg = null;
   store.set('q.audiopos', null);
-  $('#r-play').textContent='▶';
-  const pbp0 = $('#pb-play'); if (pbp0) pbp0.textContent='▶';
+  $('#r-play').textContent='▶️';
+  const pbp0 = $('#pb-play'); if (pbp0) pbp0.textContent='▶️';
   $$('#r-body .ayah').forEach(el => el.classList.remove('playing'));
   try { syncPlayChips(); } catch (e) { }
 }
@@ -2070,7 +2073,7 @@ function pageBarHtml(s) {
   for (let i = 1; i <= total; i++) nums += `<button class="agnum" data-goayah="${i}">${toAr(i)}</button>`;
   return `<div class="pagebar">
     <button class="pbtn" id="pb-dl-ayah" title="أرقام الآيات وتحميل الآية"><span>⤓</span><small>آية</small></button>
-    <button class="pbtn gold" id="pb-play" title="استماع / إيقاف">▶</button>
+    <button class="pbtn gold" id="pb-play" title="استماع / إيقاف">▶️</button>
     <button class="pbtn" id="pb-dl-surah" title="حمّل صوت السورة كلها"><span>⤓</span><small>سورة</small></button>
   </div>
   <div class="agrid" id="agrid" hidden>${nums}</div>`;
@@ -2208,7 +2211,7 @@ async function renderReader() {
       <div class="qtext">${body}<span class="num">${toAr(i + 1)}</span></div>
       ${extraHtml}
       <div class="aactions">
-        <button class="chip" data-play="${i + 1}">▶ استماع</button>
+        <button class="chip" data-play="${i + 1}">▶️ استماع</button>
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         ${isSurahOnly() ? '' : `<button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>`}
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
@@ -2690,7 +2693,7 @@ function playAyah(i, meta) {
     const token = ++playbackEpoch;
     aud.play().then(() => {
       if (token !== playbackEpoch) return;
-      S.playing = true; $('#r-play').textContent = '⏸';
+      S.playing = true; $('#r-play').textContent = '⏸️';
     }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
     saveReading(i);
     return;
@@ -2707,7 +2710,7 @@ function playAyah(i, meta) {
     if (lead > 0.03) { try { aud.currentTime = lead; } catch (e) {} }
     aud.play().then(() => {
       if (token !== playbackEpoch) return;
-      S.playing = true; $('#r-play').textContent = '⏸'; highlight(i);
+      S.playing = true; $('#r-play').textContent = '⏸️'; highlight(i);
       const rr = $('#reader'); if (rr) rr.classList.add('playing');
       startWordSync(S.surah, i, token);
       startAutoScroll(); setMediaMeta();
@@ -2723,13 +2726,13 @@ function playAyah(i, meta) {
 }
 aud.addEventListener('ended', () => {
   if (!S.playing || !$('#reader').classList.contains('open')) return;
-  if (isSurahOnly()) { S.playing = false; $('#r-play').textContent = '▶'; return; }
-  if (!S.settings.autoNext) { S.playing = false; $('#r-play').textContent = '▶'; return; }
+  if (isSurahOnly()) { S.playing = false; $('#r-play').textContent = '▶️'; return; }
+  if (!S.settings.autoNext) { S.playing = false; $('#r-play').textContent = '▶️'; return; }
   const q = mem.quran; if (!q) return;
   const total = q.surahs[S.surah - 1].length;
   if (S.ayah < total) playAyah(S.ayah + 1, AY_READY.get(ayahUrl(S.settings.reciter, S.surah, S.ayah + 1)) || null);
   else if (S.surah < 114) { const token = playbackEpoch; openSurah(S.surah + 1, 1).then(() => { if (token === playbackEpoch && !document.hidden) playAyah(1); }); }
-  else { S.playing = false; $('#r-play').textContent = '▶'; }
+  else { S.playing = false; $('#r-play').textContent = '▶️'; }
 });
 aud.addEventListener('error', () => {
   if (aud.src) toast('تعذر تحميل الصوت. اتأكد من الاتصال أو نزّل السورة.');
@@ -2740,7 +2743,7 @@ function syncPlayChips() {
     $$('#r-body [data-play]').forEach(b => {
       const a = +b.dataset.play;
       const on = playing && a === S.ayah;
-      b.textContent = on ? '⏸' : '▶';
+      b.textContent = on ? '⏸️' : '▶️';
       b.classList.toggle('on', on);
     });
   } catch (e) { }
@@ -2754,10 +2757,10 @@ function togglePlay() {
 function syncPlayUI() {
   syncPlayChips();
   const pb = $('#r-play');
-  if (pb) { pb.textContent = S.playing ? '⏸' : '▶'; pb.classList.toggle('on', !!S.playing); }
+  if (pb) { pb.textContent = S.playing ? '⏸️' : '▶️'; pb.classList.toggle('on', !!S.playing); }
   const pbp = $('#pb-play');
-  if (pbp) { pbp.textContent = S.playing ? '⏸' : '▶'; pbp.classList.toggle('on', !!S.playing); }
-  if (pb) { pb.textContent = S.playing ? '⏸' : '▶'; pb.classList.toggle('on', !!S.playing); }
+  if (pbp) { pbp.textContent = S.playing ? '⏸️' : '▶️'; pbp.classList.toggle('on', !!S.playing); }
+  if (pb) { pb.textContent = S.playing ? '⏸️' : '▶️'; pb.classList.toggle('on', !!S.playing); }
   if (S.playing) {
     highlight(S.ayah);
     const token = ++playbackEpoch;
@@ -3056,7 +3059,7 @@ function renderTajweed(filter = '') {
     if (!rules.length) return '';
     const vid = VIDEOS[sec.title];
     const vcard = vid ? `<div class="vidcard" data-vid="${esc(vid.src)}" data-vt="${esc(sec.title)}">
-        <div class="vic">▶</div>
+        <div class="vic">▶️</div>
         <div class="vt"><div class="vv">شاهد الدرس بالفيديو</div>
         <div class="vk">${esc(vid.len)} · شرح صوتي وأمثلة بالتلاوة</div></div>
         <button class="vgo">تشغيل</button></div>` : '';
@@ -3400,7 +3403,10 @@ function wire() {
     await renderReader();
   });
   $('#r-qari').onchange = e => {
-    S.settings.reciter = e.target.value; saveSettings(); applySettings(); refreshCachedMarks();
+    const _picked = e.target.value;
+    e.target.value = '';
+    if (!_picked) return;
+    S.settings.reciter = _picked; saveSettings(); applySettings(); refreshCachedMarks();
     afterReciterChange();
     if (!isSurahOnly() && !WORD_RECITER[S.settings.reciter]) toast('تلوين الكلمة بكلمة مع القارئ ده تقديري — أدق تلوين مع العفاسي والمنشاوي والحصري وعبدالباسط والشريم', 4200);
   };
