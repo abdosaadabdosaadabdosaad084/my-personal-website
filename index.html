@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v143">
+<meta name="app-ver" content="v144">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1932,6 +1932,13 @@ function prNextInfo() {
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(m / 60), Math.round(m % 60), 0, 0);
       return { key: p[0], name: p[1], time: c.times[p[0]], min: m, left: m - nowMin, at };
     }
+  }
+  /* خلصت صلوات النهاردة: العدّاد يتحول لفجر بكرة */
+  const f = c.times['Fajr'];
+  const fm = prMinutes(f);
+  if (fm > -1) {
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, Math.floor(fm / 60), Math.round(fm % 60), 0, 0);
+    return { key: 'Fajr', name: 'الفجر', time: f, min: fm, left: (24 * 60 - nowMin) + fm, at };
   }
   return null;
 }
@@ -4303,7 +4310,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v143', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-core-v144', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
