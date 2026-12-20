@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v160">
+<meta name="app-ver" content="v161">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -225,6 +225,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 /* ---------- المصحف الملوّن (صفحات) ---------- */
 #view-mpage{padding:0}
 #view-mpage.active{display:flex;flex-direction:column;height:100dvh;position:relative}
+body.mpfull{overflow:hidden}
 /* المصحف الملوّن ملأ الشاشة: الهيدر والأزرار عايمين فوق الصفحة */
 body.mpfull main{padding:0}
 body.mpfull .appbar{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(11,16,30,.62);
@@ -2101,7 +2102,6 @@ function mpUi(on) {
 document.addEventListener('click', e => {
   if (!document.body.classList.contains('mpfull')) return;
   if (e.target.closest('.appbar') || e.target.closest('.mpbar3') || e.target.closest('.mpsheet') || e.target.closest('#tip')) return;
-  if (e.target.closest('#mpage .ww') || e.target.closest('#mpage .wend')) return;
   mpUi(!document.body.classList.contains('mpui'));
 });
 function mpFit() {
