@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v146';
+const CORE = 'quran-core-v147';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
@@ -148,3 +148,4 @@ async function navFallback(req) {
   const fresh = await Promise.race([net, timeout]);
   return fresh || cached;
 }
+
