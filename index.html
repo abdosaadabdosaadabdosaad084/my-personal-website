@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v100">
+<meta name="app-ver" content="v101">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -850,6 +850,7 @@ nav button.on{color:var(--green)}
       </select>
     </div>
     <button class="prnotify" id="pr-notify">فعّل تنبيه الأذان</button>
+    <button class="prnotify" id="pr-diag" style="margin-top:8px;background:#1b1a3f;color:#cfc9ff;border:1px solid #3a3670">تشخيص الأذان (نسخة التطبيق)</button>
     <p class="prnote">التنبيه والأذان بيشتغلوا والتطبيق مفتوح أو في الخلفية. لو قفلت التطبيق خالص مش هيطلع تنبيه — ده حد في المتصفح نفسه.</p>
   </section>
 
@@ -2945,6 +2946,14 @@ function wire() {
   const prR = $('#pr-refresh'); if (prR) prR.onclick = () => prLocate(true);
   const prM = $('#pr-method'); if (prM) prM.onchange = () => { const st = prState(); st.method = +prM.value; st.cache = {}; prSave(); prLoad(true); };
   const prN = $('#pr-notify'); if (prN) prN.onclick = prAskNotify;
+  const prDiag = $('#pr-diag');
+  if (prDiag) {
+    prDiag.style.display = (window.QuranNative && typeof QuranNative.showDiag === 'function') ? '' : 'none';
+    prDiag.onclick = e => {
+      e.stopPropagation();
+      try { QuranNative.showDiag(); } catch (err) { toast('التشخيص متاح في نسخة التطبيق بس', 2600); }
+    };
+  }
   const prV = $('#pr-voice');
   if (prV) prV.onchange = () => { const st = prState(); st.voice = prV.value; prSave(); prRender(); };
   const prB = $('#pr-before');
