@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v94">
+<meta name="app-ver" content="v95">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -130,6 +130,10 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .surah-card .c{font-size:10px;color:var(--muted);margin-top:3px}
 .surah-card .snum{font-size:12px;font-weight:800;color:var(--gold)}
 .surah-card .dl{position:absolute;top:5px;inset-inline-start:6px;font-size:10px;color:var(--gold)}
+.surah-card.dl-full{border-color:#22c55e;background:rgba(34,197,94,.14)}
+.surah-card.dl-full .n{color:#eafff2}
+.surah-card.dl-part{border-color:#facc15;background:rgba(250,204,21,.10)}
+.surah-card.dl-part .n{color:#fff8dc}
 .surah-card .pg{position:absolute;top:5px;inset-inline-end:6px;font-size:9px;color:var(--muted-2)}
 
 /* ---------- reader ---------- */
@@ -400,6 +404,10 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .snav-btn:active{transform:scale(.97);background:var(--panel-2)}
 .snav-btn[disabled]{opacity:.35;pointer-events:none}
 .ayah.mode-en .qtext{font-size:calc(var(--qsize) * .82)}
+.wcell{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em}
+.wtr{font-family:'Tajawal',system-ui,sans-serif;font-size:.3em;line-height:1.35;color:#facc15;direction:ltr;
+  text-align:center;white-space:nowrap;opacity:.92;cursor:pointer;padding:0 2px}
+.wtr:active{opacity:1;text-decoration:underline}
 
 /* ---------- mushaf page (604) ---------- */
 .pgbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
@@ -1163,6 +1171,7 @@ function showView(v) {
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   markReaderClosed();
+  syncWakeLock();
   window.scrollTo(0, 0);
   if (v === 'tafsir') renderTafsirView();
   if (v === 'seerah') renderSeerah();
@@ -1175,6 +1184,26 @@ function showView(v) {
   if (v === 'prayer') { prRender(); if (prState().lat == null) prLocate(); else prLoad(false); }
   if (v === 'home') updateHomeResume();
 }
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on) {
+      if (!('wakeLock' in navigator) || wakeLock) return;
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (wakeLock) {
+      const w = wakeLock; wakeLock = null;
+      try { await w.release(); } catch (e) {}
+    }
+  } catch (e) { wakeLock = null; }
+}
+function syncWakeLock() {
+  const reading = document.getElementById('reader') && document.getElementById('reader').classList.contains('open');
+  const pages = document.querySelector('.view.active') && document.querySelector('.view.active').id === 'view-mpage';
+  keepAwake(!!(reading || pages));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWakeLock(); });
+
 let playbackEpoch = 0;
 function stopForNavigation() {
   ++playbackEpoch;
@@ -1260,8 +1289,10 @@ async function refreshCachedMarks() {
     const s = +card.dataset.s;
     const total = q.surahs[s - 1].length;
     const got = S.cached.get(s) || 0;
-    card.querySelector('.dl').textContent = got >= total ? '✓' : (got ? '◐' : '');
-    card.querySelector('.dl').title = got ? `متخزن ${got} من ${total} آية` : '';
+    card.classList.toggle('dl-full', got >= total && total > 0);
+    card.classList.toggle('dl-part', got > 0 && got < total);
+    const dlEl = card.querySelector('.dl');
+    if (dlEl) { dlEl.textContent = ''; dlEl.title = got ? `متخزن ${got} من ${total} آية` : ''; }
   });
 }
 
@@ -1347,6 +1378,63 @@ async function prFetchDay(dateStr) {
   PRAYERS.forEach(p => { out[p[0]] = String(t[p[0]] || '').slice(0, 5); });
   return { times: out, tz: (j.data.meta && j.data.meta.timezone) || '', place: (j.data.meta && j.data.meta.timezone) || '' };
 }
+function prCalcDay(date, lat, lon, method) {
+  const dtr = x => x * Math.PI / 180, rtd = x => x * 180 / Math.PI;
+  const sinD = x => Math.sin(dtr(x)), cosD = x => Math.cos(dtr(x)), tanD = x => Math.tan(dtr(x));
+  const M = { 1: [18, 18], 2: [15, 15], 3: [18, 17], 4: [18.5, null], 5: [19.5, 17.5] }[method] || [19.5, 17.5];
+  const ishaMinutes = method === 4 ? 90 : null;
+  let y = date.getFullYear(), mo = date.getMonth() + 1, dd = date.getDate();
+  if (mo <= 2) { y -= 1; mo += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  const jd0 = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (mo + 1)) + dd + B - 1524.5;
+  const sunPos = jd => {
+    const D = jd - 2451545.0;
+    const g = ((357.529 + 0.98560028 * D) % 360 + 360) % 360;
+    const q = ((280.459 + 0.98564736 * D) % 360 + 360) % 360;
+    const L = ((q + 1.915 * sinD(g) + 0.020 * sinD(2 * g)) % 360 + 360) % 360;
+    const e = 23.439 - 0.00000036 * D;
+    const RA = rtd(Math.atan2(cosD(e) * sinD(L), cosD(L))) / 15;
+    const decl = rtd(Math.asin(sinD(e) * sinD(L)));
+    let eqt = q / 15 - ((RA + 24) % 24);
+    if (eqt > 12) eqt -= 24;
+    return { decl, eqt };
+  };
+  const midDay = t => 12 - sunPos(jd0 + t).eqt;
+  const angleTime = (angle, t, dir) => {
+    const decl = sunPos(jd0 + t).decl;
+    const c = (-sinD(angle) - sinD(decl) * sinD(lat)) / (cosD(decl) * cosD(lat));
+    if (c > 1 || c < -1) return NaN;
+    const H = rtd(Math.acos(c)) / 15;
+    return midDay(t) + (dir === 'ccw' ? -H : H);
+  };
+  const asrTime = (f, t) => {
+    const decl = sunPos(jd0 + t).decl;
+    const angle = -rtd(Math.atan(1 / (f + tanD(Math.abs(lat - decl)))));
+    return angleTime(angle, t, 'cw');
+  };
+  const t = 0.5 / 24;
+  const sunset = angleTime(0.833, t, 'cw');
+  const raw = {
+    Fajr: angleTime(M[0], t, 'ccw'),
+    Sunrise: angleTime(0.833, t, 'ccw'),
+    Dhuhr: midDay(t),
+    Asr: asrTime(1, t),
+    Maghrib: sunset,
+    Isha: ishaMinutes ? sunset + ishaMinutes / 60 : angleTime(M[1], t, 'cw')
+  };
+  const tz = -date.getTimezoneOffset() / 60;
+  const out = {};
+  for (const k in raw) {
+    let v = raw[k];
+    if (!isFinite(v)) { out[k] = ''; continue; }
+    v = ((v + tz - lon / 15) % 24 + 24) % 24;
+    let h = Math.floor(v), m = Math.round((v - h) * 60);
+    if (m === 60) { m = 0; h = (h + 1) % 24; }
+    out[k] = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  }
+  return out;
+}
+
 async function prLoad(force) {
   const st = prState();
   if (st.lat == null || st.lon == null) return false;
@@ -1356,6 +1444,7 @@ async function prLoad(force) {
   if (PR.busy) return false;
   PR.busy = true;
   try {
+    if (navigator.onLine === false) throw new Error('offline');
     const d = await prFetchDay(today);
     st.cache = st.cache || {};
     st.cache = { [today]: Object.assign({ key: prKey() }, d) };
@@ -1365,6 +1454,13 @@ async function prLoad(force) {
     return true;
   } catch (e) {
     if (c) { prRender(); prSchedule(); return true; }
+    const times = prCalcDay(new Date(), st.lat, st.lon, st.method);
+    if (times && times.Fajr && times.Isha) {
+      st.cache = st.cache || {};
+      st.cache[today] = Object.assign({ key: prKey(), local: true }, { times, tz: st.label || '', place: st.label || '' });
+      prSave(); prRender(); prSchedule();
+      return true;
+    }
     const loc = $('#pr-loc'); if (loc) loc.textContent = 'مش قادر أجيب المواقيت — اتأكد من الاتصال';
     return false;
   } finally { PR.busy = false; }
@@ -1738,18 +1834,39 @@ function mpOpen(page) {
 }
 
 /* ================= reader ================= */
-function wordSpans(text) {
-  return esc(text).split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+function wordSpans(text, tr) {
+  return esc(text).split(' ').map(w => {
+    if (!tr) return `<span class="w">${w}</span>`;
+    const k = norm(w);
+    const g = tr[k] || tr[k.replace(/^\u0627\u0644/, '')] || '';
+    if (!g) return `<span class="w">${w}</span>`;
+    return `<span class="wcell"><span class="wtr" data-say="${esc(g)}">${esc(g)}</span><span class="w">${w}</span></span>`;
+  }).join(' ');
 }
+let ttsVoice = null;
+function speakEnglish(text) {
+  try {
+    if (!('speechSynthesis' in window) || !text) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'en-US'; u.rate = 0.92; u.pitch = 1;
+    const vs = speechSynthesis.getVoices() || [];
+    if (!ttsVoice) ttsVoice = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    if (ttsVoice) u.voice = ttsVoice;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { ttsVoice = null; };
 async function openSurah(s, a) {
   S.surah = s; S.ayah = a || 1;
   if (S.restoreOff == null && S.last && S.last.s === S.surah && S.last.a === S.ayah && typeof S.last.off === 'number') {
     S.restoreOff = S.last.off;
   }
   $('#reader').classList.add('open');
+  syncWakeLock();
   await renderReader();
 }
-function closeReader() { $('#reader').classList.remove('open'); markReaderClosed(); syncFsBars(); stopAutoScroll(); }
+function closeReader() { $('#reader').classList.remove('open'); markReaderClosed(); syncFsBars(); stopAutoScroll(); syncWakeLock(); }
 
 /* ---------- where the reader stopped (سورة/آية/موضع) ---------- */
 let saveSuppressUntil = 0;
@@ -1788,6 +1905,7 @@ function restoreReading() {
   try { history.replaceState(null, '', '#/surah/' + l.s + '/' + l.a); } catch (e) {}
   S.surah = l.s; S.ayah = l.a;
   $('#reader').classList.add('open');
+  syncWakeLock();
   renderReader();
   return true;
 }
@@ -1822,8 +1940,8 @@ async function renderReader() {
   if (qn) qn.hidden = !isSurahOnly();
 
   if (S.mode === 'tafsir') S.mode = 'quran';
-  let extra = null;
-  if (S.mode === 'en') extra = (await data()).en[s - 1];
+  let extra = null, trMap = null;
+  if (S.mode === 'en') { const d = await data(); extra = d.en[s - 1]; trMap = d.words || null; }
 
   let html = '';
   if (s !== 1 && s !== 9) html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
@@ -1835,7 +1953,7 @@ async function renderReader() {
       const tk = t.split(' ');
       if (tk.length > 4 && norm(tk[0]) === 'بسم') bodyText = tk.slice(4).join(' ');
     }
-    const body = wordSpans(bodyText);
+    const body = wordSpans(bodyText, S.mode === 'en' ? trMap : null);
     const bm = S.bookmarks.some(b => b.s === s && b.a === i + 1);
     let extraHtml = '';
     if (S.mode === 'tafsir' && extra) extraHtml = `<div class="tblock"><div class="tlabel">التفسير الميسر</div><div class="ttxt">${esc(extra[i] || '')}</div></div>`;
@@ -1849,6 +1967,7 @@ async function renderReader() {
         <button class="chip ${bm ? 'on' : ''}" data-bm="${i + 1}">${bm ? '★ علامة' : '☆ علامة'}</button>
         ${isSurahOnly() ? '' : `<button class="chip" data-dl-ayah="${i + 1}">تحميل الآية</button>`}
         ${S.mode === 'tafsir' ? `<button class="chip gold" data-sw="${i + 1}">📖 خواطر الشعراوي</button>` : ''}
+        ${S.mode === 'en' && extra && extra[i] ? `<button class="chip gold" data-say="${esc(extra[i])}">🔊 الترجمة</button>` : ''}
       </div></div>`;
   }
   html += surahNavHtml(s);
@@ -2752,6 +2871,8 @@ function wire() {
   document.addEventListener('click', async e => {
     const card = e.target.closest('#surah-grid .surah-card');
     if (card && !e.target.dataset.dl) { location.hash = '#/surah/' + card.dataset.s; return; }
+    const say = e.target.closest('[data-say]');
+    if (say) { e.preventDefault(); e.stopPropagation(); speakEnglish(say.dataset.say); return; }
     const go = e.target.closest('[data-go]');
     if (go) { const [s, a] = go.dataset.go.split('/'); location.hash = '#/surah/' + s + '/' + a; return; }
     const open = e.target.closest('[data-open]');
