@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v139">
+<meta name="app-ver" content="v140">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -331,13 +331,16 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
 #scroll-ctl{position:fixed;inset-inline-start:0;top:104px;bottom:16px;width:20px;z-index:60;
   display:none;touch-action:none;cursor:pointer;outline:none}
-#reader.open:not(.playing) #scroll-ctl{display:block}
+#reader.open #scroll-ctl{display:block}
 #scroll-ctl .sline{position:absolute;top:0;bottom:0;inset-inline-start:7px;width:5px;border-radius:5px;
   background:rgba(250,204,21,.30);border:1px solid rgba(250,204,21,.55)}
+#scroll-ctl #spd-badge{position:absolute;inset-inline-end:26px;bottom:0;padding:5px 8px;border-radius:8px;
+  background:var(--gold);color:var(--ink);font:700 11px/1 'Tajawal',sans-serif;white-space:nowrap;box-shadow:0 4px 10px #0007}
+#scroll-ctl #spd-badge[hidden]{display:none}
 #scroll-ctl #spd-fill{position:absolute;bottom:0;inset-inline-start:7px;width:5px;border-radius:5px;
   background:linear-gradient(180deg,#fff0a8,var(--gold));opacity:.95}
 #scroll-ctl #pos-mark{position:absolute;inset-inline-start:7px;width:16px;height:4px;border-radius:3px;background:#fff;box-shadow:0 0 6px #fff8;opacity:.9;pointer-events:none}
-#scroll-ctl #spd-thumb{position:absolute;inset-inline-start:0;width:19px;height:19px;border-radius:50%;
+#scroll-ctl #spd-thumb{display:none;position:absolute;inset-inline-start:0;width:19px;height:19px;border-radius:50%;
   background:var(--gold);border:2px solid #14112f;box-shadow:0 2px 8px rgba(0,0,0,.65),0 0 0 1px rgba(250,204,21,.5)}
 
 .hcard .htxt{display:flex;flex-direction:column;gap:4px;flex:1;text-align:right}
@@ -419,7 +422,7 @@ main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 
 .tlabel{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px}
 .ttxt{font-size:calc(var(--tsize) + 1px);line-height:2.1;color:#f4f2ff;text-align:right;text-align-last:right;font-weight:500}
 .etxt{font-size:15px;line-height:1.7;color:var(--text-2);direction:ltr;text-align:left;text-align-last:left}
-.aactions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.aactions{display:none}
 .chip{font-size:10.5px;font-weight:700;padding:4px 8px;min-height:28px;height:28px;border-radius:20px;
   display:inline-flex;align-items:center;gap:5px;background:rgba(139,148,255,.16);
   border:1px solid rgba(139,148,255,.55);color:#dad7ff}
@@ -1001,6 +1004,7 @@ nav button.on{color:var(--green)}
       <button class="ibtn nav-text" id="r-back">رجوع</button>
       <div class="title" id="r-title">سورة الفاتحة<small id="r-sub"></small></div>
       <button class="ibtn gold" id="r-play" title="تشغيل / إيقاف السورة">▶</button>
+      <button class="ibtn nav-text" id="r-bm" title="علامة على الآية اللي في النص">☆</button>
       <button class="ibtn nav-text" id="r-dl" title="نزّل صوت السورة">تحميل</button>
     </div>
     <div class="seg" id="r-seg">
@@ -1019,6 +1023,7 @@ nav button.on{color:var(--green)}
   <div id="scroll-ctl" role="slider" tabindex="0" aria-label="سرعة تحريك السورة" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="1">
     <span class="sline" aria-hidden="true"></span>
     <span id="spd-fill" aria-hidden="true"></span>
+    <span id="spd-badge" hidden aria-hidden="true"></span>
     <span id="spd-thumb" aria-hidden="true"></span>
   </div>
 </div>
@@ -1109,6 +1114,7 @@ const S = {
 };
 delete S.settings.theme;
 const aud = $('#aud');
+try { aud.preload = 'auto'; aud.setAttribute('playsinline', ''); } catch (e) {}
 if (S.last && !S.last.ts) { S.last = null; store.set('q.last', null); }
 
 /* ================= data ================= */
@@ -2522,6 +2528,7 @@ async function startWordSync(s, a, token) {
 /* ---------- تحريك السورة مع الصوت ---------- */
 let autoTimer = null, autoPausedUntil = 0, autoAcc = 0;
 const SPD_MIN = 0.5, SPD_MAX = 5;
+let spdBadgeT = 0;
 function spdClamp(v) { return Math.min(SPD_MAX, Math.max(SPD_MIN, +v || 1)); }
 function spdLabel() {
   const v = Math.round(spdClamp(S.scrollSpeed) * 10) / 10;
@@ -2529,18 +2536,13 @@ function spdLabel() {
 }
 function renderSpd() {
   const c = $('#scroll-ctl'); if (!c) return;
-  const v = spdClamp(S.scrollSpeed);
-  const p = Math.log(v / SPD_MIN) / Math.log(SPD_MAX / SPD_MIN);
-  const fill = $('#spd-fill'), th = $('#spd-thumb');
-  if (fill) fill.style.height = (p * 100) + '%';
-  if (th) th.style.bottom = 'calc(' + (p * 100) + '% - 10px)';
-  c.setAttribute('aria-valuenow', String(v));
   renderPos();
 }
 let posRaf = 0;
 function renderPos() {
-  const mark = document.getElementById('pos-mark');
-  if (!mark) return;
+  const c0 = document.getElementById('scroll-ctl');
+  if (!c0) return;
+  const fill = document.getElementById('spd-fill');
   const b = document.getElementById('r-body');
   let p = 0;
   if (b && b.scrollHeight > b.clientHeight + 4) {
@@ -2551,7 +2553,8 @@ function renderPos() {
     p = total ? ((S.ayah || 1) - 1) / Math.max(1, total - 1) : 0;
   }
   p = Math.min(1, Math.max(0, p));
-  mark.style.bottom = 'calc(' + (p * 100) + '% - 2px)';
+  if (fill) fill.style.height = (p * 100) + '%';
+  c0.setAttribute('aria-valuenow', String(Math.round(p * 100)));
 }
 function queuePos() {
   if (posRaf) return;
@@ -2564,6 +2567,13 @@ function spdFromClientY(y) {
   const p = Math.min(1, Math.max(0, (r.bottom - y) / r.height));
   S.scrollSpeed = Math.round(SPD_MIN * Math.pow(SPD_MAX / SPD_MIN, p) * 10) / 10;
   store.set('q.scrollspeed', S.scrollSpeed);
+  const badge = document.getElementById('spd-badge');
+  if (badge) {
+    badge.hidden = false;
+    badge.textContent = '×' + toAr(String(S.scrollSpeed).replace('.', '٫'));
+    clearTimeout(spdBadgeT);
+    spdBadgeT = setTimeout(() => { badge.hidden = true; }, 1200);
+  }
   renderSpd();
 }
 let followRAF = 0, scrollPausedUntil = 0, progScroll = false;
@@ -4247,7 +4257,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v139', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-core-v140', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
