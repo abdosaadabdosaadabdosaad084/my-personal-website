@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v180">
+<meta name="app-ver" content="v181">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4588,6 +4588,23 @@ function initInstall() {
 }
 
 /* ================= service worker ================= */
+async function ensureShellCached() {
+  try {
+    const keys = (await caches.keys()).filter(k => k.indexOf('quran-core') === 0);
+    if (!keys.length) return;
+    const idx = new URL('./index.html', location.href).href;
+    for (const k of keys) {
+      try {
+        const c = await caches.open(k);
+        const hit = await c.match(idx, { ignoreSearch: true });
+        if (!hit) {
+          const r = await fetch(idx, { cache: 'reload' });
+          if (r && r.ok) await c.put(idx, r.clone());
+        }
+      } catch (e) {}
+    }
+  } catch (e) {}
+}
 async function initSW() {
   if (!('serviceWorker' in navigator)) return;
   const hadCtrl = !!navigator.serviceWorker.controller;
@@ -4604,6 +4621,7 @@ async function initSW() {
   navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdate);
   try {
     const reg = await navigator.serviceWorker.register('./sw.js?v=' + APP_VER, { updateViaCache: 'none', scope: './' });
+    ensureShellCached();
     const checkUpdate = () => { try { reg.update(); } catch (e) {} };
     checkUpdate();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });

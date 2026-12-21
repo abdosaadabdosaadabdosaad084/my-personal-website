@@ -1,27 +1,31 @@
-const CORE = 'quran-core-v180';
+const CORE = 'quran-core-v181';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
 const SEERAH = 'quran-seerah-v1';
 const PAGES = 'quran-pages-v1';
+/* الشل بس — صغير وسريع، والملفات الكبيرة بتتخزن عند أول استخدام */
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png',
   './fonts/AmiriQuran-400-arabic.woff2',
   './fonts/Tajawal-400-arabic.woff2',
   './fonts/Tajawal-700-arabic.woff2',
-  './bell.wav', './adhan-1.mp3', './adhan-2.mp3', './adhan-3.mp3', './quran-data.json',
-  './words-ar-1.json', './words-ar-2.json', './words-ar-3.json', './words-ar-4.json', './words-ar-5.json'
+  './bell.wav'
 ];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CORE);
     let done = 0;
+    try { self.skipWaiting(); } catch (err) {}
     for (const u of ASSETS) {
       try {
         const abs = new URL(u, self.registration.scope).href;
-        const r = await fetch(new Request(abs, { cache: 'reload' }));
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch(new Request(abs, { cache: 'reload', signal: ctl.signal }));
+        clearTimeout(tm);
         if (r && r.ok) await c.put(abs, r);
       } catch (err) { /* keep installing even if one asset fails */ }
       done++;
