@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v183">
+<meta name="app-ver" content="v184">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -378,12 +378,15 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
 #r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
 /* ٣ سرعات بدل السحب المستمر */
-#spd3{display:none;gap:6px;height:24px;align-items:center;padding:0 2px;touch-action:manipulation}
-#spd3 b{flex:1;height:11px;border-radius:7px;cursor:pointer;opacity:.30;transition:opacity .15s,transform .15s,box-shadow .15s}
-#spd3 b:nth-child(1){background:#5ee0b0}
-#spd3 b:nth-child(2){background:#f2c14e}
-#spd3 b:nth-child(3){background:#f2795b}
-#spd3 b.on{opacity:1;transform:scaleY(1.45);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(255,255,255,.22)}
+#spd3{display:none;gap:6px;height:28px;padding:0 2px;touch-action:manipulation}
+#spd3{align-items:stretch}
+#spd3 b{flex:1;height:24px;border-radius:8px;cursor:pointer;opacity:.34;position:relative;background:transparent;transition:opacity .15s}
+#spd3 b::after{content:"";position:absolute;left:0;right:0;top:7px;height:11px;border-radius:7px;background:currentColor;transition:top .15s,height .15s,box-shadow .15s}
+#spd3 b:nth-child(1){color:#5ee0b0}
+#spd3 b:nth-child(2){color:#f2c14e}
+#spd3 b:nth-child(3){color:#f2795b}
+#spd3 b.on{opacity:1}
+#spd3 b.on::after{top:3px;height:18px;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(255,255,255,.22)}
 /* فقاعة الوقت وقت السحب */
 .seek-tip{position:absolute;bottom:100%;left:0;transform:translateX(-50%);background:rgba(0,0,0,.85);
   color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap;
