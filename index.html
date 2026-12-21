@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v185">
+<meta name="app-ver" content="v186">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -378,7 +378,17 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
 #r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
 /* ٣ سرعات بدل السحب المستمر */
-#spd3{display:none;gap:6px;height:28px;padding:0 2px;touch-action:manipulation}
+.rhead .hr1,.rhead .hr2,.rhead .hr3,.rhead .hr4{display:flex;align-items:center;gap:6px;width:100%}
+.rhead .hbtn{flex:1;min-width:0;height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#d9d6ef;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;padding:0 4px;cursor:pointer}
+.rhead .hbtn:active{background:rgba(255,255,255,.12)}
+.rhead .hbtn.gold{background:var(--gold);border-color:var(--gold);color:#151233}
+.rhead .hbtn.dl{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.40);color:var(--gold-2)}
+.rhead .hbtn.on{background:var(--green);border-color:var(--green);color:var(--ink)}
+.rhead .hbtn.fsb{flex:0 0 34px;width:34px;font-size:11px}
+.rhead .hlabel{font-size:10px;color:var(--muted);font-weight:700;flex:none}
+.rhead .hr3 .qari{flex:1;min-width:0;height:32px;font-size:10.5px}
+.rhead .hr4{min-height:28px}
+#spd3{display:none;gap:6px;height:28px;padding:0 2px;touch-action:manipulation;flex:1}
 #spd3{align-items:stretch}
 #spd3 b{flex:1;height:24px;border-radius:8px;cursor:pointer;opacity:.34;position:relative;background:transparent;transition:opacity .15s}
 #spd3 b::after{content:"";position:absolute;left:0;right:0;top:7px;height:11px;border-radius:7px;background:currentColor;transition:top .15s,height .15s,box-shadow .15s}
@@ -1049,27 +1059,29 @@ nav button.on{color:var(--green)}
 <!-- ======== reader ======== -->
 <div id="reader">
   <div class="rhead">
-    <div class="row1">
-      <button class="ibtn nav-text" id="r-back">رجوع</button>
-      <div class="title" id="r-title">سورة الفاتحة<small id="r-sub"></small></div>
-      <button class="ibtn gold" id="r-play" title="تشغيل / إيقاف السورة">▶</button>
-      <button class="ibtn nav-text" id="r-bm" title="علامة على الآية اللي في النص">☆</button>
-      <button class="ibtn nav-text" id="r-dl" title="نزّل صوت السورة">تحميل</button>
+    <div class="hr1">
+      <button class="hbtn" id="r-back">رجوع</button>
+      <button class="hbtn" data-mode="quran">عربي</button>
+      <button class="hbtn" data-mode="en">إنجليزي</button>
+      <button class="hbtn" id="r-resume">استئناف</button>
     </div>
-    <div class="seg" id="r-seg">
-      <button data-mode="quran" class="on">مصحف</button>
-      <button type="button" id="r-dlall" class="dlall" title="نزّل المصحف كله أوفلاين">تحميل كامل</button>
-      <button data-mode="en">English</button>
+    <div class="hr2">
+      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله أوفلاين">تحميل كل</button>
+      <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
+      <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">تحميل آية</button>
+      <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">تحميل سورة</button>
     </div>
-    <div class="qarirow">
+    <div class="hr3">
       <select class="qari" id="r-qari"></select>
-      <button class="fsbtn" data-fs="q" data-d="-1" aria-label="تصغير خط المصحف">A−</button>
-      <span class="fsval" data-fsv="q" aria-live="polite"></span>
-      <button class="fsbtn" data-fs="q" data-d="1" aria-label="تكبير خط المصحف">A+</button>
+      <span class="hlabel">الخط</span>
+      <button class="hbtn fsb" data-fs="q" data-d="-1" aria-label="تصغير الخط">A−</button>
+      <button class="hbtn fsb" data-fs="q" data-d="1" aria-label="تكبير الخط">A+</button>
+    </div>
+    <div class="hr4">
+      <div id="r-prog"><i id="r-prog-fill"></i><b id="r-prog-knob"></b><span class="seek-tip" id="r-prog-tip" hidden></span></div>
+      <div id="spd3" role="group" aria-label="سرعة القراءة"><b data-spd="0"></b><b data-spd="1"></b><b data-spd="2"></b></div>
     </div>
     <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
-    <div id="r-prog"><i id="r-prog-fill"></i><b id="r-prog-knob"></b><span class="seek-tip" id="r-prog-tip" hidden></span></div>
-    <div id="spd3" role="group" aria-label="سرعة القراءة"><b data-spd="0"></b><b data-spd="1"></b><b data-spd="2"></b></div>
   </div>
   <div class="rbody" id="r-body"></div>
 
@@ -2314,11 +2326,7 @@ function pageBarHtml(s) {
   const total = (mem.quran && mem.quran.surahs[s - 1] || []).length || 0;
   let nums = '';
   for (let i = 1; i <= total; i++) nums += `<button class="agnum" data-goayah="${i}">${toAr(i)}</button>`;
-  return `<div class="pagebar">
-    <button class="pdl" id="pb-dl-surah" title="حمّل صوت السورة كلها"><span>تحميل السورة</span></button>
-    <button class="pdl" id="pb-dl-ayah" title="أرقام الآيات وتحميل الآية"><span>تحميل الآية</span></button>
-  </div>
-  <div class="agrid" id="agrid" hidden>${nums}</div>`;
+  return `<div class="agrid" id="agrid" hidden>${nums}</div>`;
 }
 function wordSpans(text) {
   return esc(text).split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
@@ -2425,9 +2433,9 @@ function surahNavHtml(s) {
 async function renderReader() {
   const q = await data();
   const s = S.surah, ayahs = q.surahs[s - 1];
-  $('#r-title').firstChild.nodeValue = q.names[s - 1];
-  $('#r-sub').textContent = '';
-  $$('#r-seg button[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  const _t = $('#r-title'); if (_t && _t.firstChild) _t.firstChild.nodeValue = q.names[s - 1];
+  const _s = $('#r-sub'); if (_s) _s.textContent = '';
+  $$('.rhead [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   const qn = $('#qari-note');
   if (qn) qn.hidden = !isSurahOnly();
 
@@ -4047,7 +4055,14 @@ function wire() {
     S.ayah = a;
     playAyah(a);
   };
-  $('#r-dl').onclick = downloadSurahAudio;
+  const rdl2 = $('#r-dl-surah2'); if (rdl2) rdl2.onclick = e => { e.stopPropagation(); downloadSurahAudio(); };
+  const rda2 = $('#r-dl-ayah2'); if (rda2) rda2.onclick = e => { e.stopPropagation(); downloadAyahFile(centred()); };
+  const rres = $('#r-resume'); if (rres) rres.onclick = e => {
+    e.stopPropagation();
+    const l = store.get('q.last', null);
+    if (l && l.s) navigate('#/surah/' + l.s + '/' + (l.a || 1));
+    else navigate('#/surah/1');
+  };
   const sctl = $('#scroll-ctl');
   if (sctl) {
     let dragging = false;
@@ -4074,7 +4089,7 @@ function wire() {
       autoPausedUntil = Date.now() + 5000;
     }, { passive: true }));
   }
-  $$('#r-seg button[data-mode]').forEach(b => b.onclick = async () => {
+  $$('.rhead [data-mode]').forEach(b => b.onclick = async () => {
     S.mode = b.dataset.mode;
     if (S.mode === 'en') await data().catch(() => {});
     await renderReader();
