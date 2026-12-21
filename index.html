@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v173">
+<meta name="app-ver" content="v174">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4547,11 +4547,11 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-core-v146', 'quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1'];
+const KEEP_CACHES = ['quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1', 'quran-pages-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => KEEP_CACHES.indexOf(k) === -1).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => KEEP_CACHES.indexOf(k) === -1 && k.indexOf('quran-core') !== 0).map(k => caches.delete(k)));
   } catch (e) {}
 }
 
@@ -4598,12 +4598,20 @@ async function checkAppVersion() {
   applySettings();
   wire();
   initInstall();
-  renderSurahList();
+  try { renderSurahList(); } catch (e) { console.warn('list', e); }
   const wasReading = !!(S.last && S.last.open);
   const hadHash = /^#\/(surah|mpage|mushaf|index|tafsir|search|tajweed|seerah|hadith|names|settings|prayer)/.test(location.hash || '');
   if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
-  route();
+  try { route(); } catch (e) { console.warn('route', e); }
   updateNet();
+  setTimeout(() => {
+    const main = document.querySelector('.view.on');
+    const empty = !main || !main.innerText.trim();
+    if (empty) {
+      const b = document.getElementById('banner'), t = document.getElementById('banner-txt');
+      if (b && t) { t.textContent = 'التطبيق محتاج نت مرة واحدة عشان يحمّل بياناته'; b.classList.add('show'); }
+    }
+  }, 2500);
   initSW();
   checkAppVersion();
   setTimeout(checkAppVersion, 4000);
