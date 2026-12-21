@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v196">
+<meta name="app-ver" content="v197">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -3396,65 +3396,96 @@ const AP_KEY = 'q.audioprefetch';
 function apEl() { return document.getElementById('apbar'); }
 function apShow(on) { const el = apEl(); if (el) el.classList.toggle('on', !!on); }
 function apReading() { return !!(document.querySelector('#view-pages.active') || document.querySelector('#view-mpage.active')); }
-let apHideT = 0;
-function apPaint(d, complete, waitWifi) {
-  const t = document.getElementById('apbar-t'), b = document.querySelector('#apbar i b');
+let apHideT = 0, apLastPhase = '';
+const AP_SHORT = {
+  'Alafasy_128kbps': 'العفاسي', 'MaherAlMuaiqly128kbps': 'المعيقلي', 'Minshawy_Murattal_128kbps': 'المنشاوي',
+  'Husary_128kbps': 'الحصري', 'Abdul_Basit_Murattal_192kbps': 'عبد الباسط', 'Abdul_Basit_Mujawwad_128kbps': 'عبد الباسط مجود',
+  'Saood_ash-Shuraym_128kbps': 'الشريم', 'Muhammad_Ayyoub_128kbps': 'أيوب', 'Hudhaify_128kbps': 'الحذيفي',
+  'Yasser_Ad-Dussary_128kbps': 'الدوسري', 'Mohammad_al_Tablaway_128kbps': 'الطبلاوي'
+};
+const AP_JUZ = (function () { const o = []; for (let s = 78; s <= 114; s++) o.push(s); return o; })();
+const AP_REST = (function () { const o = []; for (let s = 1; s <= 77; s++) o.push(s); return o; })();
+const AP_ORDER = AP_JUZ.concat(AP_REST);
+function apJobs(chosen) {
   const q = mem.quran;
-  const len = s => (q && q.surahs && q.surahs[s - 1]) ? q.surahs[s - 1].length : 0;
-  const ammah = AP_ORDER.slice(0, 37).reduce((x, s) => x + len(s), 0) || 564;
-  const all = AP_ORDER.reduce((x, s) => x + len(s), 0) || 6236;
-  d = Math.max(0, Math.min(d || 0, all));
-  let txt, pct;
-  if (complete) { txt = 'الصوت اتحمّل ✓'; pct = 100; }
-  else if (waitWifi) { txt = 'الصوت: باقي التحميل على الواي فاي'; pct = d / all * 100; }
-  else if (d < ammah) { txt = 'الصوت: جزء عمّ ' + toAr(Math.round(d / ammah * 100)) + '٪'; pct = d / ammah * 100; }
-  else { txt = 'الصوت: ' + toAr(Math.round(d / all * 100)) + '٪'; pct = d / all * 100; }
+  if (!q || !q.surahs) return [];
+  const jobs = [];
+  const add = (rid, s, ph) => { const n = (q.surahs[s - 1] || []).length; for (let a = 1; a <= n; a++) jobs.push([rid, s, a, ph]); };
+  for (const s of AP_JUZ) add(chosen, s, 'a');
+  for (const r of RECITERS) { const rid = r[0]; if (rid === chosen || SURAH_ONLY[rid] || !AP_SHORT[rid]) continue; for (const s of AP_JUZ) add(rid, s, 'b'); }
+  for (const s of AP_REST) add(chosen, s, 'c');
+  return jobs;
+}
+function apPaint(d, jobs, k, state) {
+  const t = document.getElementById('apbar-t'), b = document.querySelector('#apbar i b');
+  const total = (jobs && jobs.length) || 1;
+  d = Math.max(0, Math.min(d || 0, total));
+  const pct = Math.round(d / total * 100);
+  let txt;
+  if (state === 'done') { txt = 'الصوت اتحمّل ✓'; }
+  else if (state === 'space') { txt = 'الصوت: المساحة مش كفاية'; }
+  else if (state === 'wifi') { txt = 'الصوت: باقي التحميل على الواي فاي'; }
+  else {
+    const j = jobs && jobs[k] ? jobs[k] : jobs && jobs[jobs.length - 1];
+    const nm = j ? (AP_SHORT[j[0]] || '') : '';
+    txt = 'الصوت: ' + nm + ' ' + toAr(pct) + '٪';
+    if (j && j[3] === 'b' && apLastPhase === 'a') { txt = 'الصوت: جزء عمّ اتحمّل ✓ — ' + nm + ' ' + toAr(pct) + '٪'; }
+    if (j) apLastPhase = j[3];
+  }
   if (t) t.textContent = txt;
-  if (b) b.style.width = Math.max(2, Math.min(100, pct)) + '%';
-  if (!apReading() && !complete) { apShow(false); return; }
+  if (b) b.style.width = Math.max(2, Math.min(100, state === 'done' ? 100 : (d / total * 100))) + '%';
+  if (!apReading() && state !== 'done') { apShow(false); return; }
   apShow(true);
   clearTimeout(apHideT);
-  if (complete) apHideT = setTimeout(() => apShow(false), 7000);
+  if (state === 'done') apHideT = setTimeout(() => apShow(false), 7000);
 }
 function apRepaint() {
   const st = apRead();
   if (!st || !mem.quran) return;
-  if ((st.i || 0) >= AP_ORDER.length) { apShow(false); return; }
-  apPaint(st.d || 0, false, false);
+  if ((st.k || 0) >= 1 && st.done) { apShow(false); return; }
+  const jobs = apJobs(S.settings.reciter);
+  if (!jobs.length) return;
+  apPaint(st.d || 0, jobs, st.k || 0, false);
 }
-const AP_ORDER = (function () { const o = []; for (let s = 78; s <= 114; s++) o.push(s); for (let s = 1; s <= 77; s++) o.push(s); return o; })();
+async function apHasSpace() {
+  try {
+    const e = await navigator.storage.estimate();
+    if (!e || !e.quota) return true;
+    return (e.quota - e.usage) > 350 * 1024 * 1024;
+  } catch (e) { return true; }
+}
 function apRead() { try { return JSON.parse(localStorage.getItem(AP_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function apWrite(v) { try { localStorage.setItem(AP_KEY, JSON.stringify(v)); } catch (e) {} }
-function audioPrefetchReset() { apWrite({ rid: S.settings.reciter, i: 0, a: 1, d: 0 }); }
+function audioPrefetchReset() { apWrite({ sig: '', k: 0, d: 0, done: 0 }); }
 let audioPrefetchBusy = false;
 async function audioPrefetchLoop() {
   if (!navigator.onLine) return;
   if (navigator.connection && navigator.connection.saveData) return;
   const q = mem.quran || (await data().catch(() => null));
   if (!q || !q.surahs) return;
-  const rid = S.settings.reciter;
+  const chosen = S.settings.reciter;
+  const jobs = apJobs(chosen);
+  if (!jobs.length) return;
+  const sig = 'v3|' + chosen + '|' + jobs.length;
   let st = apRead();
-  if (st.rid !== rid) { st = { rid: rid, i: 0, a: 1, d: 0 }; apWrite(st); }
-  let i = st.i || 0, a = st.a || 1, d = st.d || 0;
-  setTimeout(() => apPaint(d, false, false), 500);
-  while (i < AP_ORDER.length) {
-    if (S.settings.reciter !== rid) return;
-    if (i >= 37 && !apOnWifi()) { apPaint(d, false, true); return; }   // بعد جزء عمّ: واي فاي بس
-    const s = AP_ORDER[i];
-    const total = (q.surahs[s - 1] || []).length;
-    if (!total) { i++; a = 1; apWrite({ rid: rid, i: i, a: a }); continue; }
-    for (; a <= total; a++) {
-      if (!navigator.onLine) { apWrite({ rid: rid, i: i, a: a }); return; }
-      if (S.settings.reciter !== rid) return;
-      const okc = await cacheOne(ayahUrl(rid, s, a));
-      if (okc) d++;
-      apWrite({ rid: rid, i: i, a: a, d: d });
-      if (okc) apPaint(d, false, false);
-      await new Promise(res => setTimeout(res, 120));
-    }
-    i++; a = 1; apWrite({ rid: rid, i: i, a: a, d: d });
+  if (st.sig !== sig) { st = { sig: sig, k: 0, d: 0, done: 0 }; apWrite(st); apLastPhase = ''; }
+  let k = st.k || 0, d = st.d || 0;
+  setTimeout(() => apPaint(d, jobs, k, false), 500);
+  while (k < jobs.length) {
+    const j = jobs[k];
+    if (j[3] !== 'a' && !apOnWifi()) { apWrite({ sig: sig, k: k, d: d, done: 0 }); apPaint(d, jobs, k, 'wifi'); return; }
+    if (!navigator.onLine) { apWrite({ sig: sig, k: k, d: d, done: 0 }); return; }
+    if (S.settings.reciter !== chosen) { apWrite({ sig: sig, k: k, d: d, done: 0 }); return; }
+    const ok = await cacheOne(ayahUrl(j[0], j[1], j[2]));
+    if (ok) d++;
+    k++;
+    apWrite({ sig: sig, k: k, d: d, done: 0 });
+    if (ok) apPaint(d, jobs, k, false);
+    if (k % 40 === 0 && !(await apHasSpace())) { apWrite({ sig: sig, k: k, d: d, done: 0 }); apPaint(d, jobs, k, 'space'); return; }
+    await new Promise(res => setTimeout(res, 120));
   }
-  apPaint(d, true, false);
+  apWrite({ sig: sig, k: k, d: d, done: 1 });
+  apPaint(d, jobs, k, 'done');
 }
 function apOnWifi() {
   const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
