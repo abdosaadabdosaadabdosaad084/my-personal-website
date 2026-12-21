@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v192">
+<meta name="app-ver" content="v193">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -3398,6 +3398,7 @@ async function audioPrefetchLoop() {
   let i = st.i || 0, a = st.a || 1;
   while (i < AP_ORDER.length) {
     if (S.settings.reciter !== rid) return;
+    if (i >= 37 && !apOnWifi()) return;   // بعد جزء عمّ: واي فاي بس
     const s = AP_ORDER[i];
     const total = (q.surahs[s - 1] || []).length;
     if (!total) { i++; a = 1; apWrite({ rid: rid, i: i, a: a }); continue; }
@@ -3410,6 +3411,12 @@ async function audioPrefetchLoop() {
     }
     i++; a = 1; apWrite({ rid: rid, i: i, a: a });
   }
+}
+function apOnWifi() {
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!c) return false;
+  if (c.type) return c.type === 'wifi' || c.type === 'ethernet';
+  return false;
 }
 function startAudioPrefetch() {
   if (audioPrefetchBusy) return;
@@ -4901,6 +4908,11 @@ async function checkAppVersion() {
   initSW();
   startTimingPrefetch();
   startAudioPrefetch();
+  window.addEventListener('online', () => { startAudioPrefetch(); });
+  try {
+    const _c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (_c && _c.addEventListener) _c.addEventListener('change', () => { startAudioPrefetch(); });
+  } catch (e) {}
   checkAppVersion();
   setTimeout(checkAppVersion, 4000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAppVersion(); });
