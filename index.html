@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v195">
+<meta name="app-ver" content="v196">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -524,6 +524,14 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .mpnav button{background:none;border:0;color:#9aa3b2;font:inherit;padding:6px 12px}
 .mpnav button[disabled]{opacity:.3}
 .mpnav b{color:#e6e9ef;font-size:14px;font-weight:700}
+/* ---------- مؤشّر تحميل الصوت ---------- */
+#apbar{position:fixed;left:50%;bottom:76px;transform:translate(-50%,8px);z-index:60;pointer-events:none;
+  background:rgba(15,18,27,.9);color:#e6e9ef;font-family:'Tajawal',sans-serif;font-size:11.5px;font-weight:700;
+  padding:6px 12px 7px;border-radius:999px;border:1px solid rgba(200,161,58,.45);box-shadow:0 6px 18px -10px #000;
+  opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:78vw;overflow:hidden}
+#apbar.on{opacity:1;transform:translate(-50%,0)}
+#apbar i{display:block;height:2px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+#apbar i b{display:block;height:100%;width:0;background:#c8a13a;border-radius:2px;transition:width .3s}
 /* ---------- mushaf page (604) ---------- */
 .pgbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .pgnav{width:46px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--gold-35);
@@ -1491,6 +1499,7 @@ function showView(v) {
   if (v === 'settings') refreshStorage();
   if (v === 'tajweed') renderTajweed();
   if (v === 'mushaf') renderJuzList();
+  try { if (typeof apRepaint === 'function') setTimeout(apRepaint, 60); } catch (e) {}
   if (v === 'index') renderMushafIndex();
   if (v === 'prayer') { prRender(); if (prState().lat == null) prLocate(); else prLoad(false); }
   if (v === 'home') updateHomeResume();
@@ -3384,10 +3393,39 @@ async function cacheOne(url) {
 }
 /* تحميل الصوت في الخلفية من غير أي زرار: جزء عمّ الأول لكل قارئ، وبعدين باقي القرآن */
 const AP_KEY = 'q.audioprefetch';
+function apEl() { return document.getElementById('apbar'); }
+function apShow(on) { const el = apEl(); if (el) el.classList.toggle('on', !!on); }
+function apReading() { return !!(document.querySelector('#view-pages.active') || document.querySelector('#view-mpage.active')); }
+let apHideT = 0;
+function apPaint(d, complete, waitWifi) {
+  const t = document.getElementById('apbar-t'), b = document.querySelector('#apbar i b');
+  const q = mem.quran;
+  const len = s => (q && q.surahs && q.surahs[s - 1]) ? q.surahs[s - 1].length : 0;
+  const ammah = AP_ORDER.slice(0, 37).reduce((x, s) => x + len(s), 0) || 564;
+  const all = AP_ORDER.reduce((x, s) => x + len(s), 0) || 6236;
+  d = Math.max(0, Math.min(d || 0, all));
+  let txt, pct;
+  if (complete) { txt = 'الصوت اتحمّل ✓'; pct = 100; }
+  else if (waitWifi) { txt = 'الصوت: باقي التحميل على الواي فاي'; pct = d / all * 100; }
+  else if (d < ammah) { txt = 'الصوت: جزء عمّ ' + toAr(Math.round(d / ammah * 100)) + '٪'; pct = d / ammah * 100; }
+  else { txt = 'الصوت: ' + toAr(Math.round(d / all * 100)) + '٪'; pct = d / all * 100; }
+  if (t) t.textContent = txt;
+  if (b) b.style.width = Math.max(2, Math.min(100, pct)) + '%';
+  if (!apReading() && !complete) { apShow(false); return; }
+  apShow(true);
+  clearTimeout(apHideT);
+  if (complete) apHideT = setTimeout(() => apShow(false), 7000);
+}
+function apRepaint() {
+  const st = apRead();
+  if (!st || !mem.quran) return;
+  if ((st.i || 0) >= AP_ORDER.length) { apShow(false); return; }
+  apPaint(st.d || 0, false, false);
+}
 const AP_ORDER = (function () { const o = []; for (let s = 78; s <= 114; s++) o.push(s); for (let s = 1; s <= 77; s++) o.push(s); return o; })();
 function apRead() { try { return JSON.parse(localStorage.getItem(AP_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function apWrite(v) { try { localStorage.setItem(AP_KEY, JSON.stringify(v)); } catch (e) {} }
-function audioPrefetchReset() { apWrite({ rid: S.settings.reciter, i: 0, a: 1 }); }
+function audioPrefetchReset() { apWrite({ rid: S.settings.reciter, i: 0, a: 1, d: 0 }); }
 let audioPrefetchBusy = false;
 async function audioPrefetchLoop() {
   if (!navigator.onLine) return;
@@ -3396,23 +3434,27 @@ async function audioPrefetchLoop() {
   if (!q || !q.surahs) return;
   const rid = S.settings.reciter;
   let st = apRead();
-  if (st.rid !== rid) { st = { rid: rid, i: 0, a: 1 }; apWrite(st); }
-  let i = st.i || 0, a = st.a || 1;
+  if (st.rid !== rid) { st = { rid: rid, i: 0, a: 1, d: 0 }; apWrite(st); }
+  let i = st.i || 0, a = st.a || 1, d = st.d || 0;
+  setTimeout(() => apPaint(d, false, false), 500);
   while (i < AP_ORDER.length) {
     if (S.settings.reciter !== rid) return;
-    if (i >= 37 && !apOnWifi()) return;   // بعد جزء عمّ: واي فاي بس
+    if (i >= 37 && !apOnWifi()) { apPaint(d, false, true); return; }   // بعد جزء عمّ: واي فاي بس
     const s = AP_ORDER[i];
     const total = (q.surahs[s - 1] || []).length;
     if (!total) { i++; a = 1; apWrite({ rid: rid, i: i, a: a }); continue; }
     for (; a <= total; a++) {
       if (!navigator.onLine) { apWrite({ rid: rid, i: i, a: a }); return; }
       if (S.settings.reciter !== rid) return;
-      await cacheOne(ayahUrl(rid, s, a));
-      apWrite({ rid: rid, i: i, a: a });
+      const okc = await cacheOne(ayahUrl(rid, s, a));
+      if (okc) d++;
+      apWrite({ rid: rid, i: i, a: a, d: d });
+      if (okc) apPaint(d, false, false);
       await new Promise(res => setTimeout(res, 120));
     }
-    i++; a = 1; apWrite({ rid: rid, i: i, a: a });
+    i++; a = 1; apWrite({ rid: rid, i: i, a: a, d: d });
   }
+  apPaint(d, true, false);
 }
 function apOnWifi() {
   const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -4924,6 +4966,7 @@ async function checkAppVersion() {
 })();
 </script>
 
+<div id="apbar"><span id="apbar-t">الصوت</span><i><b></b></i></div>
 </body>
                                                                                                                                                                                                                </html>
 
