@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v181">
+<meta name="app-ver" content="v182">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2239,6 +2239,7 @@ function dlAllPaint(done, total) {
   b.textContent = toAr(Math.round((done / total) * 100)) + '٪';
 }
 async function mpPrefetchPages() {
+  if (BUNDLED) { store.set('q.mpdl', 1); dlAllPaint(null, 0); return; }
   if (mpDlBusy || !navigator.onLine) return;
   if (store.get('q.mpdl') === 1) {
     try { const cc = await caches.open('quran-pages-v1'); const kk = await cc.keys(); if (kk.length >= 600) return; } catch (e) { return; }
@@ -4169,7 +4170,11 @@ function renderJuzList() {
 const PAGE_CACHE = 'quran-pages-v1';
 const pageMem = new Map();
 let PAGE = 1;
-const pageUrl = n => `https://api.quran.com/api/v4/verses/by_page/${n}?words=true&word_fields=line_number,text_uthmani_tajweed,char_type_name&per_page=50`;
+/* نسخة الأندرويد المدمجة (APK): الملفات جوه التطبيق وبتتقرأ من سيرفر محلي على 127.0.0.1 */
+const BUNDLED = (location.hostname === '127.0.0.1' || location.protocol === 'file:');
+const pageUrl = n => BUNDLED
+  ? ('./pages/' + String(n).padStart(3, '0') + '.json')
+  : `https://api.quran.com/api/v4/verses/by_page/${n}?words=true&word_fields=line_number,text_uthmani_tajweed,char_type_name&per_page=50`;
 function tjHtml(t) {
   return esc(t || '')
     .replace(/&lt;(?:tajweed|rule) class=([a-z_\-]+)&gt;/g, '<span class="tj-$1">')
@@ -4606,6 +4611,7 @@ async function ensureShellCached() {
   } catch (e) {}
 }
 async function initSW() {
+  if (BUNDLED) return;
   if (!('serviceWorker' in navigator)) return;
   const hadCtrl = !!navigator.serviceWorker.controller;
   let reloading = false;
