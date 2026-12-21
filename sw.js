@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v199';
+const CORE = 'quran-core-v200';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
@@ -153,7 +153,8 @@ async function navFallback(req) {
     const r = await net;
     return r || new Response('offline', { status: 503 });
   }
-  const timeout = new Promise(res => setTimeout(() => res(null), 2500));
+  /* بنستنى النت لحد ٦ ثواني قبل ما نرجع للنسخة المخزنة — عشان ما يفتحش نسخة قديمة */
+  const timeout = new Promise(res => setTimeout(() => res(null), 6000));
   const fresh = await Promise.race([net, timeout]);
   return fresh || cached;
 }
