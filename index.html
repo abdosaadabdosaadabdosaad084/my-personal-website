@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v182">
+<meta name="app-ver" content="v183">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -244,7 +244,13 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   font-size:12.5px;font-weight:800;padding:10px 16px;
   box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
 .mpbar3 button:active{background:rgba(13,18,34,.9)}
-.mpaper{background:#fbf6ea;border:0;border-radius:0;
+.mpaper{background-color:#f6efdf;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(120,90,40,.05) 0 .6px, transparent .9px),
+    radial-gradient(circle at 70% 65%, rgba(120,90,40,.04) 0 .6px, transparent .9px),
+    radial-gradient(140% 90% at 50% -10%, rgba(255,255,255,.65), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#f9f3e6 0%,#f4ecd9 100%);
+  background-size:9px 9px,13px 13px,100% 100%,100% 100%;border:0;border-radius:0;
   padding:6px 12px 6px;
   display:flex;flex:1;min-height:340px;position:relative;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -371,6 +377,13 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #r-prog #r-prog-knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;
   background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:translateY(-50%);pointer-events:none}
 #r-prog.drag #r-prog-knob{width:18px;height:18px;margin-left:-9px}
+/* ٣ سرعات بدل السحب المستمر */
+#spd3{display:none;gap:6px;height:24px;align-items:center;padding:0 2px;touch-action:manipulation}
+#spd3 b{flex:1;height:11px;border-radius:7px;cursor:pointer;opacity:.30;transition:opacity .15s,transform .15s,box-shadow .15s}
+#spd3 b:nth-child(1){background:#5ee0b0}
+#spd3 b:nth-child(2){background:#f2c14e}
+#spd3 b:nth-child(3){background:#f2795b}
+#spd3 b.on{opacity:1;transform:scaleY(1.45);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(255,255,255,.22)}
 /* فقاعة الوقت وقت السحب */
 .seek-tip{position:absolute;bottom:100%;left:0;transform:translateX(-50%);background:rgba(0,0,0,.85);
   color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap;
@@ -491,8 +504,8 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   box-shadow:0 10px 26px -18px #000;display:flex;height:calc(100vh - 242px);height:calc(100dvh - 242px);min-height:360px}
 .mpage{display:flex;flex-direction:column;width:100%;height:100%;font-size:21px}
 .mline{display:flex;align-items:center;justify-content:space-between;gap:.1em;direction:rtl;overflow:hidden;min-height:0;
-  font-family:'Amiri Quran',serif;font-size:1em;line-height:1.5;color:#000;
-  font-weight:500;text-shadow:none}
+  font-family:'Amiri Quran',serif;font-size:1em;line-height:1.5;color:#0a0a0a;
+  font-weight:600;-webkit-text-stroke:.28px currentColor;text-shadow:none;text-rendering:optimizeLegibility}
 .mline>*{flex:none}
 .mline.blank{min-height:1em}
 .ww{white-space:nowrap}
@@ -1053,6 +1066,7 @@ nav button.on{color:var(--green)}
     </div>
     <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
     <div id="r-prog"><i id="r-prog-fill"></i><b id="r-prog-knob"></b><span class="seek-tip" id="r-prog-tip" hidden></span></div>
+    <div id="spd3" role="group" aria-label="سرعة القراءة"><b data-spd="0"></b><b data-spd="1"></b><b data-spd="2"></b></div>
   </div>
   <div class="rbody" id="r-body"></div>
 
@@ -2738,7 +2752,9 @@ function renderPos() {
   if (seekBusy) return;
   const playingNow = !!(S.playing || (aud && !aud.paused));
   const rbar = document.getElementById('r-prog');
-  if (rbar) rbar.classList.toggle('prog', playingNow);
+  if (rbar) { rbar.classList.toggle('prog', playingNow); rbar.style.display = playingNow ? '' : 'none'; }
+  const s3el = document.getElementById('spd3');
+  if (s3el) s3el.style.display = playingNow ? 'none' : 'flex';
   if (!playingNow) { speedPaintAll(); return; }
   const fill = document.getElementById('r-prog-fill');
   const knob = document.getElementById('r-prog-knob');
@@ -4051,6 +4067,13 @@ function wire() {
     if (S.mode === 'en') await data().catch(() => {});
     await renderReader();
   });
+  const s3box = document.getElementById('spd3');
+  if (s3box) {
+    [...s3box.children].forEach(b => {
+      b.onclick = e => { e.preventDefault(); e.stopPropagation(); spd3Set(+b.dataset.spd); };
+    });
+    spd3Paint();
+  }
   bindSeekBar(document.getElementById('r-prog'), {
     label: f => 'سرعة القراءة ' + mpSpeedLabel(f <= 0.02 ? 0 : (SPD_MIN + f * (SPD_MAX - SPD_MIN))),
     end: f => { mpSpeedSet(f); renderPos(); }
@@ -4234,9 +4257,26 @@ function mpSpeedLabel(v) {
   if (v <= 0) return 'متوقف';
   return '×' + toAr(String(v).replace('.', '٫'));
 }
+const SPD3 = [1, 2.5, 4];
+function spd3Paint() {
+  const el = document.getElementById('spd3');
+  if (!el) return;
+  const v = +S.scrollSpeed || 0;
+  let idx = -1;
+  if (v > 0) idx = v <= 1.6 ? 0 : (v <= 3.2 ? 1 : 2);
+  const kids = el.children;
+  for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('on', i === idx);
+}
+function spd3Set(i) {
+  const v = SPD3[i] || SPD3[1];
+  S.scrollSpeed = v;
+  store.set('q.scrollspeed', v);
+  spd3Paint();
+}
 function speedPaintAll() {
   const v = Math.max(0, Math.min(SPD_MAX, +S.scrollSpeed || 0));
   const pct = (v <= 0 ? 0 : ((v - SPD_MIN) / (SPD_MAX - SPD_MIN)) * 100).toFixed(2) + '%';
+  spd3Paint();
   ['r-prog'].forEach(id => {
     const f = document.getElementById(id + '-fill');
     const k = document.getElementById(id + '-knob');
