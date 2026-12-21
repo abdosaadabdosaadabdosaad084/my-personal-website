@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v197">
+<meta name="app-ver" content="v198">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -3396,7 +3396,7 @@ const AP_KEY = 'q.audioprefetch';
 function apEl() { return document.getElementById('apbar'); }
 function apShow(on) { const el = apEl(); if (el) el.classList.toggle('on', !!on); }
 function apReading() { return !!(document.querySelector('#view-pages.active') || document.querySelector('#view-mpage.active')); }
-let apHideT = 0, apLastPhase = '';
+let apHideT = 0, apLastPhase = '', apFlash = '', apFlashT = 0;
 const AP_SHORT = {
   'Alafasy_128kbps': 'العفاسي', 'MaherAlMuaiqly128kbps': 'المعيقلي', 'Minshawy_Murattal_128kbps': 'المنشاوي',
   'Husary_128kbps': 'الحصري', 'Abdul_Basit_Murattal_192kbps': 'عبد الباسط', 'Abdul_Basit_Mujawwad_128kbps': 'عبد الباسط مجود',
@@ -3420,7 +3420,7 @@ function apPaint(d, jobs, k, state) {
   const t = document.getElementById('apbar-t'), b = document.querySelector('#apbar i b');
   const total = (jobs && jobs.length) || 1;
   d = Math.max(0, Math.min(d || 0, total));
-  const pct = Math.round(d / total * 100);
+  const pct = d > 0 ? Math.max(1, Math.round(d / total * 100)) : 0;
   let txt;
   if (state === 'done') { txt = 'الصوت اتحمّل ✓'; }
   else if (state === 'space') { txt = 'الصوت: المساحة مش كفاية'; }
@@ -3429,6 +3429,7 @@ function apPaint(d, jobs, k, state) {
     const j = jobs && jobs[k] ? jobs[k] : jobs && jobs[jobs.length - 1];
     const nm = j ? (AP_SHORT[j[0]] || '') : '';
     txt = 'الصوت: ' + nm + ' ' + toAr(pct) + '٪';
+    if (Date.now() - apFlashT < 4000 && apFlash) txt = apFlash;
     if (j && j[3] === 'b' && apLastPhase === 'a') { txt = 'الصوت: جزء عمّ اتحمّل ✓ — ' + nm + ' ' + toAr(pct) + '٪'; }
     if (j) apLastPhase = j[3];
   }
@@ -3480,6 +3481,7 @@ async function audioPrefetchLoop() {
     if (ok) d++;
     k++;
     apWrite({ sig: sig, k: k, d: d, done: 0 });
+    if (ok && jobs[k - 1] && jobs[k] && jobs[k][0] !== jobs[k - 1][0]) { apFlash = 'الصوت: خلص ' + (AP_SHORT[jobs[k - 1][0]] || '') + ' جزء عمّ ✓'; apFlashT = Date.now(); }
     if (ok) apPaint(d, jobs, k, false);
     if (k % 40 === 0 && !(await apHasSpace())) { apWrite({ sig: sig, k: k, d: d, done: 0 }); apPaint(d, jobs, k, 'space'); return; }
     await new Promise(res => setTimeout(res, 120));
