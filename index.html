@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v191">
+<meta name="app-ver" content="v192">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1337,6 +1337,9 @@ function applySettings() {
   $$('#colors .dot').forEach(d => d.classList.toggle('on', d.dataset.c === S.settings.color));
 }
 function afterReciterChange() {
+  startTimingPrefetch();
+  audioPrefetchReset();
+  setTimeout(startAudioPrefetch, 2500);
   const qn = $('#qari-note');
   if (qn) qn.hidden = !isSurahOnly();
   if ($('#reader').classList.contains('open')) {
@@ -2664,6 +2667,37 @@ async function surahTimings(s, ridOverride) {
   if (map.size) timingMem.set(key, map);   // لو التحميل فشل منحفظش خريطة فاضية، عشان نحاول تاني بعدين
   return map.size ? map : null;
 }
+/* تحميل توقيتات الكلمات لكل القرآن في الخلفية للقارئ المختار */
+async function timingPrefetchAll(rid) {
+  if (!rid || !navigator.onLine) return;
+  let c = null;
+  try { c = await withTimeout(caches.open(TIMING_CACHE), 2000); } catch (e) { c = null; }
+  if (!c) return;
+  for (let s = 1; s <= 114; s++) {
+    if (!navigator.onLine) return;
+    const url = timingUrl(rid, s);
+    let has = null;
+    try { has = await withTimeout(c.match(url), 900); } catch (e) { has = null; }
+    if (has) continue;
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (r && r.ok) {
+        const j = await r.json();
+        await c.put(url, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
+      }
+    } catch (e) {}
+    await new Promise(res => setTimeout(res, 350));
+  }
+}
+let timingPrefetchBusy = false;
+function startTimingPrefetch() {
+  const rid = WORD_RECITER[S.settings.reciter];
+  if (!rid || timingPrefetchBusy) return;
+  timingPrefetchBusy = true;
+  setTimeout(() => {
+    timingPrefetchAll(rid).catch(() => {}).finally(() => { timingPrefetchBusy = false; });
+  }, 3500);
+}
 let wordRAF = 0, wordCur = -1;
 function stopWordSync() {
   if (wordRAF) { cancelAnimationFrame(wordRAF); wordRAF = 0; }
@@ -3345,6 +3379,44 @@ async function cacheOne(url) {
     await c.put(url, r.clone());
     return true;
   } catch (e) { return false; }
+}
+/* تحميل الصوت في الخلفية من غير أي زرار: جزء عمّ الأول لكل قارئ، وبعدين باقي القرآن */
+const AP_KEY = 'q.audioprefetch';
+const AP_ORDER = (function () { const o = []; for (let s = 78; s <= 114; s++) o.push(s); for (let s = 1; s <= 77; s++) o.push(s); return o; })();
+function apRead() { try { return JSON.parse(localStorage.getItem(AP_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function apWrite(v) { try { localStorage.setItem(AP_KEY, JSON.stringify(v)); } catch (e) {} }
+function audioPrefetchReset() { apWrite({ rid: S.settings.reciter, i: 0, a: 1 }); }
+let audioPrefetchBusy = false;
+async function audioPrefetchLoop() {
+  if (!navigator.onLine) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  const q = mem.quran || (await data().catch(() => null));
+  if (!q || !q.surahs) return;
+  const rid = S.settings.reciter;
+  let st = apRead();
+  if (st.rid !== rid) { st = { rid: rid, i: 0, a: 1 }; apWrite(st); }
+  let i = st.i || 0, a = st.a || 1;
+  while (i < AP_ORDER.length) {
+    if (S.settings.reciter !== rid) return;
+    const s = AP_ORDER[i];
+    const total = (q.surahs[s - 1] || []).length;
+    if (!total) { i++; a = 1; apWrite({ rid: rid, i: i, a: a }); continue; }
+    for (; a <= total; a++) {
+      if (!navigator.onLine) { apWrite({ rid: rid, i: i, a: a }); return; }
+      if (S.settings.reciter !== rid) return;
+      await cacheOne(ayahUrl(rid, s, a));
+      apWrite({ rid: rid, i: i, a: a });
+      await new Promise(res => setTimeout(res, 120));
+    }
+    i++; a = 1; apWrite({ rid: rid, i: i, a: a });
+  }
+}
+function startAudioPrefetch() {
+  if (audioPrefetchBusy) return;
+  audioPrefetchBusy = true;
+  setTimeout(() => {
+    audioPrefetchLoop().catch(() => {}).finally(() => { audioPrefetchBusy = false; });
+  }, 9000);
 }
 function blobToB64(blob) {
   return new Promise((res, rej) => {
@@ -4769,7 +4841,7 @@ async function initSW() {
 
 
 /* keep only the current caches; wipe every stale one */
-const KEEP_CACHES = ['quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1', 'quran-pages-v1'];
+const KEEP_CACHES = ['quran-audio-v1', 'quran-media-v1', 'quran-hadith-v1', 'quran-seerah-v1', 'quran-pages-v1', 'quran-wordtimings-v1'];
 async function wipeStaleCaches() {
   try {
     const keys = await caches.keys();
@@ -4827,6 +4899,8 @@ async function checkAppVersion() {
   try { route(); } catch (e) { console.warn('route', e); }
   updateNet();
   initSW();
+  startTimingPrefetch();
+  startAudioPrefetch();
   checkAppVersion();
   setTimeout(checkAppVersion, 4000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAppVersion(); });
