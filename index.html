@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v179">
+<meta name="app-ver" content="v180">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1042,7 +1042,7 @@ nav button.on{color:var(--green)}
     </div>
     <div class="seg" id="r-seg">
       <button data-mode="quran" class="on">مصحف</button>
-      <button type="button" id="r-dlall" class="dlall" title="نزّل المصحف كله أوفلاين">تحميل</button>
+      <button type="button" id="r-dlall" class="dlall" title="نزّل المصحف كله أوفلاين">تحميل كامل</button>
       <button data-mode="en">English</button>
     </div>
     <div class="qarirow">
@@ -1149,13 +1149,52 @@ if (S.last && !S.last.ts) { S.last = null; store.set('q.last', null); }
 
 /* ================= data ================= */
 const mem = {};
+/* تخزين دائم جوه التطبيق (IndexedDB) — مش معتمد على service worker */
+const IDB_NAME = 'quran-store', IDB_STORE = 'kv';
+function idbOpen() {
+  return new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = () => { try { r.result.createObjectStore(IDB_STORE); } catch (e) {} };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+}
+async function idbPut(key, val) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) {}
+}
+async function idbGet(key) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const rq = tx.objectStore(IDB_STORE).get(key);
+      rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error);
+    });
+  } catch (e) { return null; }
+}
 async function data() {
   if (mem.all) return mem.all;
-  const r = await fetch('./quran-data.json');
-  if (!r.ok) throw new Error('data');
-  mem.all = await r.json();
-  mem.quran = mem.all;
-  return mem.all;
+  try {
+    const r = await fetch('./quran-data.json');
+    if (r && r.ok) {
+      const t = await r.text();
+      mem.all = JSON.parse(t); mem.quran = mem.all;
+      idbPut('quran-data', t);
+      return mem.all;
+    }
+  } catch (e) {}
+  const t = await idbGet('quran-data');
+  if (t) { try { mem.all = JSON.parse(t); mem.quran = mem.all; return mem.all; } catch (e) {} }
+  throw new Error('data');
 }
 const normAr = s => s.replace(HARAKAT, '').replace(/[\u0622\u0623\u0625]/g, '\u0627')
   .replace(/\u0671/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648')
@@ -1165,8 +1204,17 @@ const AR_EMPTY = { a: {}, g: {}, w: {}, r: {}, roots: [] };
 function arData() {
   if (!ARP) ARP = (async () => {
     const out = { a: {}, g: {}, w: {}, r: {}, roots: [] };
-    const parts = await Promise.all([1, 2, 3, 4, 5, 6].map(i =>
-      fetch('./words-ar-' + i + '.json').then(r => r.ok ? r.json() : null).catch(() => null)));
+    const loadWordFile = async (i) => {
+      const key = 'words-ar-' + i;
+      try {
+        const r = await fetch('./' + key + '.json');
+        if (r && r.ok) { const t = await r.text(); idbPut(key, t); try { return JSON.parse(t); } catch (e) { return null; } }
+      } catch (e) {}
+      const t = await idbGet(key);
+      if (t) { try { return JSON.parse(t); } catch (e) {} }
+      return null;
+    };
+    const parts = await Promise.all([1, 2, 3, 4, 5, 6].map(loadWordFile));
     let any = false;
     parts.forEach(d => {
       if (!d) return;
@@ -2186,7 +2234,7 @@ function dlAllPaint(done, total) {
   if (store.get('q.mpdl') === 1) { b.removeAttribute('dir'); b.textContent = '✓'; b.classList.add('done'); b.title = 'المصحف محمّل أوفلاين'; return; }
   b.classList.remove('done');
   b.title = 'نزّل المصحف كله أوفلاين';
-  if (done == null || !total) { b.removeAttribute('dir'); b.textContent = 'تحميل'; return; }
+  if (done == null || !total) { b.removeAttribute('dir'); b.textContent = 'تحميل كامل'; return; }
   b.setAttribute('dir', 'ltr');
   b.textContent = toAr(Math.round((done / total) * 100)) + '٪';
 }
@@ -2212,7 +2260,12 @@ async function mpPrefetchPages() {
         if (hit) ok++;
         else {
           const r = await fetch(pageUrl(n), { cache: 'no-store' });
-          if (r && r.ok) { await c.put(pageUrl(n), r.clone()); ok++; }
+          if (r && r.ok) {
+            const txt = await r.clone().text();
+            await c.put(pageUrl(n), r.clone());
+            idbPut('page-' + n, txt);
+            ok++;
+          }
         }
       } catch (e) {}
       done++;
@@ -2244,8 +2297,8 @@ function pageBarHtml(s) {
   let nums = '';
   for (let i = 1; i <= total; i++) nums += `<button class="agnum" data-goayah="${i}">${toAr(i)}</button>`;
   return `<div class="pagebar">
-    <button class="pdl" id="pb-dl-surah" title="حمّل صوت السورة كلها"><span>تحميل سورة</span><b>⤓</b></button>
-    <button class="pdl" id="pb-dl-ayah" title="أرقام الآيات وتحميل الآية"><span>تحميل آية</span><b>⤓</b></button>
+    <button class="pdl" id="pb-dl-surah" title="حمّل صوت السورة كلها"><span>تحميل السورة</span></button>
+    <button class="pdl" id="pb-dl-ayah" title="أرقام الآيات وتحميل الآية"><span>تحميل الآية</span></button>
   </div>
   <div class="agrid" id="agrid" hidden>${nums}</div>`;
 }
@@ -2354,7 +2407,7 @@ function surahNavHtml(s) {
 async function renderReader() {
   const q = await data();
   const s = S.surah, ayahs = q.surahs[s - 1];
-  $('#r-title').firstChild.nodeValue = 'سورة ' + q.names[s - 1];
+  $('#r-title').firstChild.nodeValue = q.names[s - 1];
   $('#r-sub').textContent = '';
   $$('#r-seg button[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   const qn = $('#qari-note');
@@ -4134,11 +4187,15 @@ async function pageData(n) {
     if (c) { const hit = await withTimeout(c.match(pageUrl(n)), 900); if (hit) data = await hit.json(); }
   } catch (e) {}
   if (!data) {
+    try { const t = await idbGet('page-' + n); if (t) data = JSON.parse(t); } catch (e) {}
+  }
+  if (!data) {
     try {
       const r = await fetch(pageUrl(n), { cache: 'no-store' });
       if (r && r.ok) {
         data = await r.json();
         caches.open(PAGE_CACHE).then(c => c.put(pageUrl(n), new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
+        idbPut('page-' + n, JSON.stringify(data));
       }
     } catch (e) { data = null; }
   }
@@ -4241,7 +4298,7 @@ async function renderPage(n) {
         const h = headsAt[i];
         const bs = (h.su !== 1 && h.su !== 9)
           ? '<div class="mline basmala"><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></div>' : '';
-        return `<div class="mline sheadline"><span class="shead">سورة ${esc(h.name)}</span></div>` + bs;
+        return `<div class="mline sheadline"><span class="shead">${esc(h.name)}</span></div>` + bs;
       }
       return l.length ? `<div class="mline">${l.join('')}</div>` : '<div class="mline blank"></div>';
     }).join('') + `<div class="mfoot">${toAr(n)}</div>`;
