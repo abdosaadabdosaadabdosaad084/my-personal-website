@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v208">
+<meta name="app-ver" content="v209">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -526,6 +526,15 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect width='22' height='22' fill='%231d6b4f'/%3E%3Cg fill='none' stroke='%23e2c56b' stroke-width='1.1'%3E%3Cpath d='M11 2.5l6.5 8.5L11 19.5 4.5 11z'/%3E%3Ccircle cx='11' cy='11' r='1.5' fill='%23e2c56b' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
   box-shadow:0 0 0 1.5px #c8a13a, inset 0 0 0 1.5px #c8a13a}
 #view-mpage .mpage{background:#f8f1de;border-radius:3px;padding:6px 8px 4px;box-shadow:inset 0 0 0 1px #c8a13a}
+/* صفحة عادية: من غير إطار ولا حدود، وبس الشريط الرفيع فوق (الفاتحة وأول البقرة بس عليهم الإطار) */
+#view-mpage .mpaper.mp-plain{padding:0;background:none;box-shadow:none;border-radius:0}
+#view-mpage .mpage.mp-plain{background:#f8f1de;border-radius:0;box-shadow:none;padding:8px 10px 6px}
+#view-mpage .mpage.mp-plain .mpstrip{border:0;border-bottom:1px solid #dcc79a;border-radius:0;background:none;padding:0 2px}
+#view-mpage .mpage.mp-plain .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px}
+/* حبر أفتح شوية على الورق الكريمي — أريح للعين */
+#view-mpage .mpage .mline{color:#3d3a31}
+#view-mpage .mpage .mline:not(.basmala):not(.sheadline){font-weight:600;-webkit-text-stroke:.18px currentColor}
+#view-mpage .mpage .mline.basmala{color:#3d3a31}
 
 #view-mpage .mline.sheadline>.mpwrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 #view-mpage .mline.mptop>.mpwrap{display:block}
@@ -897,7 +906,7 @@ nav button.on{color:var(--green)}
       </button>
       <button class="hcard" id="home-en">
         <span class="hic" aria-hidden="true">🌐</span>
-        <span class="ht">المصحف الإنجليزي</span>
+        <span class="ht">القرآن مترجم</span>
         <span class="hs">القرآن بترجمة Sahih International تحت كل آية</span>
       </button>
       <button class="hcard" data-view="prayer">
@@ -1150,7 +1159,6 @@ nav button.on{color:var(--green)}
     <div class="hr1">
       <button class="hbtn" id="r-back">رجوع</button>
       <button class="hbtn" data-mode="quran">عربي</button>
-      <button class="hbtn" data-mode="en">إنجليزي</button>
       <button class="hbtn" id="r-resume">استئناف</button>
     </div>
     <div class="hr2">
@@ -4668,6 +4676,10 @@ async function mp10Layout() {
   const ar2n = s => (s || '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660));
   const pageNum = (typeof PAGE !== 'undefined' && PAGE) ? PAGE
     : (parseInt(ar2n((document.getElementById('pg-num') || {}).textContent), 10) || 0);
+  // الإطار والزخرفة للفاتحة وأول البقرة بس؛ باقي الصفحات من غير حدود
+  const plain = pageNum > 2;
+  page.classList.toggle('mp-plain', plain);
+  if (page.parentElement) page.parentElement.classList.toggle('mp-plain', plain);
 
   // ---------- 1. heads -> cartouche (top) / compact band (inline)
   const all = [...page.querySelectorAll('.mline')];
@@ -4689,7 +4701,7 @@ async function mp10Layout() {
     sh.dataset.fixed = '1';
     sh.dataset.top = isTop ? '1' : '';
     sh.innerHTML = isTop
-      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b> · سورة ${name}</span></span><span class="mcart"><i>سُورَةُ ${name}</i></span></span></span>`
+      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b> · سورة ${name}</span></span>${plain ? '' : `<span class="mcart"><i>سُورَةُ ${name}</i></span>`}</span></span>`
       : `<span class="mpwrap"><span class="mpband">سورة ${name}${num ? ' <b>' + num + '</b>' : ''}</span></span>`;
   });
 
@@ -4766,7 +4778,7 @@ async function mp10Layout() {
   const fixedSlots = bandHeads + basRows;          // inline bands and the page-top basmala take a row
   const textBlocks = blocks.filter(b => b.t === 'text');
   const slotsMin = Math.max(3, TOTAL - fixedSlots);
-  const HEAD_TOP_H = 66, HEAD_BAND_H = 28, LH = 2.45;
+  const HEAD_TOP_H = 66, HEAD_BAND_H = 28;
   const headH = topHeads * HEAD_TOP_H + bandHeads * HEAD_BAND_H;
   const anchors = MP_ANCHORS[pageNum] || [];
   const isMark = t => t.classList.contains('wend') || t.classList.contains('an');
@@ -4824,6 +4836,51 @@ async function mp10Layout() {
     return out.filter(p => p[1] >= p[0]);
   }
 
+  // split [a..b] into exactly k rows, each as full as it can be (no stretched gaps)
+  function splitRows(toks, a, b, k, S) {
+    const n = b - a + 1;
+    if (k <= 0 || n <= 0) return [];
+    if (k >= n) { const one = []; for (let i = a; i <= b; i++) one.push([i, i]); return one; }
+    const kk = S / 100, sp = spaceW * kk, cap = W * 0.995;
+    const wid = i => wOf.get(toks[i]) * kk;
+    const rows = [];
+    let s = a, w = 0;
+    for (let i = a; i <= b; i++) {
+      const tw = wid(i) + sp;
+      if (i > s && w + tw > cap) { rows.push([s, i - 1]); s = i; w = tw; }
+      else w += tw;
+    }
+    rows.push([s, b]);
+    // fewer rows than required: split the longest row again, keeping ayah numbers with their word
+    while (rows.length < k) {
+      let bi = -1, best = 1;
+      rows.forEach((r, i) => { const c = r[1] - r[0] + 1; if (c > best) { best = c; bi = i; } });
+      if (bi < 0) break;
+      const r = rows[bi];
+      let m = r[0] + Math.floor((r[1] - r[0]) / 2);
+      while (m < r[1] && isMark(toks[m + 1])) m++;
+      if (m >= r[1]) m = r[1] - 1;
+      rows.splice(bi, 1, [r[0], m], [m + 1, r[1]]);
+    }
+    // more rows than allowed: join from the end
+    while (rows.length > k && rows.length > 1) {
+      const last = rows.pop(), prev = rows.pop();
+      rows.push([prev[0], last[1]]);
+    }
+    // never let a row spill: push its trailing words to the next row
+    for (let i = 0; i < rows.length - 1; i++) {
+      const r = rows[i];
+      let wsum = 0;
+      for (let j = r[0]; j <= r[1]; j++) wsum += wid(j) + sp;
+      while (wsum > cap && r[1] > r[0]) {
+        wsum -= wid(r[1]) + sp;
+        rows[i + 1][0] = r[1];
+        r[1] = r[1] - 1;
+      }
+    }
+    return rows.filter(r => r[1] >= r[0]);
+  }
+
   // ---------- 6. pick the biggest type that keeps every row inside the page
   const H_ = H - 6;
   let chosen = null;
@@ -4848,7 +4905,7 @@ async function mp10Layout() {
       const segs = segsAll[bi], k = countsAll[bi].slice();
       k[k.length - 1] += bonus[bi];
       const out = [];
-      segs.forEach((sg, i) => out.push(...balance(b.toks, sg.a, sg.b, k[i])));
+      segs.forEach((sg, i) => out.push(...splitRows(b.toks, sg.a, sg.b, k[i], S)));
       out.forEach(([x, z]) => {
         let w = 0;
         for (let i = x; i <= z; i++) w += wOf.get(b.toks[i]) * S / 100 + spaceW * S / 100;
@@ -4857,7 +4914,7 @@ async function mp10Layout() {
       plan.push(out); rowsTotal += out.length;
     });
     if (!ok) continue;
-    if ((fixedSlots + rowsTotal) * S * LH + headH > H_) continue;
+    if ((fixedSlots + rowsTotal) * S * 1.72 + headH > H_) continue;
     chosen = { S, plan, rowsTotal };
     break;
   }
