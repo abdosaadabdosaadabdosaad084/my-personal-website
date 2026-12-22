@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v271">
+<meta name="app-ver" content="v272">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -5032,16 +5032,37 @@ async function mtxCacheAll() {
     } catch (e) { fail++; }
   }
   const workers = [];
-  for (let w = 0; w < 4; w++) {
+  for (let w = 0; w < 2; w++) {
     workers.push((async function () {
       while (queue.length) {
         const n = queue.shift();
         await one(n);
+        await new Promise(function (r) { setTimeout(r, 120); });
         if (bt) bt.textContent = 'بنزّل صفحات المصحف للأوفلاين… ' + toAr(done) + '/' + toAr(total);
       }
     })());
   }
   await Promise.all(workers);
+  try {
+    const c2 = await caches.open('quran-tj-v1');
+    const miss2 = [];
+    for (let i = 1; i <= total; i++) {
+      const u = 'https://api.alquran.cloud/v1/page/' + i + '/quran-tajweed';
+      const hit = await c2.match(u);
+      if (!hit) miss2.push(i);
+    }
+    fail = miss2.length;
+    for (const n of miss2) {
+      await new Promise(function (r) { setTimeout(r, 300); });
+      try {
+        const u = 'https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed';
+        const r2 = await fetch(u, { cache: 'force-cache' });
+        if (r2 && r2.ok) { await c2.put(u, r2.clone()); fail--; }
+      } catch (e) {}
+      if (bt) bt.textContent = 'بنكمّل الصفحات الناقصة… باقي ' + toAr(fail);
+    }
+    done = total - fail;
+  } catch (e) {}
   if (bt) bt.textContent = fail ? ('خلص ' + toAr(done) + ' صفحة، فشل ' + toAr(fail)) : ('المصحف كله متخزن للأوفلاين (' + toAr(done) + ' صفحة)');
   if (bn) setTimeout(function () { bn.classList.remove('show'); }, 4000);
   if (st) st.textContent = 'المصحف متخزن (' + toAr(done) + ')';
