@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v225">
+<meta name="app-ver" content="v226">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -557,21 +557,23 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mcart::before{right:6px}
 #view-mpage .mcart::after{left:6px}
 #view-mpage .mcart i{font-style:normal;padding:0 36px;white-space:nowrap}
-/* ألوان التجويد في صفحة المصحف الملوّن (نفس تاجات quran.com) */
-#view-mpage .mpage .ww .tj-madda_normal{color:#1b6fd6!important}
-#view-mpage .mpage .ww .tj-madda_permissible{color:#2b57c8!important}
-#view-mpage .mpage .ww .tj-madda_obligatory,#view-mpage .mpage .ww .tj-madda_obligatory_monfasel,#view-mpage .mpage .ww .tj-madda_obligatory_mottasel{color:#0b2ea8!important}
-#view-mpage .mpage .ww .tj-madda_necessary{color:#7a00ff!important}
-#view-mpage .mpage .ww .tj-qalaqah{color:#cc2222!important}
-#view-mpage .mpage .ww .tj-ghunnah{color:#d2691e!important}
-#view-mpage .mpage .ww .tj-ikhafa,#view-mpage .mpage .ww .tj-ikhfa,#view-mpage .mpage .ww .tj-ikhfa_shafawi{color:#8a2be2!important}
-#view-mpage .mpage .ww .tj-iqlab{color:#0a86c4!important}
-#view-mpage .mpage .ww .tj-idgham_ghunnah,#view-mpage .mpage .ww .tj-idgham_shafawi,#view-mpage .mpage .ww .tj-idgham_wo_ghunnah{color:#2f7d32!important}
-#view-mpage .mpage .ww .tj-idgham_ikhfa{color:#c2185b!important}
-#view-mpage .mpage .ww .tj-idgham_mutajanisayn,#view-mpage .mpage .ww .tj-idgham_mutaqaribayn{color:#6b6b6b!important}
-#view-mpage .mpage .ww .tj-ham_wasl,#view-mpage .mpage .ww .tj-laam_shamsiyah,#view-mpage .mpage .ww .tj-silent,#view-mpage .mpage .ww .tj-slnt{color:#8c8577!important}
-#view-mpage .mpage .ww .tj-tafkhim{color:#b02a2a!important}
-#view-mpage .mpage .ww .tj-custom-alef-maksora,#view-mpage .mpage .ww .tj-custom-alef-maqsora{color:#0a0a0a!important}
+/* ألوان التجويد في صفحة المصحف الملوّن — نفس ألوان مصحفه المطبوع: أزرق للمد، بمبي للمد الطويل، أخضر للإدغام، برتقالي للغنة، رمادي للساكن */
+#view-mpage .mpage .ww .tj-madda_normal,
+#view-mpage .mpage .ww .tj-madda_permissible,
+#view-mpage .mpage .ww .tj-madda_obligatory,
+#view-mpage .mpage .ww .tj-madda_obligatory_monfasel,
+#view-mpage .mpage .ww .tj-madda_obligatory_mottasel{color:#2b8fc4!important}
+#view-mpage .mpage .ww .tj-madda_necessary{color:#e6186a!important}
+#view-mpage .mpage .ww .tj-qalaqah,
+#view-mpage .mpage .ww .tj-qalqala{color:#d81f26!important}
+#view-mpage .mpage .ww .tj-ghunnah{color:#e8791f!important}
+#view-mpage .mpage .ww .tj-ikhafa,#view-mpage .mpage .ww .tj-ikhfa,#view-mpage .mpage .ww .tj-ikhfa_shafawi{color:#7a3fbf!important}
+#view-mpage .mpage .ww .tj-iqlab{color:#0f8a9c!important}
+#view-mpage .mpage .ww .tj-idgham_ghunnah,#view-mpage .mpage .ww .tj-idgham_shafawi,#view-mpage .mpage .ww .tj-idgham_wo_ghunnah,#view-mpage .mpage .ww .tj-idgham_ikhfa,
+#view-mpage .mpage .ww .tj-idgham_mutajanisayn,#view-mpage .mpage .ww .tj-idgham_mutaqaribayn{color:#2f9e2f!important}
+#view-mpage .mpage .ww .tj-ham_wasl,#view-mpage .mpage .ww .tj-laam_shamsiyah,#view-mpage .mpage .ww .tj-silent,#view-mpage .mpage .ww .tj-slnt{color:#a8a8a8!important}
+#view-mpage .mpage .ww .tj-tafkhim{color:#b0552a!important}
+#view-mpage .mpage .ww .tj-custom-alef-maksora,#view-mpage .mpage .ww .tj-custom-alef-maqsora{color:#3d3a31!important}
 #view-mpage .mline .shead{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;padding:0 8px;gap:0;background:linear-gradient(#f9f1dc,#efe1bd);border:0;border-top:2px solid #c8a13a;border-bottom:2px solid #c8a13a;border-radius:6px;box-shadow:inset 0 2px 0 #fdf7e6,inset 0 -2px 0 #fdf7e6;overflow:visible;font-family:'Amiri Quran',serif;font-size:.86em;font-weight:400;color:#2a2114;line-height:1}
 #view-mpage .mpband{display:inline-flex;align-items:center;gap:5px;padding:2px 12px;background:linear-gradient(#f9f1dc,#efe1bd);border:1.5px solid #c8a13a;border-radius:20px;box-shadow:inset 0 0 0 1px #fdf7e6;font-family:'Tajawal',sans-serif;font-size:11px;font-weight:700;color:#3a2c10;line-height:1.5;white-space:nowrap}
 #view-mpage .mpband b{color:#7a5a14}
