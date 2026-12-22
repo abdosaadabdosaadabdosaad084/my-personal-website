@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v232">
+<meta name="app-ver" content="v233">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -5109,17 +5109,33 @@ async function mp10Layout() {
     });
   }
 
+  if (!window.__mp10ro) {
+    try {
+      window.__mp10ro = new ResizeObserver(() => {
+        clearTimeout(window.__mp10t);
+        window.__mp10t = setTimeout(() => { window.__mp10busy = false; mp10Layout(); }, 260);
+      });
+      window.__mp10ro.observe(page);
+    } catch (e) {}
+  }
+
   render(s);
   await sleep(420);
 
   // السطور تتملي المساحة الداخلية الحقيقية للصفحة (أي ارتفاع شاشة) — مفيش فراغ فوق ولا خروج عن الإطار
   async function fitRows() {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const hh = holder.clientHeight || 0;
       if (hh < 60) { await sleep(160); continue; }
-      const need = hh / Math.max(1, rowsN);
+      const kids = [...holder.children];
+      const headSum = kids.filter(e => e.classList.contains('sheadline'))
+        .reduce((a, e) => a + e.getBoundingClientRect().height, 0);
+      const rowsK = kids.filter(e => !e.classList.contains('sheadline'));
+      if (!rowsK.length) break;
+      const need = (hh - headSum) / rowsK.length;
+      const cur = rowsK[0].getBoundingClientRect().height;
       const over = holder.scrollHeight - hh;
-      if (over <= 2 && Math.abs(need - rowH) < 2) break;
+      if (over <= 2 && Math.abs(need - cur) < 1.5) break;
       rowH = Math.max(16, Math.floor(need));
       const maxS = rowH / (inkH * 1.06);
       if (s > maxS) s = Math.max(9, maxS);
@@ -5152,6 +5168,8 @@ async function mp10Layout() {
   }
   capGaps(s);
   await fitRows();
+  setTimeout(() => { try { fitRows(); } catch (e) {} }, 450);
+  setTimeout(() => { try { fitRows(); } catch (e) {} }, 1100);
   const out = [...holder.querySelectorAll('.mline')].map(r => [...r.children].map(c => (c.textContent || '').trim()).join(' '));
   return { page: pageNum, s: Math.round(s * 10) / 10, rows: rowsN, H: Math.round(H), fits: page.scrollHeight <= page.clientHeight + 2, lines: out };
   } finally { window.__mp10busy = false; }
