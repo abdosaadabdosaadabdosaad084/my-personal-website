@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v241">
+<meta name="app-ver" content="v242">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -520,6 +520,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mimg .mimg-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;background:#0b0f14;position:relative;min-height:0}
 #view-mimg img{width:100%;height:auto;display:block;opacity:0;transition:opacity .18s}
 #view-mimg img.in{opacity:1}
+#view-mimg .mimg-msg[hidden]{display:none!important}
 #view-mimg .mimg-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
   padding:24px;color:#f6e2ab;font-size:15px;line-height:1.8;background:#0b0f14}
 #view-mimg .mimg-bar{flex:none;position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;
@@ -4704,9 +4705,10 @@ function mimgShow(n) {
   img.alt = 'صفحة ' + toAr(n);
   img.onload = function () { img.classList.add('in'); };
   img.onerror = function () {
-    if (img.getAttribute('data-try') !== '1') { img.setAttribute('data-try', '1'); img.src = mimgUrl(n, 1); return; }
+    const t = img.getAttribute('data-try') || '0';
+    if (t === '0') { img.setAttribute('data-try', '1'); img.src = mimgUrl(n, 1); return; }
+    if (t === '1') { img.setAttribute('data-try', '2'); setTimeout(function () { if (MIMG_PAGE === n) img.src = mimgUrl(n, 0) + '?r=' + Date.now(); }, 1500); return; }
     if (msg) msg.hidden = false;
-    img.removeAttribute('src');
   };
   img.src = mimgUrl(n, 0);
   mimgPrefetch(n);
