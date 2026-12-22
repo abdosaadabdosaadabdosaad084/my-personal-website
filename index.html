@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v259">
+<meta name="app-ver" content="v260">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4902,24 +4902,25 @@ function mtxBuild(t, withColors) {
 }
 function mtxPlain(t) { return mtxBuild(t, false); }
 function mtxColor(t) { return mtxBuild(t, true); }
+function mtxUsed(b) {
+  try {
+    const r = document.createRange();
+    r.selectNodeContents(b);
+    const rc = r.getBoundingClientRect(), bc = b.getBoundingClientRect();
+    return rc.bottom - bc.top;
+  } catch (e) { return b.scrollHeight; }
+}
 function mtxFit() {
   const b = document.getElementById('mtx-body');
   if (!b) return;
-  let fs = 24, guard = 0;
+  const H = b.clientHeight;
+  if (!H) return;
+  let fs = 24, g = 0;
   b.style.fontSize = fs + 'px';
-  while (b.scrollHeight > b.clientHeight + 1 && fs > 12.5 && guard++ < 60) {
-    fs -= 0.4;
-    b.style.fontSize = fs + 'px';
-  }
-  let up = 0;
-  while (b.scrollHeight <= b.clientHeight - 4 && fs < 34 && up++ < 40) {
-    fs += 0.4;
-    b.style.fontSize = fs + 'px';
-  }
-  if (b.scrollHeight > b.clientHeight + 1 && fs > 12.5) {
-    fs -= 0.4;
-    b.style.fontSize = fs + 'px';
-  }
+  while (mtxUsed(b) > H - 2 && fs > 12.5 && g++ < 70) { fs -= 0.4; b.style.fontSize = fs + 'px'; }
+  let u = 0;
+  while (mtxUsed(b) <= H - 6 && fs < 40 && u++ < 70) { fs += 0.4; b.style.fontSize = fs + 'px'; }
+  if (mtxUsed(b) > H - 2 && fs > 12.5) { fs -= 0.4; b.style.fontSize = fs + 'px'; }
 }
 function mtxRender(j, n) {
   const ayahs = (j && j.data && j.data.ayahs) || [];
@@ -4955,11 +4956,24 @@ function mimgShow(n) {
   const body = document.getElementById('mtx-body');
   if (body && !body.innerHTML.trim()) body.innerHTML = '<span style="color:#8a7a52">جاري التحميل…</span>';
   const tok = ++MTX_TOK;
-  fetch('https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed', { cache: 'force-cache' })
-    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+  const url = 'https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed';
+  const stash = function (r) {
+    try {
+      if (!r || !r.ok) return;
+      const copy = r.clone();
+      if (self.caches) caches.open('quran-tj-v1').then(function (c) { c.put(url, copy); }).catch(function () {});
+    } catch (e) {}
+  };
+  fetch(url, { cache: 'force-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); stash(r); return r.json(); })
     .then(function (j) { if (tok !== MTX_TOK) return; mtxRender(j, n); })
-    .catch(function () {
+    .catch(async function () {
       if (tok !== MTX_TOK) return;
+      try {
+        const c = await caches.open('quran-tj-v1');
+        const hit = await c.match(url);
+        if (hit) { const j = await hit.json(); if (tok === MTX_TOK) { mtxRender(j, n); return; } }
+      } catch (e) {}
       if (body) body.innerHTML = '<div class="mtx-err">مش قادر أجيب الصفحة من النت.<br>اتأكد إن الاتصال شغال وجرّب تاني.<br><button id="mtx-retry">جرّب تاني</button></div>';
       const b = document.getElementById('mtx-retry');
       if (b) b.onclick = function () { mimgShow(n); };
