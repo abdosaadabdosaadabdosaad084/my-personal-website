@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v207">
+<meta name="app-ver" content="v208">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4676,10 +4676,14 @@ async function mp10Layout() {
     if (sh.dataset.fixed) { sh.dataset.top = sh.classList.contains('mptop') ? '1' : ''; return; }
     const old = sh.querySelector('.shead') || sh.querySelector('.mphead');
     if (!old) return;
+    const DIAC2 = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+    const clean = t => (t || '').replace(DIAC2, '').replace(/\s+/g, ' ').trim();
     const nameEl = old.querySelector('i');
-    const name = (nameEl ? nameEl.textContent : '').replace('سورة ', '').trim();
-    const num = (old.querySelector('.sn') ? old.querySelector('.sn').textContent : '').replace(/[^0-9٠-٩]/g, '').trim();
-    const juz = (old.querySelector('.sj') ? old.querySelector('.sj').textContent : '').replace('الجزء ', '').trim();
+    const name = clean(nameEl ? nameEl.textContent : '').replace(/^سورة\s*/, '').trim();
+    const numEl = old.querySelector('.mpstrip .sn b') || old.querySelector('.sn');
+    const num = (numEl ? numEl.textContent : '').replace(/[^0-9٠-٩]/g, '').trim();
+    const juzEl = old.querySelector('.mpstrip .jz') || old.querySelector('.sj');
+    const juz = clean(juzEl ? juzEl.textContent : '').replace(/^الجزء\s*/, '').trim();
     const isTop = all.slice(0, idx).every(e => !e.children.length || e.classList.contains('blank'));
     sh.className = 'mline sheadline' + (isTop ? ' mptop' : '');
     sh.dataset.fixed = '1';
@@ -4856,6 +4860,21 @@ async function mp10Layout() {
     if ((fixedSlots + rowsTotal) * S * LH + headH > H_) continue;
     chosen = { S, plan, rowsTotal };
     break;
+  }
+  if (chosen) {
+    let guard = 0;
+    while (chosen && fixedSlots + chosen.plan.reduce((a, p) => a + p.length, 0) > TOTAL && guard++ < 20) {
+      let bi = -1, best = 1;
+      chosen.plan.forEach((p, i) => { if (p.length > best) { best = p.length; bi = i; } });
+      if (bi < 0) break;
+      const b = textBlocks[bi], segs = segments(bi);
+      const sg = segs[segs.length - 1];
+      const k = chosen.plan[bi].length - 1;
+      const keep = chosen.plan[bi].slice(0, chosen.plan[bi].length - 1);
+      const lastA = keep.length ? keep[keep.length - 1][1] + 1 : sg.a;
+      const merged = balance(b.toks, lastA, sg.b, 1);
+      chosen.plan[bi] = keep.concat(merged);
+    }
   }
   if (!chosen) chosen = { S: 11, plan: plan0(), rowsTotal: 0 };
   function plan0() { return textBlocks.map((b, bi) => segments(bi).map(sg => [sg.a, sg.b])); }
