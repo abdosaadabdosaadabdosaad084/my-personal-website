@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v270">
+<meta name="app-ver" content="v271">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -5048,6 +5048,10 @@ async function mtxCacheAll() {
   window.__mtxDlBusy = false;
   return 'done:' + done + '/' + fail;
 }
+document.addEventListener('click', function (e) {
+  const t = e.target;
+  if (t && t.id === 'mtx-dl') { e.preventDefault(); mtxCacheAll(); }
+}, true);
 function mimgShow(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   MIMG_PAGE = n;
