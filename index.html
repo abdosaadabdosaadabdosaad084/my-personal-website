@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v250">
+<meta name="app-ver" content="v251">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4866,7 +4866,7 @@ async function mimgTjRefresh() {
     stage.remove();
     if (tok !== MIMG_TJTOK) return;
     box.innerHTML = out.map(function (m) {
-      return '<i class="' + (m[4] === 'q' ? 'q' : '') + '" style="left:' + m[0].toFixed(2) + '%;top:' + (m[1] + m[3] * 0.9 + 2.5).toFixed(2) + '%;width:' + m[2].toFixed(2) + '%"></i>';
+      return '<i class="' + (m[4] === 'q' ? 'q' : '') + '" style="left:' + m[0].toFixed(2) + '%;top:' + (m[1] + m[3] * 0.9 + 0.4).toFixed(2) + '%;width:' + m[2].toFixed(2) + '%"></i>';
     }).join('');
     box.classList.add('on');
     const lg = document.getElementById('mimg-tjleg'); if (lg) lg.classList.add('on');
