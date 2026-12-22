@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v234">
+<meta name="app-ver" content="v235">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4902,7 +4902,10 @@ async function mp10Layout() {
 
   // ---------- 4b. المقاسات بتتاخد من الصفحة نفسها: نحطّ الهيدر مرة ونقيس ارتفاعه الحقيقي
   page.querySelectorAll('.mline').forEach(r => r.remove());
+  // v235: مفيش أكتر من holder واحد — كل تشغيل بيشيل القديم قبل ما يبني
+  page.querySelectorAll(':scope > [data-mp10]').forEach(e => e.remove());
   const holder = document.createElement('div');
+  holder.setAttribute('data-mp10', '1');
   holder.style.cssText = 'flex:1 1 auto;display:flex;flex-direction:column;min-height:0;width:100%';
   page.appendChild(holder);
   let HEAD_TOP_H = 82;
