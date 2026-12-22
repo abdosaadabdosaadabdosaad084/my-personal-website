@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v266">
+<meta name="app-ver" content="v268">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -527,7 +527,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mimg #mimg-padB{top:auto;bottom:0}
 #view-mimg .mimg-pad.on{display:block}
 /* v249: طبقة التجويد فوق الصورة */
-#view-mimg .mtx-paper{position:relative;background:linear-gradient(160deg,#fffef9,#f8f2e2 55%,#f4ecd6);border:4px solid #c9a227;outline:1.5px solid #e5cf7a;outline-offset:-9px;border-radius:0;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1px #efe0b0;width:100%;max-width:560px;margin:0 auto;transform-origin:center center;height:100%;display:flex;flex-direction:column}
+#view-mimg .mtx-paper{position:relative;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 14'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.2'%3E%3Cpath d='M1 7c5-5 10-5 15 0 5 5 10 5 15 0'/%3E%3Cpath d='M30 7c2-3 4-3 5 0' stroke='%23e0c46a'/%3E%3C/g%3E%3Ccircle cx='18' cy='7' r='1.7' fill='%23c9a227'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 14'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.2'%3E%3Cpath d='M1 7c5-5 10-5 15 0 5 5 10 5 15 0'/%3E%3Cpath d='M30 7c2-3 4-3 5 0' stroke='%23e0c46a'/%3E%3C/g%3E%3Ccircle cx='18' cy='7' r='1.7' fill='%23c9a227'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.2'%3E%3Cpath d='M7 1c5 5 5 10 0 15-5 5-5 10 0 15'/%3E%3Cpath d='M7 30c3 2 3 4 0 5' stroke='%23e0c46a'/%3E%3C/g%3E%3Ccircle cx='7' cy='18' r='1.7' fill='%23c9a227'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.2'%3E%3Cpath d='M7 1c5 5 5 10 0 15-5 5-5 10 0 15'/%3E%3Cpath d='M7 30c3 2 3 4 0 5' stroke='%23e0c46a'/%3E%3C/g%3E%3Ccircle cx='7' cy='18' r='1.7' fill='%23c9a227'/%3E%3C/svg%3E"),linear-gradient(160deg,#fffef9,#f8f2e2 55%,#f4ecd6);background-position:7px 7px,7px calc(100% - 7px),7px 7px,calc(100% - 7px) 7px,0 0;background-repeat:repeat-x,repeat-x,repeat-y,repeat-y,no-repeat;background-size:32px 12px,32px 12px,12px 32px,12px 32px,auto;border:4px solid #c9a227;outline:1.5px solid #e5cf7a;outline-offset:-9px;border-radius:0;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1px #efe0b0;width:100%;max-width:560px;margin:0 auto;transform-origin:center center;height:100%;display:flex;flex-direction:column}
 .mtx-paper::before,.mtx-paper::after{content:'';position:absolute;width:44px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='2.4'%3E%3Cpath d='M4 34C4 17 17 4 34 4'/%3E%3Cpath d='M11 34c0-13 10-23 23-23' stroke='%23e0c46a' stroke-width='1.6'/%3E%3Cpath d='M21 12c6 0 10 4 10 10' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23c9a227' stroke='none'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;z-index:3}
 .mtx-paper::before{top:5px;right:5px}
 .mtx-paper::after{top:5px;left:5px;transform:scaleX(-1)}
@@ -538,12 +538,12 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mimg .mtx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;margin:0 0 10px;border-radius:9px;border:1.5px solid #b8912a;background:linear-gradient(180deg,#f7e8ba,#e8d27a 48%,#d8bb60);color:#3a2c00;font-family:'Tajawal',sans-serif;font-size:10.5px;font-weight:700;box-shadow:inset 0 0 0 1px #fff7dd,0 1px 3px rgba(0,0,0,.12)}
 #mtx-s1{flex:1 1 auto;text-align:center;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mtx-s2{flex:0 0 auto;font-size:10px;opacity:.9;white-space:nowrap}
-#view-mimg .mtx-body{flex:1 1 auto;min-height:0;overflow:hidden;font-family:'Amiri Quran',serif;font-size:22px;line-height:1.9;text-align:justify;text-align-last:justify;color:#0d0d0d;direction:rtl;padding:1px 2px 0}
+#view-mimg .mtx-body{flex:1 1 auto;min-height:0;overflow:hidden;font-family:'Amiri Quran',serif;font-size:22px;line-height:2;text-align:right;text-align-last:right;color:#0d0d0d;direction:rtl;padding:1px 2px 0}
 #view-mimg .mtx-body.s1{font-size:19px;line-height:1.95}
-#view-mimg .mtx-body .ay{color:#5f4608;font-size:.66em;font-family:'Tajawal',sans-serif;font-weight:700;display:inline-flex;align-items:center;justify-content:center;width:2.5em;height:2.5em;vertical-align:-.55em;margin:0 .1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.8'%3E%3Ccircle cx='22' cy='22' r='19'/%3E%3Cpath d='M22 3l4.5 12L39 22l-12.5 7L22 41l-4.5-12L5 22l12.5-7z'/%3E%3Ccircle cx='22' cy='22' r='13' stroke='%23e0c46a' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#view-mimg .mtx-body .ay{color:#5f4608;font-size:.66em;font-family:'Tajawal',sans-serif;font-weight:700;display:inline-flex;align-items:center;justify-content:center;width:2.05em;height:2.05em;vertical-align:-.45em;margin:0 .08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.8'%3E%3Ccircle cx='22' cy='22' r='19'/%3E%3Cpath d='M22 3l4.5 12L39 22l-12.5 7L22 41l-4.5-12L5 22l12.5-7z'/%3E%3Ccircle cx='22' cy='22' r='13' stroke='%23e0c46a' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .mtx-body .shd{display:block;text-align:center;text-align-last:center;margin:.6em 0 .3em;padding:4px 0;border-top:2px solid #c9a227;border-bottom:2px solid #c9a227;background:linear-gradient(180deg,#f9f0d3,#efe0b0 50%,#f9f0d3);font-family:'Tajawal',sans-serif;font-size:12px;font-weight:800;line-height:1.65;color:#6b5216}
 .mtx-body .bsm{display:block;text-align:center;text-align-last:center;margin:.15em 0 .35em;line-height:1.7}
-.mtx-body .ayt{display:inline}
+.mtx-body .ayt{display:inline;white-space:normal}
 #view-mimg .mtx-body .allah{color:#d40000}
 #view-mimg .mtx-foot{display:flex;justify-content:center;padding-top:6px}
 #view-mimg .mtx-num{width:48px;height:48px;min-width:48px;padding:0;border:none;border-radius:0;display:flex;align-items:center;justify-content:center;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:800;color:#6b5216;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='2'%3E%3Ccircle cx='30' cy='30' r='27'/%3E%3Ccircle cx='30' cy='30' r='21' stroke='%23e0c46a' stroke-width='1.3'/%3E%3Cpath d='M30 3l6 15 15 6-15 6-6 15-6-15-15-6 15-6z' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
@@ -4945,7 +4945,7 @@ function mtxFit() {
   if (!H) return;
   const s1 = b.classList.contains('s1');
   const maxFs = 34;
-  b.style.lineHeight = '1.9';
+  b.style.lineHeight = '2';
   let fs = 24, g = 0;
   b.style.fontSize = fs + 'px';
   while (mtxUsed(b) > H - 2 && fs > 12.5 && g++ < 70) { fs -= 0.4; b.style.fontSize = fs + 'px'; }
@@ -4963,11 +4963,11 @@ function mtxRender(j, n) {
   if (s2) s2.textContent = 'الجزء ' + toAr((ayahs[0] && ayahs[0].juz) || 1);
   const body = document.getElementById('mtx-body');
   if (body) {
-    body.innerHTML = ayahs.map(function (a) {
+    body.innerHTML = ayahs.map(function (a, ai) {
       const txt = MIMG_TJON ? mtxColor(a.text) : mtxPlain(a.text);
       const sn = (a.surah && a.surah.number) || 0;
       let pre = '';
-      if (a.numberInSurah === 1) {
+      if (a.numberInSurah === 1 && ai > 0) {
         const nm2 = (a.surah && a.surah.name) || '';
         const cnt = (a.surah && a.surah.numberOfAyahs) || 0;
         pre += '<div class="shd">' + nm2 + (cnt ? ' • ' + toAr(cnt) + ' آيات' : '') + '</div>';
@@ -4975,7 +4975,7 @@ function mtxRender(j, n) {
           pre += '<div class="bsm">بِسْمِ <span class="allah">ٱللَّهِ</span> ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
         }
       }
-      return pre + '<span class="ayt">' + txt + ' <span class="ay">' + toAr(a.numberInSurah) + '</span></span>';
+      return pre + '<span class="ayt">' + txt + '&#160;<span class="ay">' + toAr(a.numberInSurah) + '</span></span>';
     }).join(' ');
     body.classList.toggle('s1', ayahs.length < 10);
   }
