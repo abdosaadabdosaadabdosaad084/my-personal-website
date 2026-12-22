@@ -1,9 +1,10 @@
-const CORE = 'quran-core-v240';
+const CORE = 'quran-core-v241';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const HADITH = 'quran-hadith-v1';
 const SEERAH = 'quran-seerah-v1';
 const PAGES = 'quran-pages-v1';
+const MUSHAF = 'quran-mushaf-v1';
 /* الشل بس — صغير وسريع، والملفات الكبيرة بتتخزن عند أول استخدام */
 const ASSETS = [
   './', './index.html', './manifest.json',
@@ -41,7 +42,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH && k !== SEERAH && k !== PAGES).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CORE && k !== AUDIO && k !== MEDIA && k !== HADITH && k !== SEERAH && k !== PAGES && k !== MUSHAF).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -54,6 +55,7 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) { e.respondWith(rangeFirst(req, AUDIO)); return; }
   if (url.hostname === 'api.quran.com' && url.pathname.indexOf('/verses/by_page/') !== -1) { e.respondWith(cacheFirst(req, PAGES)); return; }
   if (url.pathname.indexOf('/media/') !== -1) { e.respondWith(mediaFirst(req)); return; }
+  if (url.href.indexOf('quran-pages-images') !== -1) { e.respondWith(cacheFirst(req, MUSHAF)); return; }
   if (/\/hadith-(bukhari|muslim)\.json$/.test(url.pathname)) { e.respondWith(cacheFirst(req, HADITH)); return; }
   if (url.origin !== self.location.origin) return;
 

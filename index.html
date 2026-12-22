@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v240">
+<meta name="app-ver" content="v241">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -514,6 +514,20 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 
 /* ===== المصحف الملوّن: إطار أزرق وذهبي وزخرفة ===== */
 :root{--mp-tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><g fill='none' stroke='%23d9b45a' stroke-width='1.1'><path d='M11 2.5C14.6 6.4 14.6 9.1 11 11C7.4 9.1 7.4 6.4 11 2.5Z'/><path d='M11 19.5C14.6 15.6 14.6 12.9 11 11C7.4 12.9 7.4 15.6 11 19.5Z'/><path d='M2.5 11C6.4 7.4 9.1 7.4 11 11C9.1 14.6 6.4 14.6 2.5 11Z'/><path d='M19.5 11C15.6 7.4 12.9 7.4 11 11C12.9 14.6 15.6 14.6 19.5 11Z'/><circle cx='11' cy='11' r='1.3' fill='%23d9b45a'/></g></svg>");--mp-corner:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='46'><circle cx='23' cy='23' r='20' fill='%231c4e9e'/><circle cx='23' cy='23' r='20' fill='none' stroke='%23c8a13a' stroke-width='1.6'/><circle cx='23' cy='23' r='14' fill='none' stroke='%23d9b45a' stroke-width='.9' opacity='.8'/><path d='M23 7l3.6 8.4 8.4 3.6-8.4 3.6L23 31l-3.6-8.4L11 19l8.4-3.6z' fill='%23d9b45a'/><circle cx='23' cy='23' r='2.4' fill='%23f7f0dc'/></svg>")}
+/* ===== v241: المصحف بصور الصفحات المطبوعة ===== */
+#view-mimg{padding:0}
+#view-mimg.active{display:flex;flex-direction:column;min-height:calc(100dvh - 58px)}
+#view-mimg .mimg-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;background:#0b0f14;position:relative;min-height:0}
+#view-mimg img{width:100%;height:auto;display:block;opacity:0;transition:opacity .18s}
+#view-mimg img.in{opacity:1}
+#view-mimg .mimg-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:24px;color:#f6e2ab;font-size:15px;line-height:1.8;background:#0b0f14}
+#view-mimg .mimg-bar{flex:none;position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;
+  gap:8px;height:56px;padding:0 10px;background:#0f131b;border-top:1px solid #23304a}
+#view-mimg .mimg-bar button{flex:1;height:40px;border-radius:12px;background:#1a2436;border:1px solid #2b3a55;
+  color:#e8edf6;font-family:Tajawal,sans-serif;font-size:15px;font-weight:700}
+#view-mimg .mimg-bar button:disabled{opacity:.35}
+#view-mimg .mimg-bar #mimg-idx{flex:0 0 96px;background:#146b4f;border-color:#1d8a66}
 #view-mpage{display:none!important}
 #view-mpage .mpaper{background:none;border:0;padding:0;flex:1 1 auto;min-height:0}
 #view-mpage .mpage{background-color:#f7f0dc;background-image:radial-gradient(circle at 20% 30%, rgba(120,90,40,.05) 0 .6px, transparent .9px),radial-gradient(circle at 70% 65%, rgba(120,90,40,.04) 0 .6px, transparent .9px);background-size:9px 9px,13px 13px;border:0;padding:12px 14px 8px}
@@ -957,6 +971,11 @@ nav button.on{color:var(--green)}
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a8.6 8.6 0 0 1 0 12"/></svg></span>
         <span class="ht">القرآن الكريم — صوت وقراءة</span>
       </div>
+      <button class="hcard" data-view="mimg">
+        <span class="hic" aria-hidden="true">📖</span>
+        <span class="ht">المصحف</span>
+        <span class="hs">٦٠٤ صفحة — مصحف المدينة</span>
+      </button>
       <button class="hcard" id="home-resume">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>
         <span class="htxt"><span class="ht">استئناف القراءة</span><span class="hs rv"></span></span>
@@ -1100,6 +1119,29 @@ nav button.on{color:var(--green)}
           <button id="mp-sheet-x" aria-label="قفل">✕</button>
         </div>
         <div class="mpsheet-b" id="mp-sheet-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-mimg">
+    <div class="mimg-wrap" id="mimg-wrap">
+      <img id="mimg-img" alt="" decoding="async" />
+      <div class="mimg-msg" id="mimg-msg" hidden>الصفحة مش محمّلة والنت واقف.<br>وصّل النت وافتحها مرة، وبعد كده بتشتغل أوفلاين.</div>
+    </div>
+    <div class="mimg-bar">
+      <button id="mimg-idx">الفهرس</button>
+      <button id="mimg-prev">السابقة</button>
+      <button id="mimg-next">التالية</button>
+    </div>
+    <div class="mpsheet" id="mimg-sheet" hidden>
+      <div class="mpsheet-in">
+        <div class="mpsheet-h">
+          <button data-mitab="juz" class="on">الأجزاء</button>
+          <button data-mitab="qtr">الأرباع</button>
+          <button data-mitab="pg">الصفحات</button>
+          <button id="mimg-sheet-x" aria-label="قفل">✕</button>
+        </div>
+        <div class="mpsheet-b" id="mimg-sheet-body"></div>
       </div>
     </div>
   </section>
@@ -1636,7 +1678,7 @@ function showView(v) {
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
   if (back) back.style.visibility = (v === 'home' ? 'hidden' : 'visible');
-  const titles = { home: 'الرئيسية', pages: 'المصحف', mpage: 'المصحف الملوّن', index: 'فهرس المصحف', prayer: 'مواقيت الصلاة', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
+  const titles = { home: 'الرئيسية', pages: 'المصحف', mpage: 'المصحف الملوّن', mimg: 'المصحف', index: 'فهرس المصحف', prayer: 'مواقيت الصلاة', mushaf: 'الفهرس', tafsir: 'التفسير وخواطر الشعراوي', search: 'البحث', tajweed: 'أحكام التجويد', seerah: 'السيرة النبوية', hadith: 'أحاديث الرسول ﷺ الصحيحة', names: 'أسماء الله الحسنى', settings: 'الإعدادات' };
   $('#appbar-title').textContent = titles[v] || 'القرآن الكريم';
   $('#reader').classList.remove('open');
   markReaderClosed();
@@ -1652,6 +1694,7 @@ function showView(v) {
   try { if (typeof apRepaint === 'function') setTimeout(apRepaint, 60); } catch (e) {}
   if (v === 'index') renderMushafIndex();
   if (v === 'prayer') { prRender(); if (prState().lat == null) prLocate(); else prLoad(false); }
+  if (v === 'mimg') { try { mimgBind(); mimgFit(); } catch (e) {} }
   if (v === 'home') updateHomeResume();
 }
 let wakeLock = null;
@@ -1702,6 +1745,7 @@ function route() {
   if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'juz' ? 'juz' : 'surah'); return; }
   if (p[0] === 'index') { showView('index'); return; }
   if (p[0] === 'prayer') { showView('prayer'); return; }
+  if (p[0] === 'mimg') { mimgOpen(p[1] ? +p[1] : 0); return; }
   if (p[0] === 'mpage') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   showView(p[0] || 'prayer');
@@ -4622,6 +4666,125 @@ function firstAyahOnPage(pg) {
     }
   }
   return null;
+}
+/* ===== v241: المصحف بصور الصفحات المطبوعة (مصحف المدينة — kfgqpc hafs-wasat) ===== */
+const MIMG_CDN = 'https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/';
+const MIMG_ALT = 'https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/kfgqpc/hafs-wasat/';
+let MIMG_PAGE = 0, MIMG_TAB = 'juz', MIMG_SWIPED = 0;
+const mimgUrl = (n, alt) => (alt ? MIMG_ALT : MIMG_CDN) + n + '.jpg';
+
+function mimgOpen(n) {
+  const v = document.getElementById('view-mimg');
+  if (!v) return;
+  showView('mimg');
+  const page = Math.min(604, Math.max(1, n || (+store.get('q.mimgpos') || 1)));
+  mimgShow(page);
+  try { mimgFit(); } catch (e) {}
+}
+function mimgFit() {
+  const v = document.getElementById('view-mimg');
+  if (!v) return;
+  const ab = document.querySelector('.appbar');
+  const abH = ab ? Math.round(ab.getBoundingClientRect().height) : 58;
+  v.style.minHeight = Math.max(320, Math.round(window.innerHeight - abH)) + 'px';
+}
+function mimgShow(n) {
+  n = Math.min(604, Math.max(1, Math.round(+n || 1)));
+  MIMG_PAGE = n;
+  try { store.set('q.mimgpos', n); } catch (e) {}
+  const img = document.getElementById('mimg-img');
+  const msg = document.getElementById('mimg-msg');
+  const pv = document.getElementById('mimg-prev'), nx = document.getElementById('mimg-next');
+  if (pv) pv.disabled = n <= 1;
+  if (nx) nx.disabled = n >= 604;
+  if (msg) msg.hidden = true;
+  if (!img) return;
+  img.classList.remove('in');
+  img.setAttribute('data-try', '0');
+  img.alt = 'صفحة ' + toAr(n);
+  img.onload = function () { img.classList.add('in'); };
+  img.onerror = function () {
+    if (img.getAttribute('data-try') !== '1') { img.setAttribute('data-try', '1'); img.src = mimgUrl(n, 1); return; }
+    if (msg) msg.hidden = false;
+    img.removeAttribute('src');
+  };
+  img.src = mimgUrl(n, 0);
+  mimgPrefetch(n);
+}
+function mimgPrefetch(n) {
+  [n - 1, n + 1, n + 2].forEach(function (k) {
+    if (k < 1 || k > 604) return;
+    try { fetch(mimgUrl(k, 0), { mode: 'cors' }).then(function (r) { if (!r.ok) fetch(mimgUrl(k, 1), { mode: 'cors' }).catch(function () {}); }).catch(function () {}); } catch (e) {}
+  });
+}
+function mimgIndexOpen() {
+  const sh = document.getElementById('mimg-sheet');
+  if (!sh) return;
+  sh.hidden = false;
+  mimgIndexRender(MIMG_TAB);
+}
+function mimgIndexClose() { const sh = document.getElementById('mimg-sheet'); if (sh) sh.hidden = true; }
+function mimgIndexRender(tab) {
+  MIMG_TAB = tab;
+  const body = document.getElementById('mimg-sheet-body');
+  if (!body) return;
+  document.querySelectorAll('#mimg-sheet .mpsheet-h [data-mitab]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mitab') === tab); });
+  let h = '';
+  if (tab === 'juz') {
+    h = JUZ_PAGES.map(function (pg, i) {
+      return '<button class="mrow" data-mip="' + pg + '"><span class="n">' + toAr(i + 1) + '</span><span class="t">الجزء ' + JUZ_ORD[i] + '</span><span class="p">ص ' + toAr(pg) + '</span></button>';
+    }).join('');
+  } else if (tab === 'qtr') {
+    h = QTR_PAGES.map(function (pg, i) {
+      const jz = Math.floor(i / 8) + 1, q = (i % 8) + 1;
+      return '<button class="mrow" data-mip="' + pg + '"><span class="n">' + toAr(i + 1) + '</span><span class="t">الجزء ' + toAr(jz) + ' — ربع ' + toAr(q) + '</span><span class="p">ص ' + toAr(pg) + '</span></button>';
+    }).join('');
+  } else {
+    for (let n = 1; n <= 604; n++) h += '<button class="pgb" data-mip="' + n + '">' + toAr(n) + '</button>';
+  }
+  body.innerHTML = h;
+  body.onclick = function (e) {
+    const b = e.target.closest('[data-mip]');
+    if (!b) return;
+    mimgIndexClose();
+    mimgShow(+b.getAttribute('data-mip'));
+  };
+}
+function mimgBind() {
+  const v = document.getElementById('view-mimg');
+  if (!v || v.dataset.bound) return;
+  v.dataset.bound = '1';
+  const pv = document.getElementById('mimg-prev'), nx = document.getElementById('mimg-next');
+  if (pv) pv.onclick = function () { mimgShow(MIMG_PAGE - 1); };
+  if (nx) nx.onclick = function () { mimgShow(MIMG_PAGE + 1); };
+  const idx = document.getElementById('mimg-idx');
+  if (idx) idx.onclick = mimgIndexOpen;
+  const x = document.getElementById('mimg-sheet-x');
+  if (x) x.onclick = mimgIndexClose;
+  const sh = document.getElementById('mimg-sheet');
+  if (sh) sh.onclick = function (e) { if (e.target === sh) mimgIndexClose(); };
+  document.querySelectorAll('#mimg-sheet .mpsheet-h [data-mitab]').forEach(function (b) {
+    b.onclick = function () { mimgIndexRender(b.getAttribute('data-mitab')); };
+  });
+  // السحب: من الشمال لليمين = اللي بعدها، ومن اليمين للشمال = اللي قبلها
+  const wrap = document.getElementById('mimg-wrap');
+  if (wrap) {
+    let x0 = null, y0 = null, t0 = 0;
+    wrap.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches[0]) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    wrap.addEventListener('touchend', function (e) {
+      if (x0 == null || !e.changedTouches || !e.changedTouches[0]) { x0 = null; return; }
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - (y0 || 0);
+      x0 = null; y0 = null;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (dx > 0) mimgShow(MIMG_PAGE + 1); else mimgShow(MIMG_PAGE - 1);
+    }, { passive: true });
+  }
+  window.addEventListener('resize', function () { try { if (S.view === 'mimg') mimgFit(); } catch (e) {} });
 }
 function pageOfSurahAyah(s, a) {
   const q = mem.quran;
