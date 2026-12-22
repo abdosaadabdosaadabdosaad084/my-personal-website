@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v215">
+<meta name="app-ver" content="v216">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4782,7 +4782,7 @@ async function mp10Layout() {
   const HEAD_TOP_H = 66, HEAD_BAND_H = 28;
   const headH = topHeads * HEAD_TOP_H + bandHeads * HEAD_BAND_H;
   const anchors = MP_ANCHORS[pageNum] || [];
-  const isMark = t => t.classList.contains('wend') || t.classList.contains('an');
+  const isMark = t => t.classList.contains('wend') || t.classList.contains('an') || !!t.querySelector('.wend,.an');
   // صفحات الآيات القصيرة (الفاتحة): كل آية في سطرها، ورقمها ملزوق بآخر كلمة
   const AYAH_PAGES = new Set([1]);
 
