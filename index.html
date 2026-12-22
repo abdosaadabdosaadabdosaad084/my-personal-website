@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v252">
+<meta name="app-ver" content="v253">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4837,17 +4837,23 @@ async function mimgTjRefresh() {
     const stage = document.createElement('div');
     stage.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + W + 'px;height:' + H + 'px;font-family:' + MIMG_TJFONT[page] + ';font-size:' + fs + 'px;line-height:1;direction:rtl';
     const x0 = W * 0.0768, x1 = W * 0.9230, tp = H * 0.0523, bt = H * 0.9469, lh = (bt - tp) / 15;
-    (lay.lines || []).forEach(function (L) {
+    const rowOf = [];
+    (lay.lines || []).forEach(function (L, li) {
       const ws = L.words || []; if (!ws.length) return;
       const row = document.createElement('div');
-      row.style.cssText = 'position:absolute;left:' + x0 + 'px;top:' + (tp + ((L.line || 1) - 1) * lh) + 'px;width:' + (x1 - x0) + 'px;height:' + lh + 'px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;white-space:nowrap';
+      row.style.cssText = 'position:absolute;left:' + x0 + 'px;top:' + (tp + ((L.line || 1) - 1) * lh) + 'px;width:' + (x1 - x0) + 'px;height:' + lh + 'px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;column-gap:0.1em;white-space:nowrap';
       ws.forEach(function (w) { const s = document.createElement('span'); s.textContent = w.qpcV2 || w.word || ''; row.appendChild(s); });
       stage.appendChild(row);
+      rowOf[li] = row;
+    });
+    rowOf.forEach(function (row) {
+      if (!row) return;
+      row.style.justifyContent = row.scrollWidth < (x1 - x0) * 0.92 ? 'center' : 'space-between';
     });
     document.body.appendChild(stage);
     const sr = stage.getBoundingClientRect(), out = [];
     (lay.lines || []).forEach(function (L, li) {
-      const row = stage.children[li]; if (!row) return;
+      const row = rowOf[li]; if (!row) return;
       const ws = L.words || [];
       ws.forEach(function (w, wi) {
         let kind = tjRaRule(w.word || '');
