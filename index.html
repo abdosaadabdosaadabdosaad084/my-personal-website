@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v236">
+<meta name="app-ver" content="v237">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -531,7 +531,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mpage.mp-plain{background:#f8f1de;border-radius:0;box-shadow:none;padding:8px 10px 6px}
 #view-mpage .mpage.mp-plain .mpstrip{border:0;border-bottom:1px solid #dcc79a;border-radius:0;background:none;padding:0 2px}
 @media (min-width:540px){#view-mpage .mpaper{width:100%;max-width:480px;margin-left:auto;margin-right:auto}}
-#view-mpage .mpage.mp-plain .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px}
+#view-mpage .mpage.mp-plain .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px;white-space:nowrap}
 /* v234: مربّع اسم السورة فوق في كل صفحة، حتى الصفحات اللي من غير إطار */
 #view-mpage .mpaper.mp-plain .mphead{gap:3px}
 #view-mpage .mpaper.mp-plain .mcart{height:38px;border-radius:19px;border:2px solid #c8a13a;
@@ -4748,7 +4748,7 @@ async function renderPage(n) {
           ? '<div class="mline basmala"><span>بِسْمِ <i class="divine">ٱللَّهِ</i> ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></div>' : '';
         const top = lines.slice(0, i).every(l => !l.length);
         const head = top
-          ? `<span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + toAr(juz) : 'الجزء'}</span><span class="sn"><b>${toAr(h.su)}</b> · سورة ${esc(h.name)}</span></span><span class="mcart"><i>سُورَةُ ${esc(h.name)}</i></span></span>`
+          ? `<span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + toAr(juz) : 'الجزء'}</span><span class="sn"><b>${toAr(h.su)}</b></span></span><span class="mcart"><i>سُورَةُ ${esc(h.name)}</i></span></span>`
           : `<span class="shead"><b class="sn">${toAr(h.su)} -</b><i>سورة ${esc(h.name)}</i>${juz ? `<b class="sj">الجزء ${toAr(juz)}</b>` : ''}</span>`;
         return `<div class="mline sheadline${top ? ' mptop' : ''}"><span class="mpwrap">${head}</span></div>` + bs;
       }
@@ -4761,7 +4761,7 @@ async function renderPage(n) {
       if (nm0) {
         const hd = document.createElement('div');
         hd.className = 'mline sheadline mptop';
-        hd.innerHTML = `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + toAr(juz) : 'الجزء'}</span><span class="sn"><b>${toAr(su0)}</b> · سورة ${esc(nm0)}</span></span><span class="mcart"><i>سُورَةُ ${esc(nm0)}</i></span></span></span>`;
+        hd.innerHTML = `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + toAr(juz) : 'الجزء'}</span><span class="sn"><b>${toAr(su0)}</b></span></span><span class="mcart"><i>سُورَةُ ${esc(nm0)}</i></span></span></span>`;
         box.insertBefore(hd, box.firstChild);
       }
     }
@@ -4832,7 +4832,7 @@ async function mp10Layout() {
     sh.dataset.fixed = '1';
     sh.dataset.top = isTop ? '1' : '';
     sh.innerHTML = isTop
-      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b> · سورة ${name}</span></span><span class="mcart"><i>سُورَةُ ${name}</i></span></span></span>`
+      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b></span></span><span class="mcart"><i>سُورَةُ ${name}</i></span></span></span>`
       : `<span class="mpwrap"><span class="mpband">سورة ${name}${num ? ' <b>' + num + '</b>' : ''}</span></span>`;
   });
 
