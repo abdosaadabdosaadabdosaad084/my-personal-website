@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v224">
+<meta name="app-ver" content="v225">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4980,6 +4980,8 @@ async function mp10Layout() {
   page.appendChild(holder);
   const ap = document.getElementById('apbar'); if (ap) ap.style.display = 'none';
 
+  // سقف الفراغ بين الكلمات: لو السطر مش هيقدر يتمدّ من غير فراغ كبير، يتوسّط بمسافات طبيعية
+  const MAXGAP = 0.95, NATGAP = 0.16;
   function render(fs) {
     holder.innerHTML = '';
     page.style.fontSize = fs + 'px';
@@ -5012,17 +5014,22 @@ async function mp10Layout() {
         holder.appendChild(d);
       });
     });
-    // سقف الفراغ بين الكلمات: لو السطر مش هيقدر يتمدّ من غير فراغ كبير، يتوسّط بمسافات طبيعية
-    const MAXGAP = 0.95, NATGAP = 0.16;
+    capGaps(fs);
+  }
+
+  function capGaps(fs) {
     holder.querySelectorAll('.mline').forEach(r => {
       if (r.classList.contains('basmala') || r.classList.contains('sheadline')) return;
       const kids = [...r.children];
-      if (kids.length < 2) return;
+      if (kids.length < 2) { r.style.justifyContent = ''; r.style.gap = ''; return; }
       const sum = kids.reduce((a, c) => a + c.getBoundingClientRect().width, 0);
       const need = ((r.clientWidth - 2) - sum) / (kids.length - 1);
       if (need > fs * MAXGAP) {
         r.style.justifyContent = 'center';
         r.style.gap = (fs * NATGAP) + 'px';
+      } else {
+        r.style.justifyContent = '';
+        r.style.gap = '';
       }
     });
   }
@@ -5051,6 +5058,7 @@ async function mp10Layout() {
     render(s);
     await sleep(300);
   }
+  capGaps(s);
   const out = [...holder.querySelectorAll('.mline')].map(r => [...r.children].map(c => (c.textContent || '').trim()).join(' '));
   return { page: pageNum, s: Math.round(s * 10) / 10, rows: rowsN, H: Math.round(H), fits: page.scrollHeight <= page.clientHeight + 2, lines: out };
   } finally { window.__mp10busy = false; }
