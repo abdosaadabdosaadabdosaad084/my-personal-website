@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v253">
+<meta name="app-ver" content="v254">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -527,6 +527,17 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mimg #mimg-padB{top:auto;bottom:0}
 #view-mimg .mimg-pad.on{display:block}
 /* v249: طبقة التجويد فوق الصورة */
+#view-mimg .mtx-paper{background:#fffdf6;border:1px solid #e3d9be;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.32);width:100%;max-width:560px;margin:0 auto;transform-origin:center center}
+#view-mimg .mtx-in{padding:12px 12px 8px;display:flex;flex-direction:column;min-height:74vh}
+#view-mimg .mtx-top{display:flex;justify-content:space-between;align-items:center;font-family:'Tajawal',sans-serif;font-size:11px;color:#8a7a52;border-bottom:1px solid #efe6cf;padding-bottom:5px;margin-bottom:7px}
+#view-mimg .mtx-body{flex:1;font-family:'Amiri Quran',serif;font-size:22px;line-height:2.1;text-align:justify;text-align-last:center;color:#111;direction:rtl}
+#view-mimg .mtx-body.s1{font-size:19px;line-height:1.95}
+#view-mimg .mtx-body .ay{color:#b8860b;font-size:.7em;font-family:'Tajawal',sans-serif}
+#view-mimg .mtx-body .allah{color:#d40000}
+#view-mimg .mtx-foot{display:flex;justify-content:center;padding-top:6px}
+#view-mimg .mtx-num{min-width:34px;height:34px;padding:0 6px;border:1px solid #c9bb95;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Tajawal',sans-serif;font-size:13px;color:#6b5a33;background:#fffdf6}
+#view-mimg .mtx-err{padding:26px 12px;text-align:center;font-family:'Tajawal',sans-serif;font-size:14px;line-height:1.9;color:#8a3b3b}
+#view-mimg .mtx-err button{margin-top:10px;padding:8px 16px;border-radius:10px;border:1px solid #c9bb95;background:#fffdf6;font-family:'Tajawal',sans-serif;font-size:14px}
 #view-mimg .mimg-tjlay{position:absolute;pointer-events:none;z-index:2;display:none}
 #view-mimg .mimg-tjlay.on{display:block}
 #view-mimg .mimg-tjlay i{position:absolute;height:0;border-bottom:2.5px solid #d81b1b;border-radius:2px}
@@ -1153,13 +1164,15 @@ nav button.on{color:var(--green)}
   </section>
 
   <section class="view" id="view-mimg">
-    <div class="mimg-wrap" id="mimg-wrap">
-      <div class="mimg-pad" id="mimg-padT"></div>
-      <div class="mimg-pad" id="mimg-padB"></div>
-      <img id="mimg-img" alt="" decoding="async" crossorigin="anonymous" />
-      <div class="mimg-tjlay" id="mimg-tjlay"></div>
-      <div class="mimg-tjleg" id="mimg-tjleg">تفخيم ▬ ترقيق ┈ (اجتهاد آلي)</div>
-      <div class="mimg-msg" id="mimg-msg" hidden>الصفحة مش محمّلة والنت واقف.<br>وصّل النت وافتحها مرة، وبعد كده بتشتغل أوفلاين.</div>
+        <div class="mimg-wrap" id="mimg-wrap">
+      <div class="mtx-paper" id="mimg-img">
+        <div class="mtx-in">
+          <div class="mtx-top"><span id="mtx-s1"></span><span id="mtx-s2"></span></div>
+          <div class="mtx-body" id="mtx-body"></div>
+          <div class="mtx-foot"><span class="mtx-num" id="mtx-num">١</span></div>
+        </div>
+      </div>
+      <div class="mimg-msg" id="mimg-msg" hidden>الصفحة مش محمّلة والنت واقف.</div>
     </div>
     <div class="mimg-bar">
       <button id="mimg-back">رجوع</button>
@@ -4719,26 +4732,7 @@ function mimgOpen(n) {
 /* v246: بنقص الإطار المطبوع حوالي 9% من العرض و5% من الطول من كل ناحية، وبنكبّر الباقي على عرض الشاشة */
 const MIMG_CROP = { x0: 0.092, y0: 0.052, x1: 0.908, y1: 0.948 };
 function mimgFit() { mimgLayout(); }
-function mimgLayout() {
-  const wrap = document.getElementById('mimg-wrap'), img = document.getElementById('mimg-img');
-  if (!wrap || !img) return;
-  const nw = img.naturalWidth, nh = img.naturalHeight;
-  if (!nw || !nh) return;
-  const boxW = wrap.clientWidth, boxH = wrap.clientHeight;
-  const cw = (MIMG_CROP.x1 - MIMG_CROP.x0) * nw, ch = (MIMG_CROP.y1 - MIMG_CROP.y0) * nh;
-  const sc = Math.min(boxW / cw, boxH / ch);
-  const w = nw * sc, h = nh * sc;
-  img.style.width = Math.round(w) + 'px';
-  img.style.height = Math.round(h) + 'px';
-  img.style.left = Math.round((boxW - w) / 2) + 'px';
-  img.style.top = Math.round((boxH - h) / 2) + 'px';
-  try { mimgPads(Math.max(0, (boxH - h) / 2)); } catch (e) {}
-  const tjl = document.getElementById('mimg-tjlay');
-  if (tjl) { tjl.style.left = img.style.left; tjl.style.top = img.style.top; tjl.style.width = img.style.width; tjl.style.height = img.style.height; }
-  try { mimgTjRefresh(); } catch (e) {}
-}
-/* v247: الفراغ اللي فوق وتحت بيتقفل بزخرفة الصفحة نفسها لحد حواف الشاشة */
-let MIMG_PAD = '';
+function mimgLayout() { return; }
 function mimgPadTile(img) {
   if (MIMG_PAD) return MIMG_PAD;
   const W = img.naturalWidth, H = img.naturalHeight;
@@ -4815,71 +4809,8 @@ function mimgTjToggle() {
   try { store.set('q.tj', MIMG_TJON ? 1 : 0); } catch (e) {}
   const b = document.getElementById('mimg-tj');
   if (b) b.classList.toggle('act', MIMG_TJON);
-  if (MIMG_TJON) { try { mimgTjRefresh(); } catch (e) {} } else { mimgTjClear(); }
+  mimgShow(MIMG_PAGE);
 }
-async function mimgTjRefresh() {
-  if (!MIMG_TJON) return;
-  const img = document.getElementById('mimg-img'), box = document.getElementById('mimg-tjlay');
-  if (!img || !box || !img.naturalWidth) return;
-  const page = MIMG_PAGE, tok = ++MIMG_TJTOK;
-  try {
-    const nn = ('00' + page).slice(-3);
-    const lay = await fetch('https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-' + nn + '.json', { cache: 'force-cache' }).then(function (r) { return r.json(); });
-    if (tok !== MIMG_TJTOK) return;
-    if (!MIMG_TJFONT[page]) {
-      const fr = await fetch('https://verses.quran.com/fonts/quran/hafs/v2/woff2/p' + page + '.woff2');
-      const ff = new FontFace('TJQ' + page, await fr.arrayBuffer());
-      await ff.load(); document.fonts.add(ff); MIMG_TJFONT[page] = 'TJQ' + page;
-    }
-    if (tok !== MIMG_TJTOK) return;
-    const W = img.naturalWidth, H = img.naturalHeight;
-    const fs = W * 40 / 807;
-    const stage = document.createElement('div');
-    stage.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + W + 'px;height:' + H + 'px;font-family:' + MIMG_TJFONT[page] + ';font-size:' + fs + 'px;line-height:1;direction:rtl';
-    const x0 = W * 0.0768, x1 = W * 0.9230, tp = H * 0.0523, bt = H * 0.9469, lh = (bt - tp) / 15;
-    const rowOf = [];
-    (lay.lines || []).forEach(function (L, li) {
-      const ws = L.words || []; if (!ws.length) return;
-      const row = document.createElement('div');
-      row.style.cssText = 'position:absolute;left:' + x0 + 'px;top:' + (tp + ((L.line || 1) - 1) * lh) + 'px;width:' + (x1 - x0) + 'px;height:' + lh + 'px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;column-gap:0.1em;white-space:nowrap';
-      ws.forEach(function (w) { const s = document.createElement('span'); s.textContent = w.qpcV2 || w.word || ''; row.appendChild(s); });
-      stage.appendChild(row);
-      rowOf[li] = row;
-    });
-    rowOf.forEach(function (row) {
-      if (!row) return;
-      row.style.justifyContent = row.scrollWidth < (x1 - x0) * 0.92 ? 'center' : 'space-between';
-    });
-    document.body.appendChild(stage);
-    const sr = stage.getBoundingClientRect(), out = [];
-    (lay.lines || []).forEach(function (L, li) {
-      const row = rowOf[li]; if (!row) return;
-      const ws = L.words || [];
-      ws.forEach(function (w, wi) {
-        let kind = tjRaRule(w.word || '');
-        if (!kind) {
-          let pv = '';
-          if (wi > 0) pv = ws[wi - 1].word || '';
-          else { const prev = lay.lines[li - 1]; if (prev && (prev.words || []).length) pv = prev.words[prev.words.length - 1].word || ''; }
-          kind = tjJalala(w.word || '', pv);
-        }
-        if (!kind) return;
-        const sp = row.children[wi]; if (!sp) return;
-        const r = sp.getBoundingClientRect();
-        out.push([(r.left - sr.left) / W * 100, (r.top - sr.top) / H * 100, r.width / W * 100, r.height / H * 100, kind]);
-      });
-    });
-    stage.remove();
-    if (tok !== MIMG_TJTOK) return;
-    box.innerHTML = out.map(function (m) {
-      return '<i class="' + (m[4] === 'q' ? 'q' : '') + '" style="left:' + m[0].toFixed(2) + '%;top:' + (m[1] + m[3] * 0.9 + 1.2).toFixed(2) + '%;width:' + m[2].toFixed(2) + '%"></i>';
-    }).join('');
-    box.classList.add('on');
-    const lg = document.getElementById('mimg-tjleg'); if (lg) lg.classList.add('on');
-  } catch (e) { }
-}
-/* v243: زوم بالصباعين + دبل تاب */
-let MIMG_SCALE = 1, MIMG_TX = 0, MIMG_TY = 0;
 function mimgApply() {
   const img = document.getElementById('mimg-img');
   if (!img) return;
@@ -4919,36 +4850,61 @@ function mimgZoomAt(s, px, py) {
   MIMG_TY = (1 - s) * (py - cy);
   mimgClamp(); mimgApply();
 }
+let MTX_TOK = 0;
+const MTX_COLORS = {h:'#9e9e9e',s:'#9e9e9e',l:'#9e9e9e',n:'#537fff',p:'#4050ff',m:'#000ebc',o:'#2144c1',q:'#dd0008',c:'#d500b7',f:'#9400a8',w:'#58b800',i:'#26bffd',a:'#169777',u:'#169200',d:'#a1a1a1',b:'#a1a1a1',g:'#ff7e1e'};
+function mtxPlain(t) { return (t || '').replace(/\[([a-z]):?\d*\[([^\]]*)\]/g, '$2'); }
+function mtxColor(t) {
+  let o = (t || '').replace(/\[([a-z]):?\d*\[([^\]]*)\]/g, function (m, r, x) {
+    return '<span style="color:' + (MTX_COLORS[r] || '#1a1a1a') + '">' + x + '</span>';
+  });
+  o = o.replace(/ٱللَّه|لِلَّه/g, '<span class="allah">$&</span>');
+  return o;
+}
+function mtxRender(j, n) {
+  const ayahs = (j && j.data && j.data.ayahs) || [];
+  if (!ayahs.length) throw new Error('empty');
+  const names = [];
+  ayahs.forEach(function (a) { const nm = a.surah && a.surah.name; if (nm && names.indexOf(nm) < 0) names.push(nm); });
+  const s1 = document.getElementById('mtx-s1'), s2 = document.getElementById('mtx-s2');
+  if (s1) s1.textContent = names.join(' • ');
+  if (s2) s2.textContent = 'الجزء ' + toAr((ayahs[0] && ayahs[0].juz) || 1);
+  const body = document.getElementById('mtx-body');
+  if (body) {
+    body.innerHTML = ayahs.map(function (a) {
+      const txt = MIMG_TJON ? mtxColor(a.text) : mtxPlain(a.text);
+      return txt + ' <span class="ay">﴿' + toAr(a.numberInSurah) + '﴾</span>';
+    }).join(' ');
+    body.classList.toggle('s1', ayahs.length < 10);
+  }
+  const nm = document.getElementById('mtx-num'); if (nm) nm.textContent = toAr(n);
+}
 function mimgShow(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   MIMG_PAGE = n;
   try { store.set('q.mimgpos', n); } catch (e) {}
   try { mimgZoomReset(); } catch (e) {}
-  try { mimgTjClear(); } catch (e) {}
-  const img = document.getElementById('mimg-img');
-  const msg = document.getElementById('mimg-msg');
   const pv = document.getElementById('mimg-prev'), nx = document.getElementById('mimg-next');
   if (pv) pv.disabled = n <= 1;
   if (nx) nx.disabled = n >= 604;
+  const msg = document.getElementById('mimg-msg');
   if (msg) msg.hidden = true;
-  if (!img) return;
-  img.classList.remove('in');
-  img.setAttribute('data-try', '0');
-  img.alt = 'صفحة ' + toAr(n);
-  img.onload = function () { try { mimgLayout(); } catch (e) {} img.classList.add('in'); };
-  img.onerror = function () {
-    const t = img.getAttribute('data-try') || '0';
-    if (t === '0') { img.setAttribute('data-try', '1'); img.src = mimgUrl(n, 1); return; }
-    if (t === '1') { img.setAttribute('data-try', '2'); setTimeout(function () { if (MIMG_PAGE === n) img.src = mimgUrl(n, 0) + '?r=' + Date.now(); }, 1500); return; }
-    if (msg) msg.hidden = false;
-  };
-  img.src = mimgUrl(n, 0);
-  mimgPrefetch(n);
+  const body = document.getElementById('mtx-body');
+  if (body && !body.innerHTML.trim()) body.innerHTML = '<span style="color:#8a7a52">جاري التحميل…</span>';
+  const tok = ++MTX_TOK;
+  fetch('https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed', { cache: 'force-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (j) { if (tok !== MTX_TOK) return; mtxRender(j, n); })
+    .catch(function () {
+      if (tok !== MTX_TOK) return;
+      if (body) body.innerHTML = '<div class="mtx-err">مش قادر أجيب الصفحة من النت.<br>اتأكد إن الاتصال شغال وجرّب تاني.<br><button id="mtx-retry">جرّب تاني</button></div>';
+      const b = document.getElementById('mtx-retry');
+      if (b) b.onclick = function () { mimgShow(n); };
+    });
 }
 function mimgPrefetch(n) {
-  [n - 1, n + 1, n + 2].forEach(function (k) {
+  [n + 1, n + 2].forEach(function (k) {
     if (k < 1 || k > 604) return;
-    try { fetch(mimgUrl(k, 0), { mode: 'cors' }).then(function (r) { if (!r.ok) fetch(mimgUrl(k, 1), { mode: 'cors' }).catch(function () {}); }).catch(function () {}); } catch (e) {}
+    try { fetch('https://api.alquran.cloud/v1/page/' + k + '/quran-tajweed', { cache: 'force-cache' }).catch(function () {}); } catch (e) {}
   });
 }
 function mimgIndexOpen() {
@@ -4994,7 +4950,7 @@ function mimgBind() {
   const pv = document.getElementById('mimg-prev'), nx = document.getElementById('mimg-next');
   if (pv) pv.onclick = function () { mimgShow(MIMG_PAGE - 1); };
   if (nx) nx.onclick = function () { mimgShow(MIMG_PAGE + 1); };
-  try { MIMG_TJON = !!+(store.get('q.tj') || 0); } catch (e) {}
+  try { const v = store.get('q.tj'); MIMG_TJON = (v === null || v === undefined || v === '') ? true : !!+v; } catch (e) { MIMG_TJON = true; }
   const tj = document.getElementById('mimg-tj');
   if (tj) { tj.onclick = mimgTjToggle; if (MIMG_TJON) tj.classList.add('act'); }
   const idx = document.getElementById('mimg-idx');
