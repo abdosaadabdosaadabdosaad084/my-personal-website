@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v269">
+<meta name="app-ver" content="v270">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1349,6 +1349,7 @@ nav button.on{color:var(--green)}
     </div>
     <div class="hr2">
       <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">تحميل المصحف كله للشيخ</button>
+      <button class="hbtn dl" id="mtx-dl" title="نزّل صفحات المصحف النصية للأوفلاين">تحميل صفحات المصحف للأوفلاين</button>
       <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
       <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">تحميل آية</button>
       <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">تحميل سورة</button>
@@ -5009,6 +5010,44 @@ function mtxRender(j, n) {
   setTimeout(mtxFit, 700);
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { mtxFit(); }); }
 }
+async function mtxCacheAll() {
+  const st = document.getElementById('mtx-dl');
+  const bn = document.getElementById('banner');
+  const bt = document.getElementById('banner-txt');
+  if (window.__mtxDlBusy) return 'busy';
+  window.__mtxDlBusy = true;
+  const cache = await caches.open('quran-tj-v1');
+  const total = 604;
+  let done = 0, fail = 0;
+  const queue = [];
+  for (let i = 1; i <= total; i++) queue.push(i);
+  if (bn) bn.classList.add('show');
+  async function one(n) {
+    const url = 'https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed';
+    try {
+      const hit = await cache.match(url);
+      if (hit) { done++; return; }
+      const r = await fetch(url, { cache: 'force-cache' });
+      if (r && r.ok) { await cache.put(url, r.clone()); done++; } else fail++;
+    } catch (e) { fail++; }
+  }
+  const workers = [];
+  for (let w = 0; w < 4; w++) {
+    workers.push((async function () {
+      while (queue.length) {
+        const n = queue.shift();
+        await one(n);
+        if (bt) bt.textContent = 'بنزّل صفحات المصحف للأوفلاين… ' + toAr(done) + '/' + toAr(total);
+      }
+    })());
+  }
+  await Promise.all(workers);
+  if (bt) bt.textContent = fail ? ('خلص ' + toAr(done) + ' صفحة، فشل ' + toAr(fail)) : ('المصحف كله متخزن للأوفلاين (' + toAr(done) + ' صفحة)');
+  if (bn) setTimeout(function () { bn.classList.remove('show'); }, 4000);
+  if (st) st.textContent = 'المصحف متخزن (' + toAr(done) + ')';
+  window.__mtxDlBusy = false;
+  return 'done:' + done + '/' + fail;
+}
 function mimgShow(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   MIMG_PAGE = n;
@@ -5017,6 +5056,8 @@ function mimgShow(n) {
   const pv = document.getElementById('mimg-prev'), nx = document.getElementById('mimg-next');
   if (pv) pv.disabled = n <= 1;
   if (nx) nx.disabled = n >= 604;
+  const dlb = document.getElementById('mtx-dl');
+  if (dlb && !dlb.__bound) { dlb.__bound = 1; dlb.addEventListener('click', function () { mtxCacheAll(); }); }
   const msg = document.getElementById('mimg-msg');
   if (msg) msg.hidden = true;
   const body = document.getElementById('mtx-body');
