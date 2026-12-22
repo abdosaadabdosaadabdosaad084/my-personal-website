@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v242">
+<meta name="app-ver" content="v243">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -516,19 +516,36 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 :root{--mp-tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><g fill='none' stroke='%23d9b45a' stroke-width='1.1'><path d='M11 2.5C14.6 6.4 14.6 9.1 11 11C7.4 9.1 7.4 6.4 11 2.5Z'/><path d='M11 19.5C14.6 15.6 14.6 12.9 11 11C7.4 12.9 7.4 15.6 11 19.5Z'/><path d='M2.5 11C6.4 7.4 9.1 7.4 11 11C9.1 14.6 6.4 14.6 2.5 11Z'/><path d='M19.5 11C15.6 7.4 12.9 7.4 11 11C12.9 14.6 15.6 14.6 19.5 11Z'/><circle cx='11' cy='11' r='1.3' fill='%23d9b45a'/></g></svg>");--mp-corner:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='46'><circle cx='23' cy='23' r='20' fill='%231c4e9e'/><circle cx='23' cy='23' r='20' fill='none' stroke='%23c8a13a' stroke-width='1.6'/><circle cx='23' cy='23' r='14' fill='none' stroke='%23d9b45a' stroke-width='.9' opacity='.8'/><path d='M23 7l3.6 8.4 8.4 3.6-8.4 3.6L23 31l-3.6-8.4L11 19l8.4-3.6z' fill='%23d9b45a'/><circle cx='23' cy='23' r='2.4' fill='%23f7f0dc'/></svg>")}
 /* ===== v241: المصحف بصور الصفحات المطبوعة ===== */
 #view-mimg{padding:0}
-#view-mimg.active{display:flex;flex-direction:column;min-height:calc(100dvh - 58px)}
-#view-mimg .mimg-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;background:#0b0f14;position:relative;min-height:0}
-#view-mimg img{width:100%;height:auto;display:block;opacity:0;transition:opacity .18s}
+/* v243: الصفحة بتاخد كل الشاشة — الهيدر متشال والشريط عايم تحت */
+#view-mimg.active{display:flex;flex-direction:column;height:100dvh;position:relative;overflow:hidden}
+#view-mimg .mimg-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;background:#0b0f14;
+  position:relative;min-height:0;overflow:hidden;padding:4px 0 calc(38px + var(--safe-b));touch-action:none}
+#view-mimg img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;display:block;
+  opacity:0;transition:opacity .18s;transform-origin:center center;will-change:transform}
 #view-mimg img.in{opacity:1}
 #view-mimg .mimg-msg[hidden]{display:none!important}
 #view-mimg .mimg-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
   padding:24px;color:#f6e2ab;font-size:15px;line-height:1.8;background:#0b0f14}
-#view-mimg .mimg-bar{flex:none;position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;
-  gap:8px;height:56px;padding:0 10px;background:#0f131b;border-top:1px solid #23304a}
-#view-mimg .mimg-bar button{flex:1;height:40px;border-radius:12px;background:#1a2436;border:1px solid #2b3a55;
-  color:#e8edf6;font-family:Tajawal,sans-serif;font-size:15px;font-weight:700}
-#view-mimg .mimg-bar button:disabled{opacity:.35}
-#view-mimg .mimg-bar #mimg-idx{flex:0 0 96px;background:#146b4f;border-color:#1d8a66}
+#view-mimg .mimg-back{position:absolute;top:8px;right:8px;z-index:7;height:30px;padding:0 11px;border-radius:10px;
+  background:rgba(13,18,34,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:1px solid rgba(250,204,21,.32);color:#f7d97a;font-family:Tajawal,sans-serif;font-size:12.5px;font-weight:800}
+#view-mimg .mimg-bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;
+  justify-content:space-between;gap:6px;height:calc(38px + var(--safe-b));padding:0 8px var(--safe-b);
+  background:linear-gradient(to top,rgba(8,11,16,.94) 62%,rgba(8,11,16,0));border:0;pointer-events:none}
+#view-mimg .mimg-bar button{pointer-events:auto;flex:1;height:30px;border-radius:10px;
+  background:rgba(26,36,54,.86);border:1px solid rgba(43,58,85,.9);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  color:#e8edf6;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700}
+#view-mimg .mimg-bar button:disabled{opacity:.3}
+#view-mimg .mimg-bar #mimg-idx{flex:0 0 84px;background:rgba(20,107,79,.9);border-color:rgba(29,138,102,.95)}
+/* v243: شبكة أرقام الصفحات — ltr + عزل الأرقام عشان تتقرأ صح من ١ لـ٦٠٤ */
+#mimg-sheet-body.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;
+  direction:ltr;padding:10px 8px calc(18px + var(--safe-b))}
+#mimg-sheet-body.pg-grid .pgb{direction:ltr;unicode-bidi:isolate;padding:9px 0;border-radius:9px;
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  font-family:Tajawal,sans-serif;font-size:13px;font-weight:700}
+#mimg-sheet-body.pg-grid .pgb:active{background:rgba(250,204,21,.18)}
+#mimg-sheet-body .d{direction:ltr;unicode-bidi:isolate;display:inline-block}
 #view-mpage{display:none!important}
 #view-mpage .mpaper{background:none;border:0;padding:0;flex:1 1 auto;min-height:0}
 #view-mpage .mpage{background-color:#f7f0dc;background-image:radial-gradient(circle at 20% 30%, rgba(120,90,40,.05) 0 .6px, transparent .9px),radial-gradient(circle at 70% 65%, rgba(120,90,40,.04) 0 .6px, transparent .9px);background-size:9px 9px,13px 13px;border:0;padding:12px 14px 8px}
@@ -1127,6 +1144,7 @@ nav button.on{color:var(--green)}
   <section class="view" id="view-mimg">
     <div class="mimg-wrap" id="mimg-wrap">
       <img id="mimg-img" alt="" decoding="async" />
+      <button class="mimg-back" id="mimg-back" aria-label="رجوع">رجوع</button>
       <div class="mimg-msg" id="mimg-msg" hidden>الصفحة مش محمّلة والنت واقف.<br>وصّل النت وافتحها مرة، وبعد كده بتشتغل أوفلاين.</div>
     </div>
     <div class="mimg-bar">
@@ -1674,7 +1692,7 @@ function renderNames() {
 /* ================= router ================= */
 function showView(v) {
   S.view = v;
-  document.body.classList.toggle('mpfull', v === 'mpage');
+  document.body.classList.toggle('mpfull', v === 'mpage' || v === 'mimg');
   if (v !== 'mpage') { document.body.classList.remove('mpui'); clearTimeout(mpUiT); store.set('q.mpopen', 0); }
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   const back = $('#btn-home');
@@ -4682,17 +4700,46 @@ function mimgOpen(n) {
   mimgShow(page);
   try { mimgFit(); } catch (e) {}
 }
-function mimgFit() {
-  const v = document.getElementById('view-mimg');
-  if (!v) return;
-  const ab = document.querySelector('.appbar');
-  const abH = ab ? Math.round(ab.getBoundingClientRect().height) : 58;
-  v.style.minHeight = Math.max(320, Math.round(window.innerHeight - abH)) + 'px';
+function mimgFit() { /* v243: الطول بقى 100dvh من الـ CSS — مفيش حساب بالجافاسكريبت */ }
+/* v243: زوم بالصباعين + دبل تاب */
+let MIMG_SCALE = 1, MIMG_TX = 0, MIMG_TY = 0;
+function mimgApply() {
+  const img = document.getElementById('mimg-img');
+  if (!img) return;
+  img.style.transform = (MIMG_SCALE === 1 && !MIMG_TX && !MIMG_TY) ? '' :
+    'translate(' + MIMG_TX + 'px,' + MIMG_TY + 'px) scale(' + MIMG_SCALE + ')';
+}
+function mimgZoomReset() {
+  MIMG_SCALE = 1; MIMG_TX = 0; MIMG_TY = 0;
+  mimgApply();
+}
+function mimgClamp() {
+  const wrap = document.getElementById('mimg-wrap'), img = document.getElementById('mimg-img');
+  if (!wrap || !img) return;
+  if (MIMG_SCALE <= 1.02) { MIMG_TX = 0; MIMG_TY = 0; return; }
+  const cs = getComputedStyle(wrap);
+  const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+  const cw = wrap.clientWidth, ch = wrap.clientHeight - padT - padB;
+  const sw = img.offsetWidth * MIMG_SCALE, sh = img.offsetHeight * MIMG_SCALE;
+  const maxX = Math.max(0, (sw - cw) / 2), maxY = Math.max(0, (sh - ch) / 2);
+  MIMG_TX = Math.max(-maxX, Math.min(maxX, MIMG_TX));
+  MIMG_TY = Math.max(-maxY, Math.min(maxY, MIMG_TY));
+}
+function mimgZoomAt(s, px, py) {
+  const img = document.getElementById('mimg-img');
+  if (!img) return;
+  const r = img.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  MIMG_SCALE = s;
+  MIMG_TX = (1 - s) * (px - cx);
+  MIMG_TY = (1 - s) * (py - cy);
+  mimgClamp(); mimgApply();
 }
 function mimgShow(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   MIMG_PAGE = n;
   try { store.set('q.mimgpos', n); } catch (e) {}
+  try { mimgZoomReset(); } catch (e) {}
   const img = document.getElementById('mimg-img');
   const msg = document.getElementById('mimg-msg');
   const pv = document.getElementById('mimg-prev'), nx = document.getElementById('mimg-next');
@@ -4732,19 +4779,22 @@ function mimgIndexRender(tab) {
   if (!body) return;
   document.querySelectorAll('#mimg-sheet .mpsheet-h [data-mitab]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mitab') === tab); });
   let h = '';
+  const num = function (v) { return '<span class="d">' + toAr(v) + '</span>'; };
   if (tab === 'juz') {
     h = JUZ_PAGES.map(function (pg, i) {
-      return '<button class="mrow" data-mip="' + pg + '"><span class="n">' + toAr(i + 1) + '</span><span class="t">الجزء ' + JUZ_ORD[i] + '</span><span class="p">ص ' + toAr(pg) + '</span></button>';
+      return '<button class="mrow" data-mip="' + pg + '"><span class="n">' + num(i + 1) + '</span><span class="t">الجزء ' + JUZ_ORD[i] + '</span><span class="p">ص ' + num(pg) + '</span></button>';
     }).join('');
   } else if (tab === 'qtr') {
     h = QTR_PAGES.map(function (pg, i) {
       const jz = Math.floor(i / 8) + 1, q = (i % 8) + 1;
-      return '<button class="mrow" data-mip="' + pg + '"><span class="n">' + toAr(i + 1) + '</span><span class="t">الجزء ' + toAr(jz) + ' — ربع ' + toAr(q) + '</span><span class="p">ص ' + toAr(pg) + '</span></button>';
+      return '<button class="mrow" data-mip="' + pg + '"><span class="n">' + num(i + 1) + '</span><span class="t">الجزء ' + num(jz) + ' — ربع ' + num(q) + '</span><span class="p">ص ' + num(pg) + '</span></button>';
     }).join('');
   } else {
     for (let n = 1; n <= 604; n++) h += '<button class="pgb" data-mip="' + n + '">' + toAr(n) + '</button>';
   }
+  body.className = 'mpsheet-b' + (tab === 'pg' ? ' pg-grid' : '');
   body.innerHTML = h;
+  body.scrollTop = 0;
   body.onclick = function (e) {
     const b = e.target.closest('[data-mip]');
     if (!b) return;
@@ -4768,23 +4818,67 @@ function mimgBind() {
   document.querySelectorAll('#mimg-sheet .mpsheet-h [data-mitab]').forEach(function (b) {
     b.onclick = function () { mimgIndexRender(b.getAttribute('data-mitab')); };
   });
-  // السحب: من الشمال لليمين = اللي بعدها، ومن اليمين للشمال = اللي قبلها
+  const bk = document.getElementById('mimg-back');
+  if (bk) bk.onclick = function () { navigate('#/home'); };
+  // v243: السحب (شمال→يمين = اللي بعدها، يمين→شمال = اللي قبلها) + زوم بالصباعين + دبل تاب + تحريك وقت الزوم
   const wrap = document.getElementById('mimg-wrap');
   if (wrap) {
-    let x0 = null, y0 = null, t0 = 0;
+    let x0 = null, y0 = null, t0 = 0, pinch0 = 0, s0 = 1, pinching = false, panning = false,
+        px0 = 0, py0 = 0, tx0 = 0, ty0 = 0, lastTap = 0, lastX = 0, lastY = 0;
+    const dist = function (a, b) { return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1; };
     wrap.addEventListener('touchstart', function (e) {
-      if (!e.touches || !e.touches[0]) return;
-      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+      const t = e.touches;
+      if (t.length === 2) {
+        pinching = true; panning = false;
+        s0 = MIMG_SCALE; pinch0 = dist(t[0], t[1]);
+        return;
+      }
+      if (t.length !== 1) return;
+      pinching = false;
+      x0 = t[0].clientX; y0 = t[0].clientY; t0 = Date.now();
+      panning = MIMG_SCALE > 1.02;
+      if (panning) { px0 = x0; py0 = y0; tx0 = MIMG_TX; ty0 = MIMG_TY; }
+    }, { passive: true });
+    wrap.addEventListener('touchmove', function (e) {
+      const t = e.touches;
+      if (t.length === 2 && pinching) {
+        MIMG_SCALE = Math.max(1, Math.min(4, s0 * dist(t[0], t[1]) / pinch0));
+        if (MIMG_SCALE < 1.02) { MIMG_SCALE = 1; MIMG_TX = 0; MIMG_TY = 0; } else mimgClamp();
+        mimgApply();
+        return;
+      }
+      if (panning && t.length === 1 && MIMG_SCALE > 1.02) {
+        MIMG_TX = tx0 + (t[0].clientX - px0);
+        MIMG_TY = ty0 + (t[0].clientY - py0);
+        mimgClamp(); mimgApply();
+      }
     }, { passive: true });
     wrap.addEventListener('touchend', function (e) {
+      if (e.touches && e.touches.length > 0) return;
+      if (pinching) { pinching = false; if (MIMG_SCALE < 1.05) mimgZoomReset(); x0 = null; return; }
+      if (panning) { panning = false; x0 = null; return; }
       if (x0 == null || !e.changedTouches || !e.changedTouches[0]) { x0 = null; return; }
       const dx = e.changedTouches[0].clientX - x0;
       const dy = e.changedTouches[0].clientY - (y0 || 0);
+      const dt = Date.now() - t0, sx = x0, sy = y0;
       x0 = null; y0 = null;
-      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 320) {
+        const now = Date.now();
+        if (now - lastTap < 340 && Math.hypot(sx - lastX, sy - lastY) < 45) {
+          lastTap = 0;
+          if (MIMG_SCALE > 1.02) mimgZoomReset(); else mimgZoomAt(2.4, sx, sy);
+          return;
+        }
+        lastTap = now; lastX = sx; lastY = sy;
+        return;
+      }
+      if (dt > 900) return;
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       if (dx > 0) mimgShow(MIMG_PAGE + 1); else mimgShow(MIMG_PAGE - 1);
     }, { passive: true });
+    wrap.addEventListener('dblclick', function (e) {
+      if (MIMG_SCALE > 1.02) mimgZoomReset(); else mimgZoomAt(2.4, e.clientX, e.clientY);
+    });
   }
   window.addEventListener('resize', function () { try { if (S.view === 'mimg') mimgFit(); } catch (e) {} });
 }
