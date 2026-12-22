@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v231">
+<meta name="app-ver" content="v232">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4752,8 +4752,9 @@ async function mp10Layout() {
     if (!old) return;
     const DIAC2 = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
     const clean = t => (t || '').replace(DIAC2, '').replace(/\s+/g, ' ').trim();
-    const nameEl = old.querySelector('i');
-    const name = clean(nameEl ? nameEl.textContent : '').replace(/^سورة\s*/, '').trim();
+    const nameEl = old.querySelector('i') || old.querySelector('.mpstrip .sn');
+    const name = clean(nameEl ? nameEl.textContent : '')
+      .replace(/^[0-9\u0660-\u0669]+\s*[\u00b7.\-\u2013]?\s*/, '').replace(/^سورة\s*/, '').trim();
     const numEl = old.querySelector('.mpstrip .sn b') || old.querySelector('.sn');
     const num = (numEl ? numEl.textContent : '').replace(/[^0-9٠-٩]/g, '').trim();
     const juzEl = old.querySelector('.mpstrip .jz') || old.querySelector('.sj');
@@ -5044,7 +5045,7 @@ async function mp10Layout() {
   const plan = chosen.plan;
   const rowsN = fixedSlots + plan.reduce((a, p) => a + p.length, 0);
   const avail = Math.max(120, H - headH - 6);
-  const rowH = Math.max(20, Math.floor(avail / Math.max(1, rowsN)));
+  let rowH = Math.max(20, Math.floor(avail / Math.max(1, rowsN)));
   let s = chosen.S;
 
   // ---------- 8. render in order (heights follow the chosen type size)
@@ -5111,6 +5112,23 @@ async function mp10Layout() {
   render(s);
   await sleep(420);
 
+  // السطور تتملي المساحة الداخلية الحقيقية للصفحة (أي ارتفاع شاشة) — مفيش فراغ فوق ولا خروج عن الإطار
+  async function fitRows() {
+    for (let i = 0; i < 5; i++) {
+      const hh = holder.clientHeight || 0;
+      if (hh < 60) { await sleep(160); continue; }
+      const need = hh / Math.max(1, rowsN);
+      const over = holder.scrollHeight - hh;
+      if (over <= 2 && Math.abs(need - rowH) < 2) break;
+      rowH = Math.max(16, Math.floor(need));
+      const maxS = rowH / (inkH * 1.06);
+      if (s > maxS) s = Math.max(9, maxS);
+      render(s);
+      await sleep(170);
+    }
+  }
+  await fitRows();
+
   // ---------- 9. width safety: no row may spill past the page edges
   // (قياس مزدوج: لو الخط لسه بيستقر منقيس تاني قبل ما نصغّر)
   const worstOf = () => {
@@ -5133,6 +5151,7 @@ async function mp10Layout() {
     await sleep(300);
   }
   capGaps(s);
+  await fitRows();
   const out = [...holder.querySelectorAll('.mline')].map(r => [...r.children].map(c => (c.textContent || '').trim()).join(' '));
   return { page: pageNum, s: Math.round(s * 10) / 10, rows: rowsN, H: Math.round(H), fits: page.scrollHeight <= page.clientHeight + 2, lines: out };
   } finally { window.__mp10busy = false; }
