@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v202">
+<meta name="app-ver" content="v204">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -381,6 +381,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .rhead .hr1,.rhead .hr2,.rhead .hr3,.rhead .hr4{display:flex;align-items:center;gap:6px;width:100%}
 .rhead .hbtn{flex:1;min-width:0;height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#d9d6ef;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;padding:0 4px;cursor:pointer}
 .rhead .hbtn:active{background:rgba(255,255,255,.12)}
+#r-dlall{flex:1.5;font-size:9.5px;letter-spacing:-.1px}
 .rhead .hbtn.gold{background:var(--gold);border-color:var(--gold);color:#151233}
 .rhead .hbtn.dl{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.40);color:var(--gold-2)}
 .rhead .hbtn.on{background:var(--green);border-color:var(--green);color:var(--ink)}
@@ -815,7 +816,7 @@ nav button.on{color:var(--green)}
     <div class="hgrid">
       <div class="hcard" data-view="mushaf" data-surahs="1">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a8.6 8.6 0 0 1 0 12"/></svg></span>
-        <span class="ht">القرآن الكريم</span>
+        <span class="ht">القرآن الكريم — صوت وقراءة</span>
       </div>
       <button class="hcard" id="home-resume">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>
@@ -843,7 +844,7 @@ nav button.on{color:var(--green)}
       </button>
       <button class="hcard" data-view="mpage">
         <span class="hic" aria-hidden="true">📖</span>
-        <span class="ht">المصحف الملوّن</span>
+        <span class="ht">قراءة القرآن الكريم</span>
         <span class="hs">٦٠٤ صفحة بالتجويد والزخارف</span>
       </button>
       <button class="hcard" data-view="names">
@@ -1100,7 +1101,7 @@ nav button.on{color:var(--green)}
       <button class="hbtn" id="r-resume">استئناف</button>
     </div>
     <div class="hr2">
-      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله أوفلاين">تحميل كل</button>
+      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله أوفلاين">تحميل الكل للشيخ</button>
       <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
       <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">تحميل آية</button>
       <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">تحميل سورة</button>
