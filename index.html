@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v258">
+<meta name="app-ver" content="v259">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4869,17 +4869,23 @@ function mtxChars(t) {
   }
   return chars;
 }
-function mtxAllahRanges(plain) {
+function mtxAllahRanges(chars) {
+  const DIAC = /[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/;
+  const keep = [], map = [];
+  chars.forEach(function (x, k) { if (!DIAC.test(x.c)) { keep.push(x.c); map.push(k); } });
+  const bare = keep.join('');
   const out = [];
-  const re = /ٱللَّه|لِلَّه/g;
+  const re = /[ٱا]لله|لله/g;
   let m;
-  while ((m = re.exec(plain))) out.push([m.index, m.index + m[0].length]);
+  while ((m = re.exec(bare))) {
+    const a = map[m.index], z = map[m.index + m[0].length - 1];
+    if (a !== undefined && z !== undefined) out.push([a, z + 1]);
+  }
   return out;
 }
 function mtxBuild(t, withColors) {
   const chars = mtxChars(t);
-  const plain = chars.map(function (x) { return x.c; }).join('');
-  const ranges = mtxAllahRanges(plain);
+  const ranges = mtxAllahRanges(chars);
   let out = '', buf = '', cur = null, bufA = false;
   for (let k = 0; k < chars.length; k++) {
     const ch = chars[k];
@@ -4902,6 +4908,15 @@ function mtxFit() {
   let fs = 24, guard = 0;
   b.style.fontSize = fs + 'px';
   while (b.scrollHeight > b.clientHeight + 1 && fs > 12.5 && guard++ < 60) {
+    fs -= 0.4;
+    b.style.fontSize = fs + 'px';
+  }
+  let up = 0;
+  while (b.scrollHeight <= b.clientHeight - 4 && fs < 34 && up++ < 40) {
+    fs += 0.4;
+    b.style.fontSize = fs + 'px';
+  }
+  if (b.scrollHeight > b.clientHeight + 1 && fs > 12.5) {
     fs -= 0.4;
     b.style.fontSize = fs + 'px';
   }
