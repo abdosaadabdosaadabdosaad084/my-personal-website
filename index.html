@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v235">
+<meta name="app-ver" content="v236">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4622,7 +4622,7 @@ window.__mp10Settle = function () {
       const p = document.getElementById('mpage');
       if (!p) return;
       if (window.__mp10busy) { window.__mp10want = true; return; }
-      const sig = [PAGE, p.clientWidth, p.clientHeight, Math.round(p.getBoundingClientRect().height), window.__mp10fontN || 0].join(':');
+      const sig = [PAGE, p.clientWidth, p.clientHeight, Math.round(p.getBoundingClientRect().height), window.__mp10fontN || 0, p.querySelector(':scope > [data-mp10]') ? 'h' : 'raw'].join(':');
       if (sig === window.__mp10sig) return;
       window.__mp10sig = sig;
       fitPage(); mp10Layout();
@@ -4769,6 +4769,7 @@ async function renderPage(n) {
   }
   if (sub) sub.textContent = juz ? 'الجزء ' + toAr(juz) : 'صفحة';
   fitPage();
+  window.__mp10sig = '';   // الصفحة اتغيّرت — لازم توزيع جديد
   if (window.__mp10Settle) window.__mp10Settle(); else await mp10Layout();
   pageData(n + 1).catch(() => {});
   if (n > 1) pageData(n - 1).catch(() => {});
@@ -5234,6 +5235,7 @@ async function mp10Layout() {
     await sleep(160);
   }
   capGaps(s);
+  try { const p0 = document.getElementById('mpage'); if (p0) window.__mp10sig = [PAGE, p0.clientWidth, p0.clientHeight, Math.round(p0.getBoundingClientRect().height), window.__mp10fontN || 0, 'h'].join(':'); } catch (e) {}
   const out = [...holder.querySelectorAll('.mline')].map(r => [...r.children].map(c => (c.textContent || '').trim()).join(' '));
   return { page: pageNum, s: Math.round(s * 10) / 10, rows: rowsN, H: Math.round(H), fits: page.scrollHeight <= page.clientHeight + 2, lines: out };
   } finally {
