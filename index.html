@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v210">
+<meta name="app-ver" content="v211">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4890,7 +4890,8 @@ async function mp10Layout() {
     const segsAll = [], countsAll = [];
     textBlocks.forEach((b, bi) => {
       const segs = segments(bi);
-      const counts = segs.map(sg => sg.rows != null ? sg.rows : naturalRows(bi, sg, S));
+      // نقطة القطع بتاعة عبدالله: الكلمة تبقى آخر السطر — والسطر ممكن ياخد سطور أكتر لو الخط كبر
+      const counts = segs.map(sg => sg.rows != null ? Math.max(sg.rows, naturalRows(bi, sg, S)) : naturalRows(bi, sg, S));
       segsAll.push(segs); countsAll.push(counts);
       natTotal += counts.reduce((x, y) => x + y, 0);
     });
