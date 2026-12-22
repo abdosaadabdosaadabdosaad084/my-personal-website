@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v217">
+<meta name="app-ver" content="v218">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4791,11 +4791,13 @@ async function mp10Layout() {
     const b = textBlocks[bi];
     if (bi === 0 && AYAH_PAGES.has(pageNum)) {
       const out = []; let st = 0;
-      for (let i = 0; i < b.toks.length; i++) {
-        if (isMark(b.toks[i])) { out.push({ a: st, b: i, rows: null }); st = i + 1; }
+      let cur = b.toks[0] ? (b.toks[0].dataset || {}).v : null;
+      for (let i = 1; i < b.toks.length; i++) {
+        const v = (b.toks[i].dataset || {}).v;
+        if (v && cur && v !== cur) { out.push({ a: st, b: i - 1, rows: null }); st = i; cur = v; }
       }
       if (st <= b.toks.length - 1) out.push({ a: st, b: b.toks.length - 1, rows: null });
-      if (out.length) return out;
+      if (out.length > 1) return out;
     }
     if (bi !== 0 || !anchors.length) return [{ a: 0, b: b.toks.length - 1, rows: null }];
     const out = [];
