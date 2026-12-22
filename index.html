@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v204">
+<meta name="app-ver" content="v207">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -519,7 +519,55 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mfoot{display:none}
 #view-mpage .mpage .ww *{color:inherit!important}
 #view-mpage .mpage .ww.divine,#view-mpage .mpage .ww.divine *,#view-mpage .divine{color:#c0202a!important;font-style:normal}
+
+/* ===== إطار وزخرفة صفحة المصحف الملوّن (شكل المصحف المطبوع) ===== */
+#view-mpage .mpaper{
+  padding:9px;border-radius:7px;background-color:#1d6b4f;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect width='22' height='22' fill='%231d6b4f'/%3E%3Cg fill='none' stroke='%23e2c56b' stroke-width='1.1'%3E%3Cpath d='M11 2.5l6.5 8.5L11 19.5 4.5 11z'/%3E%3Ccircle cx='11' cy='11' r='1.5' fill='%23e2c56b' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  box-shadow:0 0 0 1.5px #c8a13a, inset 0 0 0 1.5px #c8a13a}
+#view-mpage .mpage{background:#f8f1de;border-radius:3px;padding:6px 8px 4px;box-shadow:inset 0 0 0 1px #c8a13a}
+
+#view-mpage .mline.sheadline>.mpwrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+#view-mpage .mline.mptop>.mpwrap{display:block}
+#view-mpage .mphead{display:flex;flex-direction:column;gap:4px;width:100%;height:100%;justify-content:center}
+#view-mpage .mpstrip{display:flex;align-items:center;justify-content:space-between;height:19px;padding:0 6px;
+  background:linear-gradient(#fdf8e8,#f4e8ca);border:1px solid #c8a13a;border-radius:4px;
+  font-family:'Tajawal',sans-serif;font-size:10.5px;font-weight:700;color:#3a2c10;line-height:1}
+#view-mpage .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px}
+#view-mpage .mpstrip .sn b{color:#7a5a14}
+#view-mpage .mcart{position:relative;display:flex;align-items:center;justify-content:center;height:50px;
+  background:linear-gradient(#fdf9ec,#f2e4c2);border:2px solid #c8a13a;border-radius:8px;
+  box-shadow:inset 0 0 0 2px #fdf9ec, inset 0 0 0 3.5px #d9bd83;
+  font-family:'Amiri Quran',serif;font-size:1.2em;font-weight:700;color:#1d3b2a;line-height:1}
+#view-mpage .mcart::before,#view-mpage .mcart::after{content:'';position:absolute;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, #f7e6b6 0 34%, #c8a13a 35% 46%, #1d6b4f 47% 100%);
+  box-shadow:0 0 0 1px #c8a13a}
+#view-mpage .mcart::before{right:6px}
+#view-mpage .mcart::after{left:6px}
+#view-mpage .mcart i{font-style:normal;padding:0 36px;white-space:nowrap}
+/* ألوان التجويد في صفحة المصحف الملوّن (نفس تاجات quran.com) */
+#view-mpage .mpage .ww .tj-madda_normal{color:#1b6fd6!important}
+#view-mpage .mpage .ww .tj-madda_permissible{color:#2b57c8!important}
+#view-mpage .mpage .ww .tj-madda_obligatory,#view-mpage .mpage .ww .tj-madda_obligatory_monfasel,#view-mpage .mpage .ww .tj-madda_obligatory_mottasel{color:#0b2ea8!important}
+#view-mpage .mpage .ww .tj-madda_necessary{color:#7a00ff!important}
+#view-mpage .mpage .ww .tj-qalaqah{color:#cc2222!important}
+#view-mpage .mpage .ww .tj-ghunnah{color:#d2691e!important}
+#view-mpage .mpage .ww .tj-ikhafa,#view-mpage .mpage .ww .tj-ikhfa,#view-mpage .mpage .ww .tj-ikhfa_shafawi{color:#8a2be2!important}
+#view-mpage .mpage .ww .tj-iqlab{color:#0a86c4!important}
+#view-mpage .mpage .ww .tj-idgham_ghunnah,#view-mpage .mpage .ww .tj-idgham_shafawi,#view-mpage .mpage .ww .tj-idgham_wo_ghunnah{color:#2f7d32!important}
+#view-mpage .mpage .ww .tj-idgham_ikhfa{color:#c2185b!important}
+#view-mpage .mpage .ww .tj-idgham_mutajanisayn,#view-mpage .mpage .ww .tj-idgham_mutaqaribayn{color:#6b6b6b!important}
+#view-mpage .mpage .ww .tj-ham_wasl,#view-mpage .mpage .ww .tj-laam_shamsiyah,#view-mpage .mpage .ww .tj-silent,#view-mpage .mpage .ww .tj-slnt{color:#8c8577!important}
+#view-mpage .mpage .ww .tj-tafkhim{color:#b02a2a!important}
+#view-mpage .mpage .ww .tj-custom-alef-maksora,#view-mpage .mpage .ww .tj-custom-alef-maqsora{color:#0a0a0a!important}
 #view-mpage .mline .shead{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;padding:0 8px;gap:0;background:linear-gradient(#f9f1dc,#efe1bd);border:0;border-top:2px solid #c8a13a;border-bottom:2px solid #c8a13a;border-radius:6px;box-shadow:inset 0 2px 0 #fdf7e6,inset 0 -2px 0 #fdf7e6;overflow:visible;font-family:'Amiri Quran',serif;font-size:.86em;font-weight:400;color:#2a2114;line-height:1}
+#view-mpage .mpband{display:inline-flex;align-items:center;gap:5px;padding:2px 12px;background:linear-gradient(#f9f1dc,#efe1bd);border:1.5px solid #c8a13a;border-radius:20px;box-shadow:inset 0 0 0 1px #fdf7e6;font-family:'Tajawal',sans-serif;font-size:11px;font-weight:700;color:#3a2c10;line-height:1.5;white-space:nowrap}
+#view-mpage .mpband b{color:#7a5a14}
+#view-mpage .mpage{padding:6px 10px 5px;justify-content:flex-start}
+#view-mpage .mcart{height:44px}
+#view-mpage .mphead{gap:3px}
+#view-mpage .mline{line-height:1}
 #view-mpage .mline .shead i{font-style:normal;white-space:nowrap;font-weight:700;-webkit-text-stroke:.45px currentColor}
 #view-mpage .mline .shead .sn{font-family:'Tajawal',sans-serif;font-size:.8em;font-weight:800;-webkit-text-stroke:.45px currentColor;color:#7a5a14;white-space:nowrap;line-height:1;direction:rtl;margin-left:8px;flex:none}
 #view-mpage .mline .shead .sj{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:'Tajawal',sans-serif;font-size:.62em;font-weight:800;-webkit-text-stroke:.45px currentColor;color:#7a5a14;background:#fdf8ea;border:1px solid #c8a13a;border-radius:12px;padding:3px 8px;white-space:nowrap;line-height:1.4}
@@ -847,10 +895,10 @@ nav button.on{color:var(--green)}
         <span class="ht">قراءة القرآن الكريم</span>
         <span class="hs">٦٠٤ صفحة بالتجويد والزخارف</span>
       </button>
-      <button class="hcard" data-view="names">
-        <span class="hic" aria-hidden="true">✦</span>
-        <span class="ht">أسماء الله الحسنى</span>
-        <span class="hs">الله و٩٩ اسمًا، بمعانيها</span>
+      <button class="hcard" id="home-en">
+        <span class="hic" aria-hidden="true">🌐</span>
+        <span class="ht">المصحف الإنجليزي</span>
+        <span class="hs">القرآن بترجمة Sahih International تحت كل آية</span>
       </button>
       <button class="hcard" data-view="prayer">
         <span class="hic" aria-hidden="true">🕌</span>
@@ -1044,6 +1092,11 @@ nav button.on{color:var(--green)}
       <div class="lbl">استماع مستمر<small>ينتقل للآية والسورة اللي بعدها</small></div>
       <div class="toggle" id="tg-auto"></div>
     </div>
+    <div class="section-title">أقسام</div>
+    <div class="setrow">
+      <div class="lbl">أسماء الله الحسنى<small>الله و٩٩ اسمًا، بمعانيها</small></div>
+      <button class="btn" id="go-names">افتح</button>
+    </div>
     <div class="section-title">الأوفلاين</div>
     <div class="setrow">
       <div class="lbl">نص القرآن والتفسير<small id="core-status">جارٍ الفحص…</small></div>
@@ -1101,7 +1154,7 @@ nav button.on{color:var(--green)}
       <button class="hbtn" id="r-resume">استئناف</button>
     </div>
     <div class="hr2">
-      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله أوفلاين">تحميل الكل للشيخ</button>
+      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">تحميل المصحف كله للشيخ</button>
       <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
       <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">تحميل آية</button>
       <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">تحميل سورة</button>
@@ -2243,8 +2296,9 @@ async function mpGo(n) {
   if (pn) pn.disabled = n >= 604;
   mpFit();
   fitPage();
-  requestAnimationFrame(() => { mpFit(); fitPage(); });
-  setTimeout(() => { mpFit(); fitPage(); }, 150);
+  mp10Layout();
+  requestAnimationFrame(() => { mpFit(); fitPage(); mp10Layout(); });
+  setTimeout(() => { mpFit(); fitPage(); mp10Layout(); }, 150);
 }
 function mpSurahStart(i) {
   const q = mem.quran;
@@ -2299,10 +2353,11 @@ let mpDlBusy = false, dlQuiet = false;
 function dlAllPaint(done, total) {
   const b = document.getElementById('r-dlall');
   if (!b) return;
-  if (store.get('q.mpdl') === 1) { b.removeAttribute('dir'); b.textContent = '✓ محمّل'; b.classList.add('done'); b.title = 'المصحف محمّل أوفلاين'; return; }
-  b.classList.remove('done');
-  b.title = 'نزّل المصحف كله أوفلاين';
-  if (done == null || !total) { b.removeAttribute('dir'); b.textContent = 'تحميل كامل'; return; }
+  b.classList.toggle('done', store.get('q.mpdl') === 1);
+  b.title = 'نزّل المصحف كله للشيخ أوفلاين';
+  b.removeAttribute('dir');
+  b.textContent = 'تحميل المصحف كله للشيخ';
+  if (done == null || !total) return;
   b.setAttribute('dir', 'ltr');
   b.textContent = toAr(Math.round((done / total) * 100)) + '٪';
 }
@@ -4128,6 +4183,16 @@ function wire() {
     const g = hr.dataset.go;
     if (g) location.hash = '#/surah/' + g.split('/').join('/');
   };
+  const hen = $('#home-en');
+  if (hen) hen.onclick = e => {
+    e.stopPropagation();
+    S.mode = 'en';
+    const l = S.last;
+    const s = (l && l.s) ? l.s : 1, a = (l && l.a) ? l.a : 1;
+    navigate('#/surah/' + s + '/' + a);
+  };
+  const gn = $('#go-names');
+  if (gn) gn.onclick = () => navigate('#/names');
 
   document.addEventListener('click', async e => {
     const card = e.target.closest('#surah-grid .surah-card');
@@ -4469,9 +4534,9 @@ function pageOfSurahAyah(s, a) {
   return q.surahs[s - 1][a - 1][1] || 1;
 }
 /* إعادة الضبط بعد تحميل الخط أو تغيير حجم الشاشة */
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { if (typeof PAGE !== 'undefined' && PAGE) fitPage(); } catch (e) {} });
-window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undefined' && PAGE) fitPage(); } catch (e) {} });
-window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) fitPage(); } catch (e) {} }, 250); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { if (typeof PAGE !== 'undefined' && PAGE) { fitPage(); mp10Layout(); } } catch (e) {} });
+window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undefined' && PAGE) { fitPage(); mp10Layout(); } } catch (e) {} });
+window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) { fitPage(); mp10Layout(); } } catch (e) {} }, 250); });
 
 /* ===== شريط سرعة القراءة في المصحف الملوّن ===== */
 function mpSpeedLabel(v) {
@@ -4572,7 +4637,11 @@ async function renderPage(n) {
         const h = headsAt[i];
         const bs = (h.su !== 1 && h.su !== 9)
           ? '<div class="mline basmala"><span>بِسْمِ <i class="divine">ٱللَّهِ</i> ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></div>' : '';
-        return `<div class="mline sheadline"><span class="shead"><b class="sn">${toAr(h.su)} -</b><i>سورة ${esc(h.name)}</i>${juz ? `<b class="sj">الجزء ${toAr(juz)}</b>` : ''}</span></div>` + bs;
+        const top = lines.slice(0, i).every(l => !l.length);
+        const head = top
+          ? `<span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + toAr(juz) : 'الجزء'}</span><span class="sn"><b>${toAr(h.su)}</b> · سورة ${esc(h.name)}</span></span><span class="mcart"><i>سُورَةُ ${esc(h.name)}</i></span></span>`
+          : `<span class="shead"><b class="sn">${toAr(h.su)} -</b><i>سورة ${esc(h.name)}</i>${juz ? `<b class="sj">الجزء ${toAr(juz)}</b>` : ''}</span>`;
+        return `<div class="mline sheadline${top ? ' mptop' : ''}"><span class="mpwrap">${head}</span></div>` + bs;
       }
       return l.length ? `<div class="mline">${l.join('')}</div>` : '<div class="mline blank"></div>';
     }).join('') + `<div class="mfoot">${toAr(n)}</div>`;
@@ -4580,10 +4649,284 @@ async function renderPage(n) {
   }
   if (sub) sub.textContent = juz ? 'الجزء ' + toAr(juz) : 'صفحة';
   fitPage();
-  requestAnimationFrame(() => { fitPage(); setTimeout(fitPage, 120); });
+  await mp10Layout();
+  requestAnimationFrame(() => { mp10Layout(); });
   pageData(n + 1).catch(() => {});
   if (n > 1) pageData(n - 1).catch(() => {});
 }
+// ===== layout: 10 rows, hard line-end anchors, even distribution, constant type =====
+const MP_ANCHORS = {
+  2: [{ row: 2, word: 'ريب' }, { row: 4, word: 'ينفقون' }]
+};
+async function mp10Layout() {
+  if (window.__mp10busy) return null;
+  window.__mp10busy = true;
+  try {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const page = document.getElementById('mpage');
+  if (!page) return null;
+  const ar2n = s => (s || '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660));
+  const pageNum = (typeof PAGE !== 'undefined' && PAGE) ? PAGE
+    : (parseInt(ar2n((document.getElementById('pg-num') || {}).textContent), 10) || 0);
+
+  // ---------- 1. heads -> cartouche (top) / compact band (inline)
+  const all = [...page.querySelectorAll('.mline')];
+  all.forEach((sh, idx) => {
+    if (!sh.classList.contains('sheadline')) return;
+    if (sh.dataset.fixed) { sh.dataset.top = sh.classList.contains('mptop') ? '1' : ''; return; }
+    const old = sh.querySelector('.shead') || sh.querySelector('.mphead');
+    if (!old) return;
+    const nameEl = old.querySelector('i');
+    const name = (nameEl ? nameEl.textContent : '').replace('سورة ', '').trim();
+    const num = (old.querySelector('.sn') ? old.querySelector('.sn').textContent : '').replace(/[^0-9٠-٩]/g, '').trim();
+    const juz = (old.querySelector('.sj') ? old.querySelector('.sj').textContent : '').replace('الجزء ', '').trim();
+    const isTop = all.slice(0, idx).every(e => !e.children.length || e.classList.contains('blank'));
+    sh.className = 'mline sheadline' + (isTop ? ' mptop' : '');
+    sh.dataset.fixed = '1';
+    sh.dataset.top = isTop ? '1' : '';
+    sh.innerHTML = isTop
+      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b> · سورة ${name}</span></span><span class="mcart"><i>سُورَةُ ${name}</i></span></span></span>`
+      : `<span class="mpwrap"><span class="mpband">سورة ${name}${num ? ' <b>' + num + '</b>' : ''}</span></span>`;
+  });
+
+  // ---------- 2. blocks in document order
+  const rows = [...page.querySelectorAll('.mline')];
+  const blocks = [];
+  let seenText = false;
+  rows.forEach(r => {
+    if (r.classList.contains('blank')) return;
+    if (r.classList.contains('sheadline')) {
+      blocks.push({ t: 'head', html: r.innerHTML, cls: r.className, top: r.dataset.top === '1' });
+      return;
+    }
+    if (r.classList.contains('basmala')) {
+      if (!seenText) { blocks.push({ t: 'basmala', html: r.innerHTML }); return; }
+      // inline basmala (mid-page surah start): its words join the text stream as normal words
+      const sp = r.querySelector('span') || r;
+      const toks = [];
+      [...sp.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          n.textContent.split(/\s+/).filter(Boolean).forEach(w => {
+            const e = document.createElement('span'); e.className = 'ww'; e.textContent = w; toks.push(e);
+          });
+        } else {
+          const e = document.createElement('span'); e.className = 'ww divine'; e.appendChild(n.cloneNode(true)); toks.push(e);
+        }
+      });
+      if (!toks.length) return;
+      seenText = true;
+      const last = blocks[blocks.length - 1];
+      if (last && last.t === 'text') last.toks.push(...toks); else blocks.push({ t: 'text', toks });
+      return;
+    }
+    const toks = [...r.children];
+    if (!toks.length) return;
+    seenText = true;
+    const last = blocks[blocks.length - 1];
+    if (last && last.t === 'text') last.toks.push(...toks); else blocks.push({ t: 'text', toks: [...toks] });
+  });
+  if (!blocks.some(b => b.t === 'text')) return { err: 'no text' };
+
+  // ---------- 3. muqatta'at: draw as one piece
+  const DIAC = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+  const MUQ = /^[\u0627\u0644\u0645\u0635\u0631\u064A\u0643\u0647\u0639\u0637\u0633\u062D\u0642\u0646\u0671]+$/;
+  blocks.filter(b => b.t === 'text').forEach(b => b.toks.forEach(t => {
+    const raw = (t.textContent || '').trim();
+    const bare = raw.replace(DIAC, '');
+    if (bare.length <= 6 && MUQ.test(bare)) t.textContent = raw;
+  }));
+  const strip = t => (t.textContent || '').replace(/[^\u0621-\u064A\u0671]/g, '').replace(/\u0671/g, '\u0627').replace(/\u0649/g, '\u064A');
+
+  // ---------- 4. measure
+  const cs = getComputedStyle(page);
+  const meas = document.createElement('div');
+  meas.style.cssText = `position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-size:100px;letter-spacing:${cs.letterSpacing}`;
+  document.body.appendChild(meas);
+  const probe = document.createElement('span'); probe.textContent = ' '; meas.appendChild(probe);
+  const spaceW = probe.getBoundingClientRect().width;
+  const W = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const wOf = new Map();
+  blocks.filter(b => b.t === 'text').forEach(b => b.toks.forEach(t => {
+    if (wOf.has(t)) return;
+    const el = t.cloneNode(true); meas.appendChild(el);
+    wOf.set(t, el.getBoundingClientRect().width); el.remove();
+  }));
+  meas.remove();
+
+  // ---------- 5. slots
+  const TOTAL = 10;
+  const topHeads = blocks.filter(b => b.t === 'head' && b.top).length;
+  const bandHeads = blocks.filter(b => b.t === 'head' && !b.top).length;
+  const basRows = blocks.filter(b => b.t === 'basmala').length;
+  const fixedSlots = bandHeads + basRows;          // inline bands and the page-top basmala take a row
+  const textBlocks = blocks.filter(b => b.t === 'text');
+  const slotsMin = Math.max(3, TOTAL - fixedSlots);
+  const HEAD_TOP_H = 66, HEAD_BAND_H = 28, LH = 2.45;
+  const headH = topHeads * HEAD_TOP_H + bandHeads * HEAD_BAND_H;
+  const anchors = MP_ANCHORS[pageNum] || [];
+  const isMark = t => t.classList.contains('wend') || t.classList.contains('an');
+
+  // anchor segments of the first text block: [{a,b,rows|null}]
+  function segments(bi) {
+    const b = textBlocks[bi];
+    if (bi !== 0 || !anchors.length) return [{ a: 0, b: b.toks.length - 1, rows: null }];
+    const out = [];
+    let start = 0, prevRow = -1;
+    anchors.forEach(an => {
+      const idx = b.toks.findIndex((t, i) => i >= start && strip(t) === an.word);
+      if (idx < 0) return;
+      const rowIdx = an.row - 1 - basRows;
+      const k = rowIdx - prevRow;
+      if (k < 1) return;
+      out.push({ a: start, b: idx, rows: k });
+      start = idx + 1; prevRow = rowIdx;
+    });
+    if (start <= b.toks.length - 1) out.push({ a: start, b: b.toks.length - 1, rows: null });
+    return out;
+  }
+
+  // greedy row count for a segment at font size S
+  function naturalRows(bi, seg, S) {
+    const b = textBlocks[bi], k = S / 100, sp = spaceW * k, cap = W * 0.99;
+    let rows = 1, w = 0;
+    for (let i = seg.a; i <= seg.b; i++) {
+      const tw = wOf.get(b.toks[i]) * k + sp;
+      if (w > 0 && w + tw > cap) { rows++; w = tw; }
+      else w += tw;
+    }
+    return rows;
+  }
+
+  // width-balanced split
+  function balance(toks, a, b, k) {
+    const n = b - a + 1;
+    if (k <= 0 || n <= 0) return [];
+    if (k >= n) { const one = []; for (let i = a; i <= b; i++) one.push([i, i]); return one; }
+    const cum = [0];
+    for (let i = a; i <= b; i++) cum.push(cum[cum.length - 1] + wOf.get(toks[i]));
+    const total = cum[n], out = [];
+    let s = 0;
+    for (let r = 1; r < k; r++) {
+      const absT = total * r / k;
+      let c = s;
+      while (c < n - 1 && cum[c + 1] <= absT) c++;
+      if (c < s) c = s;
+      while (c < n - 1 && isMark(toks[a + c + 1])) c++;
+      if (c >= n - 1) c = n - 2;
+      out.push([a + s, a + c]); s = c + 1;
+    }
+    out.push([a + s, b]);
+    return out.filter(p => p[1] >= p[0]);
+  }
+
+  // ---------- 6. pick the biggest type that keeps every row inside the page
+  const H_ = H - 6;
+  let chosen = null;
+  for (let S = 24; S >= 11; S -= 0.5) {
+    const plan = [];
+    let ok = true, natTotal = 0, rowsTotal = 0;
+    const segsAll = [], countsAll = [];
+    textBlocks.forEach((b, bi) => {
+      const segs = segments(bi);
+      const counts = segs.map(sg => sg.rows != null ? sg.rows : naturalRows(bi, sg, S));
+      segsAll.push(segs); countsAll.push(counts);
+      natTotal += counts.reduce((x, y) => x + y, 0);
+    });
+    // fill the page: extra rows go to the trailing segment of each block, by size
+    const extra = Math.max(0, slotsMin - natTotal);
+    const weights = textBlocks.map((b, bi) => b.toks.length);
+    const wSum = weights.reduce((x, y) => x + y, 0) || 1;
+    const bonus = weights.map(w => Math.floor(extra * w / wSum));
+    let left = extra - bonus.reduce((x, y) => x + y, 0);
+    for (let i = 0; left > 0; i = (i + 1) % bonus.length) { bonus[i]++; left--; }
+    textBlocks.forEach((b, bi) => {
+      const segs = segsAll[bi], k = countsAll[bi].slice();
+      k[k.length - 1] += bonus[bi];
+      const out = [];
+      segs.forEach((sg, i) => out.push(...balance(b.toks, sg.a, sg.b, k[i])));
+      out.forEach(([x, z]) => {
+        let w = 0;
+        for (let i = x; i <= z; i++) w += wOf.get(b.toks[i]) * S / 100 + spaceW * S / 100;
+        if (w > W * 0.995) ok = false;
+      });
+      plan.push(out); rowsTotal += out.length;
+    });
+    if (!ok) continue;
+    if ((fixedSlots + rowsTotal) * S * LH + headH > H_) continue;
+    chosen = { S, plan, rowsTotal };
+    break;
+  }
+  if (!chosen) chosen = { S: 11, plan: plan0(), rowsTotal: 0 };
+  function plan0() { return textBlocks.map((b, bi) => segments(bi).map(sg => [sg.a, sg.b])); }
+  const plan = chosen.plan;
+  const rowsN = fixedSlots + plan.reduce((a, p) => a + p.length, 0);
+  const avail = Math.max(120, H - headH - 6);
+  const rowH = Math.max(20, Math.floor(avail / Math.max(1, rowsN)));
+  let s = chosen.S;
+
+  // ---------- 8. render in order (heights follow the chosen type size)
+  page.querySelectorAll('.mline').forEach(r => r.remove());
+  const holder = document.createElement('div');
+  holder.style.cssText = 'flex:1 1 auto;display:flex;flex-direction:column;min-height:0;width:100%';
+  page.appendChild(holder);
+  const ap = document.getElementById('apbar'); if (ap) ap.style.display = 'none';
+
+  function render(fs) {
+    holder.innerHTML = '';
+    let ti = 0;
+    blocks.forEach(bl => {
+      if (bl.t === 'head') {
+        const d = document.createElement('div'); d.className = bl.cls; d.innerHTML = bl.html;
+        d.style.cssText = bl.top
+          ? 'flex:0 0 auto;margin:0'
+          : 'flex:0 0 28px;height:28px;display:flex;align-items:center;justify-content:center;margin:0';
+        holder.appendChild(d); return;
+      }
+      if (bl.t === 'basmala') {
+        const d = document.createElement('div'); d.className = 'mline basmala'; d.innerHTML = bl.html;
+        d.style.cssText = 'flex:0 0 ' + rowH + 'px;height:' + rowH + 'px;display:flex;align-items:center;justify-content:center;line-height:1';
+        holder.appendChild(d); return;
+      }
+      const b = textBlocks[ti], lines = plan[ti]; ti++;
+      lines.forEach(([a, z]) => {
+        const d = document.createElement('div'); d.className = 'mline';
+        let prev = null;
+        for (let i = a; i <= z; i++) {
+          const t = b.toks[i];
+          if (isMark(t) && prev) prev.appendChild(t);   // ayah number stays glued to its word
+          else { d.appendChild(t); prev = t; }
+        }
+        d.style.cssText = 'flex:0 0 ' + rowH + 'px;height:' + rowH + 'px;display:flex;align-items:center;'
+          + 'overflow:visible;line-height:1;padding:2px 1px 0;justify-content:space-between';
+        holder.appendChild(d);
+      });
+    });
+    page.style.fontSize = fs + 'px';
+    page.style.lineHeight = '1.6';
+  }
+
+  render(s);
+  await sleep(150);
+
+  // ---------- 9. width safety: no row may spill past the page edges
+  for (let i = 0; i < 6; i++) {
+    let worst = 0;
+    holder.querySelectorAll('.mline').forEach(r => {
+      const kids = [...r.children]; if (!kids.length || r.classList.contains('basmala')) return;
+      const total = kids.reduce((a, c) => a + c.getBoundingClientRect().width, 0);
+      worst = Math.max(worst, total / Math.max(1, r.clientWidth));
+    });
+    if (worst <= 0.97) break;
+    s = Math.max(10, s * (0.97 / worst));
+    render(s);
+    await sleep(90);
+  }
+  const out = [...holder.querySelectorAll('.mline')].map(r => [...r.children].map(c => (c.textContent || '').trim()).join(' '));
+  return { page: pageNum, s: Math.round(s * 10) / 10, rows: rowsN, H: Math.round(H), fits: page.scrollHeight <= page.clientHeight + 2, lines: out };
+  } finally { window.__mp10busy = false; }
+}
+
 function fitPage() {
   const box = $('#mpage');
   if (!box) return;
