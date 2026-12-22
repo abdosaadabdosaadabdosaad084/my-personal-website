@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v221">
+<meta name="app-ver" content="v222">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4901,7 +4901,8 @@ async function mp10Layout() {
   try {
     const cv = document.createElement('canvas');
     const cx = cv.getContext('2d');
-    const fam = (cs.fontFamily || "'Amiri Quran',serif");
+    const rowEl = page.querySelector('.mline');
+    const fam = getComputedStyle(rowEl || page).fontFamily || "'Amiri Quran',serif";
     cx.font = '600 100px ' + fam;
     let asc = 0, desc = 0;
     ['ٱلرَّحْمَٰنِ', 'يُنفِقُونَ', 'ٱلصَّلَوٰةَ'].forEach(tx => {
@@ -4956,6 +4957,13 @@ async function mp10Layout() {
       chosen.plan[bi] = keep.concat(merged);
     }
   }
+  if (chosen) {
+    // سقف صريح: الحرف بالحركات لازم يدخل جوه ارتفاع السطر
+    const rowsN0 = fixedSlots + chosen.plan.reduce((a, p) => a + p.length, 0);
+    const rowH0 = (H_ - headH) / Math.max(1, rowsN0);
+    const cap = rowH0 / (inkH * 1.02);
+    if (chosen.S > cap) chosen.S = Math.max(10, cap);
+  }
   if (!chosen) chosen = { S: 11, plan: plan0(), rowsTotal: 0 };
   function plan0() { return textBlocks.map((b, bi) => segments(bi).map(sg => [sg.a, sg.b])); }
   const plan = chosen.plan;
@@ -4997,7 +5005,7 @@ async function mp10Layout() {
           else { d.appendChild(t); prev = t; }
         }
         d.style.cssText = 'flex:0 0 ' + rowH + 'px;height:' + rowH + 'px;display:flex;align-items:baseline;'
-          + 'overflow:hidden;line-height:' + rowH + 'px;padding:0 1px;justify-content:space-between';
+          + 'overflow:visible;line-height:' + rowH + 'px;padding:0 1px;justify-content:space-between';
         holder.appendChild(d);
       });
     });
