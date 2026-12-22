@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v246">
+<meta name="app-ver" content="v247">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -523,6 +523,8 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   position:relative;min-height:0;overflow:hidden;padding:0;touch-action:none}
 #view-mimg img{position:absolute;left:0;top:0;width:auto;height:auto;display:block;
   opacity:0;transition:opacity .18s;transform-origin:center center;will-change:transform}
+#view-mimg .mimg-pad{position:absolute;left:0;right:0;height:0;display:none;background-repeat:repeat;background-position:center top;z-index:0}
+#view-mimg .mimg-pad.on{display:block}
 #view-mimg img.in{opacity:1}
 #view-mimg .mimg-msg[hidden]{display:none!important}
 #view-mimg .mimg-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
@@ -1143,7 +1145,9 @@ nav button.on{color:var(--green)}
 
   <section class="view" id="view-mimg">
     <div class="mimg-wrap" id="mimg-wrap">
-      <img id="mimg-img" alt="" decoding="async" />
+      <div class="mimg-pad" id="mimg-padT"></div>
+      <div class="mimg-pad" id="mimg-padB"></div>
+      <img id="mimg-img" alt="" decoding="async" crossorigin="anonymous" />
       <div class="mimg-msg" id="mimg-msg" hidden>الصفحة مش محمّلة والنت واقف.<br>وصّل النت وافتحها مرة، وبعد كده بتشتغل أوفلاين.</div>
     </div>
     <div class="mimg-bar">
@@ -4716,6 +4720,40 @@ function mimgLayout() {
   img.style.height = Math.round(h) + 'px';
   img.style.left = Math.round((boxW - w) / 2) + 'px';
   img.style.top = Math.round((boxH - h) / 2) + 'px';
+  try { mimgPads(Math.max(0, (boxH - h) / 2)); } catch (e) {}
+}
+/* v247: الفراغ اللي فوق وتحت بيتقفل بزخرفة الصفحة نفسها لحد حواف الشاشة */
+let MIMG_PAD = '';
+function mimgPadTile(img) {
+  if (MIMG_PAD) return MIMG_PAD;
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const sx = 0, sy = Math.round(H * 0.052), sw = Math.round(W * 0.064), sh = Math.round(H * 0.093);
+  const c = document.createElement('canvas');
+  c.width = sh; c.height = sw;
+  const g = c.getContext('2d');
+  g.translate(sh / 2, sw / 2); g.rotate(Math.PI / 2);
+  g.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+  MIMG_PAD = c.toDataURL('image/png');
+  return MIMG_PAD;
+}
+function mimgPads(gap) {
+  const t = document.getElementById('mimg-padT'), b = document.getElementById('mimg-padB');
+  const img = document.getElementById('mimg-img');
+  if (!t || !b || !img) return;
+  if (!(gap > 2)) { t.classList.remove('on'); b.classList.remove('on'); return; }
+  let url = '';
+  try { url = mimgPadTile(img); } catch (e) { return; }
+  const s = img.naturalWidth ? (parseFloat(img.style.width) / img.naturalWidth) : 0;
+  if (!s) return;
+  const natW = 0.093 * img.naturalHeight * s, natH = 0.064 * img.naturalWidth * s;
+  const n = Math.max(1, Math.round(gap / natH));
+  const th = gap / n, tw = th * (natW / natH);
+  [t, b].forEach(function (el) {
+    el.style.height = Math.round(gap) + 'px';
+    el.style.backgroundImage = 'url(' + url + ')';
+    el.style.backgroundSize = Math.round(tw) + 'px ' + Math.round(th) + 'px';
+    el.classList.add('on');
+  });
 }
 /* v243: زوم بالصباعين + دبل تاب */
 let MIMG_SCALE = 1, MIMG_TX = 0, MIMG_TY = 0;
