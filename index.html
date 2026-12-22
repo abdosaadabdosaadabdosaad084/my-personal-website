@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v228">
+<meta name="app-ver" content="v229">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4834,7 +4834,19 @@ async function mp10Layout() {
         if (v && cur && v !== cur) { out.push({ a: st, b: i - 1, rows: null }); st = i; cur = v; }
       }
       if (st <= b.toks.length - 1) out.push({ a: st, b: b.toks.length - 1, rows: null });
-      if (out.length > 1) return out;
+      if (out.length > 1) {
+        // الفاتحة: الآية الأخيرة تبقى سطرين زي المطبوع — القطع بعد «غير»
+        const res = [];
+        out.forEach(sg => {
+          let k = -1;
+          for (let i = sg.a; i <= sg.b; i++) if (strip(b.toks[i]) === 'غير') { k = i; break; }
+          if (k > sg.a && k < sg.b) {
+            res.push({ a: sg.a, b: k, rows: 1, hard: true });
+            res.push({ a: k + 1, b: sg.b, rows: 1, hard: true });
+          } else res.push(sg);
+        });
+        return res;
+      }
     }
     if (bi !== 0 || !anchors.length) return [{ a: 0, b: b.toks.length - 1, rows: null }];
     const out = [];
@@ -4957,7 +4969,9 @@ async function mp10Layout() {
     textBlocks.forEach((b, bi) => {
       const segs = segments(bi);
       // نقطة القطع بتاعة عبدالله: الكلمة تبقى آخر السطر — والسطر ممكن ياخد سطور أكتر لو الخط كبر
-      const counts = segs.map(sg => sg.rows != null ? Math.max(sg.rows, naturalRows(bi, sg, S)) : naturalRows(bi, sg, S));
+      const counts = segs.map(sg => { const nat = naturalRows(bi, sg, S);
+        if (sg.hard && nat > sg.rows) ok = false;
+        return sg.rows != null ? Math.max(sg.rows, nat) : nat; });
       segsAll.push(segs); countsAll.push(counts);
       natTotal += counts.reduce((x, y) => x + y, 0);
     });
