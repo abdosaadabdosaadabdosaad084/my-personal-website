@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v223">
+<meta name="app-ver" content="v224">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -530,6 +530,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mpaper.mp-plain{padding:0;background:none;box-shadow:none;border-radius:0}
 #view-mpage .mpage.mp-plain{background:#f8f1de;border-radius:0;box-shadow:none;padding:8px 10px 6px}
 #view-mpage .mpage.mp-plain .mpstrip{border:0;border-bottom:1px solid #dcc79a;border-radius:0;background:none;padding:0 2px}
+@media (min-width:540px){#view-mpage .mpaper{width:100%;max-width:480px;margin-left:auto;margin-right:auto}}
 #view-mpage .mpage.mp-plain .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px}
 #view-mpage .mpstrip{width:100%;box-sizing:border-box}
 /* حبر أفتح شوية على الورق الكريمي — أريح للعين */
@@ -4981,6 +4982,8 @@ async function mp10Layout() {
 
   function render(fs) {
     holder.innerHTML = '';
+    page.style.fontSize = fs + 'px';
+    page.style.lineHeight = '1.6';
     let ti = 0;
     blocks.forEach(bl => {
       if (bl.t === 'head') {
@@ -5009,8 +5012,19 @@ async function mp10Layout() {
         holder.appendChild(d);
       });
     });
-    page.style.fontSize = fs + 'px';
-    page.style.lineHeight = '1.6';
+    // سقف الفراغ بين الكلمات: لو السطر مش هيقدر يتمدّ من غير فراغ كبير، يتوسّط بمسافات طبيعية
+    const MAXGAP = 0.95, NATGAP = 0.16;
+    holder.querySelectorAll('.mline').forEach(r => {
+      if (r.classList.contains('basmala') || r.classList.contains('sheadline')) return;
+      const kids = [...r.children];
+      if (kids.length < 2) return;
+      const sum = kids.reduce((a, c) => a + c.getBoundingClientRect().width, 0);
+      const need = ((r.clientWidth - 2) - sum) / (kids.length - 1);
+      if (need > fs * MAXGAP) {
+        r.style.justifyContent = 'center';
+        r.style.gap = (fs * NATGAP) + 'px';
+      }
+    });
   }
 
   render(s);
