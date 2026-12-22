@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v243">
+<meta name="app-ver" content="v244">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -526,10 +526,10 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mimg .mimg-msg[hidden]{display:none!important}
 #view-mimg .mimg-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
   padding:24px;color:#f6e2ab;font-size:15px;line-height:1.8;background:#0b0f14}
-#view-mimg .mimg-back{position:absolute;top:8px;right:8px;z-index:7;height:30px;padding:0 11px;border-radius:10px;
+#view-mimg .mimg-back{position:absolute;top:8px;right:8px;z-index:7;height:30px;padding:0 11px;border-radius:10px;transition:opacity .18s;
   background:rgba(13,18,34,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border:1px solid rgba(250,204,21,.32);color:#f7d97a;font-family:Tajawal,sans-serif;font-size:12.5px;font-weight:800}
-#view-mimg .mimg-bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;
+#view-mimg .mimg-bar{transition:opacity .18s;position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;
   justify-content:space-between;gap:6px;height:calc(38px + var(--safe-b));padding:0 8px var(--safe-b);
   background:linear-gradient(to top,rgba(8,11,16,.94) 62%,rgba(8,11,16,0));border:0;pointer-events:none}
 #view-mimg .mimg-bar button{pointer-events:auto;flex:1;height:30px;border-radius:10px;
@@ -4708,6 +4708,11 @@ function mimgApply() {
   if (!img) return;
   img.style.transform = (MIMG_SCALE === 1 && !MIMG_TX && !MIMG_TY) ? '' :
     'translate(' + MIMG_TX + 'px,' + MIMG_TY + 'px) scale(' + MIMG_SCALE + ')';
+  // v244: وقت الزوم الشريط وزر الرجوع بيختفوا عشان ما يغطوش كلام الصفحة
+  const z = MIMG_SCALE > 1.02;
+  const bar = document.querySelector('#view-mimg .mimg-bar'), bk = document.getElementById('mimg-back');
+  if (bar) { bar.style.opacity = z ? '0' : ''; bar.style.visibility = z ? 'hidden' : ''; }
+  if (bk) { bk.style.opacity = z ? '0' : ''; bk.style.visibility = z ? 'hidden' : ''; }
 }
 function mimgZoomReset() {
   MIMG_SCALE = 1; MIMG_TX = 0; MIMG_TY = 0;
