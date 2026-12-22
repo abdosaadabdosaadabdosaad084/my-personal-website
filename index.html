@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v233">
+<meta name="app-ver" content="v234">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -532,6 +532,18 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mpage.mp-plain .mpstrip{border:0;border-bottom:1px solid #dcc79a;border-radius:0;background:none;padding:0 2px}
 @media (min-width:540px){#view-mpage .mpaper{width:100%;max-width:480px;margin-left:auto;margin-right:auto}}
 #view-mpage .mpage.mp-plain .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px}
+/* v234: مربّع اسم السورة فوق في كل صفحة، حتى الصفحات اللي من غير إطار */
+#view-mpage .mpaper.mp-plain .mphead{gap:3px}
+#view-mpage .mpaper.mp-plain .mcart{height:38px;border-radius:19px;border:2px solid #c8a13a;
+  background:linear-gradient(#fdf9ec,#f1e1bb);
+  box-shadow:inset 0 0 0 2px #fdf9ec,inset 0 0 0 3.5px #d9bd83,0 0 0 1px #a8842b;
+  color:#8f1f24;font-size:1.06em;font-weight:700}
+#view-mpage .mpaper.mp-plain .mcart i{padding:0 40px;font-weight:700;font-style:normal}
+#view-mpage .mpaper.mp-plain .mcart::before,#view-mpage .mpaper.mp-plain .mcart::after{
+  width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px #a8842b;
+  background:radial-gradient(circle at 50% 50%,#f7e6b6 0 30%,#c8a13a 31% 44%,#b8262c 45% 66%,#2f8f4a 67% 100%)}
+#view-mpage .mpaper.mp-plain .mcart::before{right:7px}
+#view-mpage .mpaper.mp-plain .mcart::after{left:7px}
 #view-mpage .mpstrip{width:100%;box-sizing:border-box}
 /* حبر أفتح شوية على الورق الكريمي — أريح للعين */
 #view-mpage .mpage .mline{color:#17140f;align-items:baseline}
@@ -4607,6 +4619,39 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function (
 window.addEventListener('resize', function () { try { if (typeof PAGE !== 'undefined' && PAGE) { fitPage(); mp10Layout(); } } catch (e) {} });
 window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (PAGE) { fitPage(); mp10Layout(); } } catch (e) {} }, 250); });
 
+/* v234: التوزيع بيشتغل بعد تحميل الخطوط وبعد استقرار الارتفاع (بعد أول رسم، وبعد أي تغيير في الشاشة) */
+window.__mp10Settle = function () {
+  const run = function () {
+    try {
+      if (typeof PAGE === 'undefined' || !PAGE) return;
+      const p = document.getElementById('mpage');
+      if (!p) return;
+      if (window.__mp10busy) { window.__mp10want = true; return; }
+      const sig = [PAGE, p.clientWidth, p.clientHeight, Math.round(p.getBoundingClientRect().height), window.__mp10fontN || 0].join(':');
+      if (sig === window.__mp10sig) return;
+      window.__mp10sig = sig;
+      fitPage(); mp10Layout();
+    } catch (e) {}
+  };
+  run();
+  requestAnimationFrame(function () { requestAnimationFrame(run); });
+  setTimeout(run, 120);
+  setTimeout(run, 550);
+  setTimeout(run, 1300);
+};
+try {
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.__mp10fontN = (window.__mp10fontN || 0) + 1; setTimeout(function () { window.__mp10Settle(); }, 60); }).catch(function () {});
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener('loadingdone', function () { window.__mp10fontN = (window.__mp10fontN || 0) + 1; window.__mp10Settle(); });
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () { clearTimeout(window.__mp10vt); window.__mp10vt = setTimeout(function () { window.__mp10Settle(); }, 220); });
+  }
+} catch (e) {}
+window.addEventListener('orientationchange', function () { setTimeout(function () { window.__mp10Settle(); }, 350); });
+window.addEventListener('resize', function () { clearTimeout(window.__mp10rt); window.__mp10rt = setTimeout(function () { window.__mp10Settle(); }, 220); });
+window.addEventListener('load', function () { window.__mp10Settle(); });
+
 /* ===== شريط سرعة القراءة في المصحف الملوّن ===== */
 function mpSpeedLabel(v) {
   v = Math.round((+v || 0) * 10) / 10;
@@ -4728,7 +4773,7 @@ const MP_ANCHORS = {
   2: [{ row: 2, word: 'ريب' }, { row: 4, word: 'ينفقون' }]
 };
 async function mp10Layout() {
-  if (window.__mp10busy) return null;
+  if (window.__mp10busy) { window.__mp10want = true; return null; }
   window.__mp10busy = true;
   try {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -4764,7 +4809,7 @@ async function mp10Layout() {
     sh.dataset.fixed = '1';
     sh.dataset.top = isTop ? '1' : '';
     sh.innerHTML = isTop
-      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b> · سورة ${name}</span></span>${plain ? '' : `<span class="mcart"><i>سُورَةُ ${name}</i></span>`}</span></span>`
+      ? `<span class="mpwrap"><span class="mphead"><span class="mpstrip"><span class="jz">${juz ? 'الجزء ' + juz : 'الجزء'}</span><span class="sn"><b>${num}</b> · سورة ${name}</span></span><span class="mcart"><i>سُورَةُ ${name}</i></span></span></span>`
       : `<span class="mpwrap"><span class="mpband">سورة ${name}${num ? ' <b>' + num + '</b>' : ''}</span></span>`;
   });
 
@@ -4833,6 +4878,24 @@ async function mp10Layout() {
   }));
   meas.remove();
 
+  // ---------- 4b. المقاسات بتتاخد من الصفحة نفسها: نحطّ الهيدر مرة ونقيس ارتفاعه الحقيقي
+  page.querySelectorAll('.mline').forEach(r => r.remove());
+  const holder = document.createElement('div');
+  holder.style.cssText = 'flex:1 1 auto;display:flex;flex-direction:column;min-height:0;width:100%';
+  page.appendChild(holder);
+  let HEAD_TOP_H = 82;
+  try {
+    const hb = blocks.find(b => b.t === 'head' && b.top);
+    if (hb) {
+      const d = document.createElement('div'); d.className = hb.cls; d.innerHTML = hb.html;
+      d.style.cssText = 'flex:0 0 auto;margin:0';
+      holder.appendChild(d);
+      const hh0 = d.getBoundingClientRect().height;
+      if (hh0 > 40) HEAD_TOP_H = Math.round(hh0) + 4;
+      d.remove();
+    }
+  } catch (e) {}
+
   // ---------- 5. slots
   const TOTAL = 15;   // سقف السطور: الصفحة المزنوقة تاخد سطور أكتر بدل ما الخط يصغر
   const topHeads = blocks.filter(b => b.t === 'head' && b.top).length;
@@ -4841,7 +4904,7 @@ async function mp10Layout() {
   const fixedSlots = bandHeads + basRows;          // inline bands and the page-top basmala take a row
   const textBlocks = blocks.filter(b => b.t === 'text');
   const slotsMin = Math.max(3, TOTAL - fixedSlots);
-  const HEAD_TOP_H = 82, HEAD_BAND_H = 28;
+  const HEAD_BAND_H = 28;
   const headH = topHeads * HEAD_TOP_H + bandHeads * HEAD_BAND_H;
   const anchors = MP_ANCHORS[pageNum] || [];
   const isMark = t => t.classList.contains('wend') || t.classList.contains('an');
@@ -5046,13 +5109,9 @@ async function mp10Layout() {
   const rowsN = fixedSlots + plan.reduce((a, p) => a + p.length, 0);
   const avail = Math.max(120, H - headH - 6);
   let rowH = Math.max(20, Math.floor(avail / Math.max(1, rowsN)));
-  let s = chosen.S;
+  let s = chosen.S, sMax = chosen.S;
 
   // ---------- 8. render in order (heights follow the chosen type size)
-  page.querySelectorAll('.mline').forEach(r => r.remove());
-  const holder = document.createElement('div');
-  holder.style.cssText = 'flex:1 1 auto;display:flex;flex-direction:column;min-height:0;width:100%';
-  page.appendChild(holder);
   const ap = document.getElementById('apbar'); if (ap) ap.style.display = 'none';
 
   // سقف الفراغ بين الكلمات: لو السطر مش هيقدر يتمدّ من غير فراغ كبير، يتوسّط بمسافات طبيعية
@@ -5113,7 +5172,7 @@ async function mp10Layout() {
     try {
       window.__mp10ro = new ResizeObserver(() => {
         clearTimeout(window.__mp10t);
-        window.__mp10t = setTimeout(() => { window.__mp10busy = false; mp10Layout(); }, 260);
+        window.__mp10t = setTimeout(() => { try { fitPage(); } catch (e) {} mp10Layout(); }, 260);
       });
       window.__mp10ro.observe(page);
     } catch (e) {}
@@ -5135,10 +5194,11 @@ async function mp10Layout() {
       const need = (hh - headSum) / rowsK.length;
       const cur = rowsK[0].getBoundingClientRect().height;
       const over = holder.scrollHeight - hh;
-      if (over <= 2 && Math.abs(need - cur) < 1.5) break;
       rowH = Math.max(16, Math.floor(need));
       const maxS = rowH / (inkH * 1.06);
-      if (s > maxS) s = Math.max(9, maxS);
+      const target = Math.max(9, Math.min(sMax, maxS));
+      if (over <= 2 && Math.abs(need - cur) < 1.5 && Math.abs(target - s) < 0.35) break;
+      if (Math.abs(target - s) > 0.3) s = target;
       render(s);
       await sleep(170);
     }
@@ -5163,6 +5223,7 @@ async function mp10Layout() {
     worst = worstOf();
     if (worst <= 1.0) break;
     s = Math.max(10, s * (0.99 / worst));
+    sMax = Math.min(sMax, s);
     render(s);
     await sleep(300);
   }
@@ -5170,9 +5231,13 @@ async function mp10Layout() {
   await fitRows();
   setTimeout(() => { try { fitRows(); } catch (e) {} }, 450);
   setTimeout(() => { try { fitRows(); } catch (e) {} }, 1100);
+  try { const p0 = document.getElementById('mpage'); if (p0) window.__mp10sig = [PAGE, p0.clientWidth, p0.clientHeight, Math.round(p0.getBoundingClientRect().height), window.__mp10fontN || 0].join(':'); } catch (e) {}
   const out = [...holder.querySelectorAll('.mline')].map(r => [...r.children].map(c => (c.textContent || '').trim()).join(' '));
   return { page: pageNum, s: Math.round(s * 10) / 10, rows: rowsN, H: Math.round(H), fits: page.scrollHeight <= page.clientHeight + 2, lines: out };
-  } finally { window.__mp10busy = false; }
+  } finally {
+    window.__mp10busy = false;
+    if (window.__mp10want) { window.__mp10want = false; setTimeout(function () { try { mp10Layout(); } catch (e) {} }, 80); }
+  }
 }
 
 function fitPage() {
