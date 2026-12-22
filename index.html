@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v201">
+<meta name="app-ver" content="v202">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -474,6 +474,9 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .qtext .w:active{background:var(--blue-28)}
 .qtext .w{transition:background-color .16s linear, box-shadow .16s linear, color .16s linear}
 .qtext .w.now{background:var(--gold);color:var(--ink);border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
+.qtext .w.divine{color:#ff6b6b;font-style:normal}
+.qtext .w.now.divine{color:var(--ink)}
+.bismillah .divine{color:#ff6b6b;font-style:normal}
 .qtext .w.done{background:rgba(45,212,191,.26);border-radius:6px;box-shadow:0 0 0 3px rgba(45,212,191,.26)}
 .qtext .w.sel{background:var(--blue-28);border-radius:6px;box-shadow:0 0 0 3px var(--blue-28)}
 .num{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
@@ -516,9 +519,9 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mpage .ww *{color:inherit!important}
 #view-mpage .mpage .ww.divine,#view-mpage .mpage .ww.divine *,#view-mpage .divine{color:#c0202a!important;font-style:normal}
 #view-mpage .mline .shead{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;padding:0 8px;gap:0;background:linear-gradient(#f9f1dc,#efe1bd);border:0;border-top:2px solid #c8a13a;border-bottom:2px solid #c8a13a;border-radius:6px;box-shadow:inset 0 2px 0 #fdf7e6,inset 0 -2px 0 #fdf7e6;overflow:visible;font-family:'Amiri Quran',serif;font-size:.86em;font-weight:400;color:#2a2114;line-height:1}
-#view-mpage .mline .shead i{font-style:normal;white-space:nowrap;font-weight:600;-webkit-text-stroke:.32px currentColor}
-#view-mpage .mline .shead .sn{font-family:'Tajawal',sans-serif;font-size:.8em;font-weight:800;color:#7a5a14;white-space:nowrap;line-height:1;direction:rtl;margin-left:8px;flex:none}
-#view-mpage .mline .shead .sj{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:'Tajawal',sans-serif;font-size:.62em;font-weight:800;color:#7a5a14;background:#fdf8ea;border:1px solid #c8a13a;border-radius:12px;padding:3px 8px;white-space:nowrap;line-height:1.4}
+#view-mpage .mline .shead i{font-style:normal;white-space:nowrap;font-weight:700;-webkit-text-stroke:.45px currentColor}
+#view-mpage .mline .shead .sn{font-family:'Tajawal',sans-serif;font-size:.8em;font-weight:800;-webkit-text-stroke:.45px currentColor;color:#7a5a14;white-space:nowrap;line-height:1;direction:rtl;margin-left:8px;flex:none}
+#view-mpage .mline .shead .sj{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:'Tajawal',sans-serif;font-size:.62em;font-weight:800;-webkit-text-stroke:.45px currentColor;color:#7a5a14;background:#fdf8ea;border:1px solid #c8a13a;border-radius:12px;padding:3px 8px;white-space:nowrap;line-height:1.4}
 #view-mpage .mline .shead::before,#view-mpage .mline .shead::after{content:none}
 .mpnav{display:flex;align-items:center;justify-content:center;gap:16px;height:36px;flex:none;background:#0f131b;color:#9aa3b2;font-family:Tajawal,sans-serif;font-size:13px}
 .mpnav button{background:none;border:0;color:#9aa3b2;font:inherit;padding:6px 12px}
@@ -2363,8 +2366,8 @@ function pageBarHtml(s) {
   for (let i = 1; i <= total; i++) nums += `<button class="agnum" data-goayah="${i}">${toAr(i)}</button>`;
   return `<div class="agrid" id="agrid" hidden>${nums}</div>`;
 }
-function wordSpans(text) {
-  return esc(text).split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+function wordSpans(text, key) {
+  return esc(text).split(' ').map(w => `<span class="w${(key && isDivineWord(w, key)) ? ' divine' : ''}">${w}</span>`).join(' ');
 }
 /* كل كلمة في الترجمة الإنجليزية تتغطس لوحدها وتتنطق لوحدها */
 function enSpans(text) {
@@ -2479,7 +2482,7 @@ async function renderReader() {
   if (S.mode === 'en') extra = (await data()).en[s - 1];
 
   let html = '';
-  if (s !== 1 && s !== 9) html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+  if (s !== 1 && s !== 9) html += '<div class="bismillah">بِسْمِ <i class="divine">ٱللَّهِ</i> ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
   for (let i = 0; i < ayahs.length; i++) {
     const t = ayahs[i][0];
     const isB = (s !== 1 && s !== 9 && i === 0);
@@ -2488,7 +2491,7 @@ async function renderReader() {
       const tk = t.split(' ');
       if (tk.length > 4 && norm(tk[0]) === 'بسم') bodyText = tk.slice(4).join(' ');
     }
-    const body = wordSpans(bodyText);
+    const body = wordSpans(bodyText, s + ':' + (i + 1));
     const bm = S.bookmarks.some(b => b.s === s && b.a === i + 1);
     let extraHtml = '';
     if (S.mode === 'tafsir' && extra) extraHtml = `<div class="tblock"><div class="tlabel">التفسير الميسر</div><div class="ttxt">${esc(extra[i] || '')}</div></div>`;
