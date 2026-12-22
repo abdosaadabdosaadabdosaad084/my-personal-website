@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v268">
+<meta name="app-ver" content="v269">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4944,7 +4944,7 @@ function mtxFit() {
   const H = b.clientHeight;
   if (!H) return;
   const s1 = b.classList.contains('s1');
-  const maxFs = 34;
+  const maxFs = 41;
   b.style.lineHeight = '2';
   let fs = 24, g = 0;
   b.style.fontSize = fs + 'px';
@@ -4967,16 +4967,41 @@ function mtxRender(j, n) {
       const txt = MIMG_TJON ? mtxColor(a.text) : mtxPlain(a.text);
       const sn = (a.surah && a.surah.number) || 0;
       let pre = '';
-      if (a.numberInSurah === 1 && ai > 0) {
+      if (a.numberInSurah === 1) {
         const nm2 = (a.surah && a.surah.name) || '';
         const cnt = (a.surah && a.surah.numberOfAyahs) || 0;
-        pre += '<div class="shd">' + nm2 + (cnt ? ' • ' + toAr(cnt) + ' آيات' : '') + '</div>';
+        if (ai > 0) pre += '<div class="shd">' + nm2 + (cnt ? ' • ' + toAr(cnt) + ' آيات' : '') + '</div>';
         if (sn !== 1 && sn !== 9) {
           pre += '<div class="bsm">بِسْمِ <span class="allah">ٱللَّهِ</span> ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
         }
       }
       return pre + '<span class="ayt">' + txt + '&#160;<span class="ay">' + toAr(a.numberInSurah) + '</span></span>';
     }).join(' ');
+    try {
+      body.querySelectorAll('.ay').forEach(function (m) {
+        const prev = m.previousSibling;
+        if (!prev) return;
+        const wrap = document.createElement('span');
+        wrap.style.whiteSpace = 'nowrap';
+        if (prev.nodeType === 3) {
+          const t = prev.nodeValue || '';
+          const i = t.lastIndexOf(' ');
+          if (i < 0) return;
+          const tail = t.slice(i + 1);
+          if (!tail) return;
+          prev.nodeValue = t.slice(0, i + 1);
+          prev.parentNode.insertBefore(wrap, prev.nextSibling);
+          wrap.textContent = tail;
+          wrap.appendChild(m);
+        } else {
+          const wt = (prev.textContent || '').trim().split(/\s+/).length;
+          if (wt > 3) return;
+          prev.parentNode.insertBefore(wrap, prev);
+          wrap.appendChild(prev);
+          wrap.appendChild(m);
+        }
+      });
+    } catch (e) {}
     body.classList.toggle('s1', ayahs.length < 10);
   }
   const nm = document.getElementById('mtx-num'); if (nm) nm.textContent = toAr(n);
