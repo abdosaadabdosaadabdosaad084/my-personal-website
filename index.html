@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v219">
+<meta name="app-ver" content="v220">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4922,7 +4922,7 @@ async function mp10Layout() {
     });
     if (!ok) continue;
     if (fixedSlots + rowsTotal > TOTAL) continue;          // مش هنضغط سطور عشان نوصل لعشرة
-    if ((fixedSlots + rowsTotal) * S * 1.72 + headH > H_) continue;
+    if ((fixedSlots + rowsTotal) * S * 2.05 + headH > H_) continue;   // ارتفاع السطر لازم يستوعب الحرف كامل بالحركات
     chosen = { S, plan, rowsTotal };
     break;
   }
