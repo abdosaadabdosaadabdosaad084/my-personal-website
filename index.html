@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v218">
+<meta name="app-ver" content="v219">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -533,7 +533,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mpage .mpage.mp-plain .mpstrip .jz{background:#1d6b4f;color:#f6e6b8;border-radius:3px;padding:2px 6px}
 #view-mpage .mpstrip{width:100%;box-sizing:border-box}
 /* حبر أفتح شوية على الورق الكريمي — أريح للعين */
-#view-mpage .mpage .mline{color:#3d3a31}
+#view-mpage .mpage .mline{color:#3d3a31;align-items:baseline}
 #view-mpage .mpage .mline:not(.basmala):not(.sheadline){font-weight:600;-webkit-text-stroke:.18px currentColor}
 #view-mpage .mpage .mline.basmala{color:#3d3a31}
 
@@ -4981,7 +4981,7 @@ async function mp10Layout() {
           if (isMark(t) && prev) prev.appendChild(t);   // ayah number stays glued to its word
           else { d.appendChild(t); prev = t; }
         }
-        d.style.cssText = 'flex:0 0 ' + rowH + 'px;height:' + rowH + 'px;display:flex;align-items:center;'
+        d.style.cssText = 'flex:0 0 ' + rowH + 'px;height:' + rowH + 'px;display:flex;align-items:baseline;'
           + 'overflow:visible;line-height:1;padding:2px 1px 0;justify-content:space-between';
         holder.appendChild(d);
       });
