@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v209">
+<meta name="app-ver" content="v210">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4884,7 +4884,7 @@ async function mp10Layout() {
   // ---------- 6. pick the biggest type that keeps every row inside the page
   const H_ = H - 6;
   let chosen = null;
-  for (let S = 24; S >= 11; S -= 0.5) {
+  for (let S = 40; S >= 11; S -= 0.5) {
     const plan = [];
     let ok = true, natTotal = 0, rowsTotal = 0;
     const segsAll = [], countsAll = [];
@@ -4894,16 +4894,9 @@ async function mp10Layout() {
       segsAll.push(segs); countsAll.push(counts);
       natTotal += counts.reduce((x, y) => x + y, 0);
     });
-    // fill the page: extra rows go to the trailing segment of each block, by size
-    const extra = Math.max(0, slotsMin - natTotal);
-    const weights = textBlocks.map((b, bi) => b.toks.length);
-    const wSum = weights.reduce((x, y) => x + y, 0) || 1;
-    const bonus = weights.map(w => Math.floor(extra * w / wSum));
-    let left = extra - bonus.reduce((x, y) => x + y, 0);
-    for (let i = 0; left > 0; i = (i + 1) % bonus.length) { bonus[i]++; left--; }
+    // الصفحة تتملي بحجم الخط مش بمدّ الفراغات: مفيش سطور زيادة محشوّة
     textBlocks.forEach((b, bi) => {
       const segs = segsAll[bi], k = countsAll[bi].slice();
-      k[k.length - 1] += bonus[bi];
       const out = [];
       segs.forEach((sg, i) => out.push(...splitRows(b.toks, sg.a, sg.b, k[i], S)));
       out.forEach(([x, z]) => {
