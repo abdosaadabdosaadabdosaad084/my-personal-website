@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v290">
+<meta name="app-ver" content="v291">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -207,7 +207,7 @@ function loadQuran(){
 function buildIndex(){
   var box = document.getElementById('idxlist');
   box.innerHTML = surahs.map(function(s){
-    return '<div data-p="' + s.page + '">' + esc('سورة ' + s.ar + ' ' + toAr(s.n)) + '<span>' + esc(s.en.toUpperCase()) + ' · ' + toAr(s.page) + '</span></div>';
+    return '<div data-p="' + s.page + '">' + esc('سورة ' + s.ar + ' ' + toAr(s.n)) + '<span>' + toAr(s.page) + '</span></div>';
   }).join('');
   box.querySelectorAll('div[data-p]').forEach(function(d){
     d.onclick = function(){ closeModal('mIndex'); render(parseInt(d.getAttribute('data-p'),10)); };
@@ -251,7 +251,7 @@ function render(p){
   if(multi){ tAr = 'القرآن الكريم'; tEn = 'MUSHAF'; }
   else { var m0 = surahMeta[firstS] || {ar:'', en:''}; tAr = 'سُورَةُ ' + m0.ar; tEn = 'SURAH ' + (m0.en || '').toUpperCase(); }
   document.getElementById('tAr').textContent = tAr;
-  document.getElementById('tEn').textContent = tEn;
+  document.getElementById('tEn').textContent = '';
   document.getElementById('cPage').innerHTML = 'الصفحة ' + toAr(p) + '<i>PAGE ' + p + '</i>';
   document.getElementById('cJuz').innerHTML = 'الجزء ' + toAr(pageJuz[p] || 1) + '<i>JUZ ' + (pageJuz[p] || 1) + '</i>';
   document.getElementById('fLeft').textContent = 'الجزء ' + toAr(pageJuz[p] || 1);
@@ -276,7 +276,7 @@ function render(p){
     if(a.s !== lastS){
       if(multi){
         var sm = surahMeta[a.s] || {ar:'', en:'', tr:'', n:0};
-        html += '<div class="suraCart"><div class="pl"><b>' + esc('سُورَةُ ' + sm.ar) + '</b><i>' + esc((sm.en||'').toUpperCase()) + '</i><u>' + esc(sm.tr + ' • ' + sm.n + ' Verses') + '</u></div></div>';
+        html += '<div class="suraCart"><div class="pl"><b>' + esc('سُورَةُ ' + sm.ar) + '</b></div></div>';
         if(a.s !== 1 && a.s !== 9) html += '<span class="bsmline">' + esc(BASMALA) + '</span>';
       }
       lastS = a.s;
