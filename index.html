@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v308">
+<meta name="app-ver" content="v309">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -381,7 +381,8 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .rhead .hr1,.rhead .hr2,.rhead .hr3,.rhead .hr4{display:flex;align-items:center;gap:6px;width:100%}
 .rhead .hbtn{flex:1;min-width:0;height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#d9d6ef;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;padding:0 4px;cursor:pointer}
 .rhead .hbtn:active{background:rgba(255,255,255,.12)}
-#r-dlall{flex:1.5;font-size:9.5px;letter-spacing:-.1px}
+#r-dlall{flex:1.6;font-size:9px;letter-spacing:-.2px}
+.rhead .hr2 .hbtn{font-size:9.5px;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:34px}
 .rhead .hbtn.gold{background:var(--gold);border-color:var(--gold);color:#151233}
 .rhead .hbtn.dl{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.40);color:var(--gold-2)}
 .rhead .hbtn.on{background:var(--green);border-color:var(--green);color:var(--ink)}
@@ -398,9 +399,10 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #spd3{align-items:stretch}
 #spd3 b{flex:1;height:24px;border-radius:8px;cursor:pointer;opacity:.34;position:relative;background:transparent;transition:opacity .15s}
 #spd3 b::after{content:"";position:absolute;left:0;right:0;top:7px;height:11px;border-radius:7px;background:currentColor;transition:top .15s,height .15s,box-shadow .15s}
-#spd3 b:nth-child(1){color:#5ee0b0}
-#spd3 b:nth-child(2){color:#f2c14e}
-#spd3 b:nth-child(3){color:#f2795b}
+#spd3 b:nth-child(1){color:#8d8bb0}
+#spd3 b:nth-child(2){color:#5ee0b0}
+#spd3 b:nth-child(3){color:#f2c14e}
+#spd3 b:nth-child(4){color:#f2795b}
 #spd3 b.on{opacity:1}
 #spd3 b.on::after{top:3px;height:18px;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(255,255,255,.22)}
 /* فقاعة الوقت وقت السحب */
@@ -1381,13 +1383,12 @@ nav button.on{color:var(--green)}
   <div class="rhead">
     <div class="hr1">
       <button class="hbtn" id="r-back">رجوع</button>
-      <button class="hbtn" data-mode="quran">عربي</button>
+      <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
       <button class="hbtn" id="r-resume">استئناف</button>
     </div>
     <div class="hr2">
       <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">تحميل المصحف كله للشيخ</button>
       <button class="hbtn dl" id="mtx-dl" title="نزّل صفحات المصحف النصية للأوفلاين">تحميل صفحات المصحف للأوفلاين</button>
-      <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
       <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">تحميل آية</button>
       <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">تحميل سورة</button>
     </div>
@@ -1399,7 +1400,7 @@ nav button.on{color:var(--green)}
     </div>
     <div class="hr4">
       <div id="r-prog"><i id="r-prog-fill"></i><b id="r-prog-knob"></b><span class="seek-tip" id="r-prog-tip" hidden></span></div>
-      <div id="spd3" role="group" aria-label="سرعة القراءة"><b data-spd="0"></b><b data-spd="1"></b><b data-spd="2"></b></div>
+      <div id="spd3" role="group" aria-label="سرعة القراءة"><b data-spd="0"></b><b data-spd="1"></b><b data-spd="2"></b><b data-spd="3"></b></div>
     </div>
     <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
   </div>
@@ -1795,18 +1796,49 @@ function showView(v) {
   if (v === 'mimg') { try { mimgBind(); mimgFit(); } catch (e) {} }
   if (v === 'home') updateHomeResume();
 }
-let wakeLock = null;
+let wakeLock = null, wakeAudio = null;
+function silentWavUrl(sec) {
+  const sr = 8000, n = Math.floor(sr * sec);
+  const bytes = new Uint8Array(44 + n), dv = new DataView(bytes.buffer);
+  const w = (o, str) => { for (let i = 0; i < str.length; i++) bytes[o + i] = str.charCodeAt(i); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+  w(36, 'data'); dv.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) bytes[44 + i] = 128;
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+}
+function keepAwakeFallback(on) {
+  try {
+    if (on) {
+      if (wakeAudio) { if (wakeAudio.paused) wakeAudio.play().catch(() => {}); return; }
+      wakeAudio = new Audio(silentWavUrl(1));
+      wakeAudio.loop = true; wakeAudio.volume = 0.001;
+      wakeAudio.setAttribute('playsinline', '');
+      wakeAudio.play().catch(() => {});
+    } else if (wakeAudio) {
+      try { wakeAudio.pause(); } catch (e) {}
+      try { URL.revokeObjectURL(wakeAudio.src); } catch (e) {}
+      wakeAudio = null;
+    }
+  } catch (e) {}
+}
 async function keepAwake(on) {
   try {
     if (on) {
-      if (!('wakeLock' in navigator) || wakeLock) return;
+      if (!('wakeLock' in navigator)) { keepAwakeFallback(true); return; }
+      if (wakeLock) return;
       wakeLock = await navigator.wakeLock.request('screen');
       wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } else if (wakeLock) {
-      const w = wakeLock; wakeLock = null;
-      try { await w.release(); } catch (e) {}
+      keepAwakeFallback(false);
+    } else {
+      keepAwakeFallback(false);
+      if (wakeLock) {
+        const w = wakeLock; wakeLock = null;
+        try { await w.release(); } catch (e) {}
+      }
     }
-  } catch (e) { wakeLock = null; }
+  } catch (e) { wakeLock = null; keepAwakeFallback(on); }
 }
 function syncWakeLock() {
   const reading = document.getElementById('reader') && document.getElementById('reader').classList.contains('open');
@@ -3435,6 +3467,8 @@ function scrollFollow(ts) {
   reader.classList.toggle('playing', !!S.playing);
   document.body.classList.toggle('reading-audio', !!S.playing);
   const max = Math.max(0, body.scrollHeight - body.clientHeight);
+  const spd0 = +S.scrollSpeed || 0;
+  if (spd0 <= 0) { followLast = ts || Date.now(); followRAF = requestAnimationFrame(scrollFollow); return; }
   const now = ts || Date.now();
   const dt = followLast ? Math.min(0.1, Math.max(0, (now - followLast) / 1000)) : 0.016;
   followLast = now;
@@ -3952,31 +3986,31 @@ function ayahFileName(s, a) {
 async function downloadAyahFile(a) {
   const s = S.surah;
   const url = playUrl(s, a);
-  const name = ayahFileName(s, a);
-  toast('جاري تحميل الآية…', 1500);
+  dlPill(true, 12, 'بينزل الآية…');
   try {
     const r = await fetch(url);
     if (!r.ok) throw 0;
     const blob = await r.blob();
     const c = await caches.open(AUDIO_CACHE);
     await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
-    if (window.QuranNative && QuranNative.saveFile) {
-      const b64 = await blobToB64(blob);
-      QuranNative.saveFile(name, b64);
-    } else {
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = name;
-      document.body.appendChild(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 8000);
-      toast('اتحفظ في التنزيلات: ' + name, 4200);
-    }
+    dlPill(true, 100, 'الآية اتحفظت في التطبيق');
+    setTimeout(() => dlPill(false), 2600);
+    toast('الآية اتحفظت جوه التطبيق — مش في تنزيلات الموبايل', 4200);
     refreshCachedMarks();
-  } catch (e) { toast('التحميل فشل. اتأكد من الاتصال.'); }
+  } catch (e) { dlPill(false); toast('التحميل فشل. اتأكد من الاتصال.'); }
 }
 /* ---------- شريط تحميل صغير ---------- */
+function dlPillEl() {
+  let el = document.getElementById('dlpill');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'dlpill'; el.hidden = true;
+  el.innerHTML = '<span class="t"></span><span class="p"></span><div class="bar"><i></i></div>';
+  document.body.appendChild(el);
+  return el;
+}
 function dlPill(show, pct, txt) {
-  const el = document.getElementById('dlpill');
+  const el = dlPillEl();
   if (!el) return;
   if (show === false) { el.hidden = true; return; }
   el.hidden = false;
@@ -5572,18 +5606,18 @@ function mpSpeedLabel(v) {
   if (v <= 0) return 'متوقف';
   return '×' + toAr(String(v).replace('.', '٫'));
 }
-const SPD3 = [1, 2.5, 4];
+const SPD3 = [0, 1, 2.5, 4];
 function spd3Paint() {
   const el = document.getElementById('spd3');
   if (!el) return;
   const v = +S.scrollSpeed || 0;
-  let idx = -1;
-  if (v > 0) idx = v <= 1.6 ? 0 : (v <= 3.2 ? 1 : 2);
+  let idx = 0;
+  if (v > 0) idx = v <= 1.6 ? 1 : (v <= 3.2 ? 2 : 3);
   const kids = el.children;
   for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('on', i === idx);
 }
 function spd3Set(i) {
-  const v = SPD3[i] || SPD3[1];
+  const v = (SPD3[i] == null ? SPD3[1] : SPD3[i]);
   S.scrollSpeed = v;
   store.set('q.scrollspeed', v);
   spd3Paint();
