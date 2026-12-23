@@ -101,7 +101,7 @@ body{font-family:'Amiri',serif;background:#06231A;overflow:hidden}
   <div class="tbar">
     <div class="circ" id="back">‹</div>
     <div class="tmid"><div class="tcart"><b id="tAr">سُورَةُ الفَاتِحَةِ</b><i id="tEn">SURAH AL-FATIHAH</i></div></div>
-    <div class="circ" id="bm">🔖</div>
+    <div class="circ" id="bm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.6L6 21z"/></svg></div>
   </div>
   <div class="tline"></div>
   <div class="chips">
@@ -253,10 +253,10 @@ function glueNumbers(root){
 }
 function fit(el){
   var box = el.parentNode;
-  var fs = 30;
+  var fs = 42;
   el.style.fontSize = fs + 'px';
   var guard = 0;
-  while(el.scrollHeight > box.clientHeight - 4 && fs > 14 && guard++ < 40){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  while(box.scrollHeight > box.clientHeight && fs > 12 && guard++ < 90){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
 }
 function closeModal(id){ document.getElementById(id).classList.remove('on'); }
 document.getElementById('back').onclick = function(){ render(cur - 1); };
