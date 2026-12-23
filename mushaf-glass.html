@@ -232,6 +232,8 @@ function render(p){
   tx.innerHTML = html + '<div class="orn"><i></i></div>';
   glueNumbers(tx);
   fit(tx);
+  setTimeout(function(){ fit(document.getElementById('txt')); }, 350);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ fit(document.getElementById('txt')); }); }
   try { history.replaceState(null, '', '#' + p); } catch(e){}
   document.getElementById('bm').classList.toggle('on', localStorage.getItem('q.bm') === String(p));
 }
