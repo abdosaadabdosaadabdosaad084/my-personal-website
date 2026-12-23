@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v307">
+<meta name="app-ver" content="v308">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1990,18 +1990,23 @@ const PR = { busy: false, timer: null, tick: null, audio: null, bell: null, bell
 
 function prState() {
   if (!S.prayer) {
-    const saved = store.get('q.prayer', null);
-    S.prayer = Object.assign({ lat: null, lon: null, method: 5, notify: false, cache: {}, label: '',
+    const saved = store.get('q.prayer', null) || null;
+    S.prayer = Object.assign({ lat: null, lon: null, method: 5, notify: true, cache: {}, label: '',
       voice: 'basit', beforeMin: 10, afterMin: 5, per: {}, fired: {} }, saved || {});
     if (!S.prayer.per || typeof S.prayer.per !== 'object') S.prayer.per = {};
     if (!S.prayer.fired || typeof S.prayer.fired !== 'object') S.prayer.fired = {};
     if (!ADHAN_VOICES[S.prayer.voice]) S.prayer.voice = 'basit';
-    if (!saved) {
-      /* أول تشغيل على الجهاز: الأذان والجرس (قبل/بعد) شغالين لكل الصلوات */
-      S.prayer.notify = true;
-      PRAYERS.forEach(function (p) { if (p[0] !== 'Sunrise') S.prayer.per[p[0]] = { b: true, s: true, a: true }; });
-      prSave();
-    }
+    S.prayer.notify = (saved && 'notify' in saved) ? !!saved.notify : true;
+    /* كل صلاة لسه ملهاش إعداد محفوظ: الأذان وجرس قبل/بعد مفتوحين. اللي المستخدم قفله بنفسه بيفضل مقفول */
+    PRAYERS.forEach(function (p) {
+      if (p[0] === 'Sunrise') return;
+      const cur = S.prayer.per[p[0]];
+      if (!cur || typeof cur !== 'object') { S.prayer.per[p[0]] = { b: true, s: true, a: true }; return; }
+      if (typeof cur.b !== 'boolean') cur.b = true;
+      if (typeof cur.s !== 'boolean') cur.s = true;
+      if (typeof cur.a !== 'boolean') cur.a = true;
+    });
+    prSave();
   }
   return S.prayer;
 }
@@ -2048,6 +2053,27 @@ function prWarmAdhan() {
     if (pr && pr.then) pr.then(stop).catch(function () { PR.audio.muted = false; PR.audio.volume = 1; });
     else stop();
   } catch (e) {}
+}
+/* شريط «دوس لتشغيل الأذان» — بيظهر بس لما المتصفح يمنع الصوت */
+function prUnlockBar(show, pending) {
+  let b = document.getElementById('pr-unlock');
+  if (!show) { if (b && b.parentNode) b.parentNode.removeChild(b); return; }
+  if (pending) PR.pending = pending;
+  if (b) return;
+  b = document.createElement('button');
+  b.id = 'pr-unlock';
+  b.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99985;border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;color:#0b2a20;background:linear-gradient(#F2DCA4,#D9B45B);box-shadow:0 10px 30px rgba(0,0,0,.45)');
+  b.textContent = 'دوس لتشغيل صوت الأذان';
+  b.onclick = function (e) {
+    e.stopPropagation();
+    PR.unlocked = true;
+    const ev = PR.pending; PR.pending = null;
+    prUnlockBar(false);
+    try { prAudioUnlock(); } catch (er) {}
+    PR.warmTried = false; prWarmAdhan();
+    if (ev) { setTimeout(function () { try { prPlayAdhan(ev.name); } catch (er) {} }, 60); }
+  };
+  document.body.appendChild(b);
 }
 /* أول تشغيل على الجهاز: نطلب الموقع والتنبيهات مرة واحدة */
 function prSetupPrompt() {
@@ -2404,7 +2430,16 @@ async function prPlayAdhan(name) {
     PR.audio.currentTime = 0;
     PR.audio.onerror = () => { prBell('before'); toast('ملف الأذان مش متاح — دوّرنا لك الجرس', 6000); };
     const p = PR.audio.play();
-    if (p && p.catch) p.catch(() => { prBell('before'); });
+    if (p && p.then) {
+      p.then(function () { PR.unlocked = true; prUnlockBar(false); }).catch(function (err) {
+        if (err && err.name === 'NotAllowedError') {
+          prUnlockBar(true, { name: name });
+          prArmStopAdhan(false);
+          const x = $('#pr-stop'); if (x) x.hidden = true;
+          toast('المتصفح منع صوت الأذان — دوس على الشريط اللي تحت', 7000);
+        } else { prBell('before'); }
+      });
+    }
     const b = $('#pr-stop'); if (b) b.hidden = false;
     prArmStopAdhan(true);
     PR.audio.onended = () => { prArmStopAdhan(false); const x = $('#pr-stop'); if (x) x.hidden = true; };
@@ -2522,6 +2557,14 @@ function prRender() {
     nb.classList.toggle('on', !!on);
     nb.textContent = on ? 'التنبيه شغال — دوس تقفله' : 'فعّل تنبيه الأذان';
   }
+  const denied = ('Notification' in window) && Notification.permission === 'denied';
+  let nd = document.getElementById('pr-notdeny');
+  if (denied && !nd) {
+    nd = document.createElement('p');
+    nd.id = 'pr-notdeny'; nd.className = 'prnote';
+    nd.textContent = 'التنبيه مرفوض من المتصفح، ومش هيسألك تاني. افتحه من إعدادات الموقع (علامة القفل جنب العنوان) واسمح بالتنبيهات.';
+    if (nb && nb.parentNode) nb.parentNode.insertBefore(nd, nb.nextSibling);
+  } else if (!denied && nd) { if (nd.parentNode) nd.parentNode.removeChild(nd); }
 }
 function prNowText() {
   const d = new Date();
