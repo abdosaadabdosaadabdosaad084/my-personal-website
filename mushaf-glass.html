@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v294">
+<meta name="app-ver" content="v295">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -269,7 +269,7 @@ function render(p){
   cur = p;
   var list = (TJ && tjPages[p]) ? tjPages[p] : (pages[p] || []);
   var starts = list.filter(function(a){ return a.ay === 1; });
-  var multi = starts.length > 1;
+  var multi = list.length ? list.some(function(a){ return a.s !== list[0].s; }) : false;
   var firstS = list.length ? list[0].s : 1;
   var tAr, tEn;
   if(multi){ tAr = 'القرآن الكريم'; tEn = 'MUSHAF'; }
