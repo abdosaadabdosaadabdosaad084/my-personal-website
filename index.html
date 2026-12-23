@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v283">
+<meta name="app-ver" content="v284">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -5024,7 +5024,7 @@ function mtxRender(j, n) {
       if (a.numberInSurah === 1) {
         const nm2 = (a.surah && a.surah.name) || '';
         const cnt = (a.surah && a.surah.numberOfAyahs) || 0;
-        if (ai > 0) pre += '<div class="shd">' + nm2 + (cnt ? ' • ' + toAr(cnt) + ' آيات' : '') + '</div>';
+        if (ai > 0) pre += '<div class="shd">' + (sn ? toAr(sn) + ' - ' : '') + nm2 + '</div>';
         if (sn !== 1 && sn !== 9) {
           pre += '<div class="bsm">بِسْمِ <span class="allah">ٱللَّهِ</span> ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
         }
@@ -5039,15 +5039,32 @@ function mtxRender(j, n) {
         wrap.style.whiteSpace = 'nowrap';
         if (prev.nodeType === 3) {
           const t = prev.nodeValue || '';
-          const i = t.lastIndexOf(' ');
+          const tt = t.replace(/[\s\u00a0]+$/, '');
+          const i = tt.lastIndexOf(' ');
           if (i < 0) return;
-          const tail = t.slice(i + 1);
+          const tail = tt.slice(i + 1);
           if (!tail) return;
           prev.nodeValue = t.slice(0, i + 1);
           prev.parentNode.insertBefore(wrap, prev.nextSibling);
           wrap.textContent = tail;
           wrap.appendChild(m);
         } else {
+          const lt = prev.lastChild;
+          if (lt && lt.nodeType === 3) {
+            const u = lt.nodeValue || '';
+            const uu = u.replace(/[\s\u00a0]+$/, '');
+            const j = uu.lastIndexOf(' ');
+            if (j > 0) {
+              const tail2 = uu.slice(j + 1);
+              if (tail2) {
+                lt.nodeValue = u.slice(0, j + 1);
+                prev.parentNode.insertBefore(wrap, prev.nextSibling);
+                wrap.textContent = tail2;
+                wrap.appendChild(m);
+                return;
+              }
+            }
+          }
           const wt = (prev.textContent || '').trim().split(/\s+/).length;
           if (wt > 3) return;
           prev.parentNode.insertBefore(wrap, prev);
