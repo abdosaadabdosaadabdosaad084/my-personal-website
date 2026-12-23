@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v311">
+<meta name="app-ver" content="v312">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -4059,6 +4059,51 @@ async function cacheOneProgress(url, onPct) {
   } catch (e) { return false; }
 }
 let dlBusy = false;
+let dlAllBusy = false, dlAllStop = false;
+async function dlAllReciter() {
+  if (dlAllBusy) { dlAllStop = true; toast('هيوقف بعد الملف اللي بينزل…', 2600); return; }
+  const q = mem.quran; if (!q) return;
+  dlAllBusy = true; dlAllStop = false;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+  let bytes = 0, cachedSurahs = 0;
+  const c = await caches.open(AUDIO_CACHE);
+  try {
+    for (let s = 1; s <= 114; s++) {
+      if (dlAllStop) break;
+      const total = q.surahs[s - 1].length, nm = q.names[s - 1] || '';
+      const base = ((s - 1) / 114) * 100;
+      if (isSurahOnly()) {
+        const u = surahAudioUrl(s);
+        if (await c.match(u)) { cachedSurahs++; continue; }
+        dlPill(true, base, 'سورة ' + nm + ' — ' + toAr(s) + ' من ' + toAr(114) + ' · ' + toAr(Math.round(base)) + '٪');
+        const ok = await cacheOneProgress(u, function (f) {
+          dlPill(true, (s - 1 + f) / 114 * 100, 'سورة ' + nm + ' — ' + toAr(s) + ' من ' + toAr(114) + ' · ' + toAr(Math.round((s - 1 + f) / 114 * 100)) + '٪');
+        });
+        if (ok) cachedSurahs++;
+        continue;
+      }
+      for (let a = 1; a <= total; a++) {
+        if (dlAllStop) break;
+        const u = ayahUrl(S.settings.reciter, s, a);
+        if (await c.match(u)) continue;
+        try {
+          const r = await fetch(u);
+          if (r && r.ok) { const b = await r.blob(); bytes += b.size; await c.put(u, new Response(b, { headers: { 'Content-Type': 'audio/mpeg' } })); }
+        } catch (e) {}
+        if (a % 4 === 0 || a === total) {
+          const pct = base + (a / total) * (100 / 114);
+          dlPill(true, pct, 'سورة ' + nm + ' — تم ' + toAr(a) + ' من ' + toAr(total) + ' · ' + toAr(Math.round(pct)) + '٪ · ' + toAr(Math.round(bytes / 1048576)) + ' م.ب');
+        }
+      }
+      cachedSurahs++;
+    }
+  } finally {
+    dlAllBusy = false;
+    dlPill(false);
+    refreshCachedMarks(); refreshStorage();
+  }
+  toast(dlAllStop ? 'اتوقف — هيكمّل من حيث وقف لما تدوس تاني' : 'خلصت الـ' + toAr(cachedSurahs) + ' سورة للشيخ المختار', 5200);
+}
 async function downloadSurahAudio() {
   const q = mem.quran; if (!q) return;
   if (dlBusy) { toast('التحميل شغال بالفعل', 1800); return; }
@@ -4079,7 +4124,7 @@ async function downloadSurahAudio() {
     for (let a = 1; a <= total; a++) {
       if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
       done++;
-      dlPill(true, done / total * 100, label + ' — ' + toAr(done) + ' من ' + toAr(total));
+      dlPill(true, done / total * 100, label + ' — تم ' + toAr(done) + ' من ' + toAr(total) + ' · ' + toAr(Math.round(done / total * 100)) + '٪');
       await new Promise(r => setTimeout(r, 0));
     }
     dlPill(false);
@@ -4770,15 +4815,7 @@ function wire() {
     dlAllPaint(null, 0);
     dlb.onclick = async (e) => {
       e.preventDefault(); e.stopPropagation();
-      if (store.get('q.mpdl') === 1) { toast('المصحف محمّل'); return; }
-      if (mpDlBusy) { toast('التحميل شغّال… استنى شوية'); return; }
-      try {
-        const c = await caches.open('quran-pages-v1');
-        const have = (await c.keys()).length;
-        toast(have > 20 ? 'هنكمّل التحميل من ' + toAr(have) + ' صفحة' : 'بنزّل المصحف كله…');
-      } catch (err) {}
-      dlQuiet = true;
-      mpPrefetchPages().catch(() => {}).finally(() => { dlQuiet = false; });
+      dlAllReciter();
     };
   }
   $('#r-qari').onchange = e => {
