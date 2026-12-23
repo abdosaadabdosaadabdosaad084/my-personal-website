@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v285">
+<meta name="app-ver" content="v286">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1843,7 +1843,7 @@ function route() {
   if (p[0] === 'mushaf') { showView('mushaf'); setIdxTab(p[1] === 'juz' ? 'juz' : 'surah'); return; }
   if (p[0] === 'index') { showView('index'); return; }
   if (p[0] === 'prayer') { showView('prayer'); return; }
-  if (p[0] === 'mimg') { mimgOpen(p[1] ? +p[1] : 0); return; }
+  if (p[0] === 'mimg') { location.href = './mushaf-glass.html?back=1' + (p[1] ? '#' + p[1] : ''); return; }
   if (p[0] === 'mpage') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   if (p[0] === 'pages') { try { history.replaceState(null, '', '#/home'); } catch (e) {} showView('home'); return; }
   showView(p[0] || 'prayer');
