@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
+<meta name="app-ver" content="v286">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,30 +154,41 @@ function stripBasmala(t){
   if(norm === 'بسم الله الرحمن الرحيم') return parts.slice(4).join(' ');
   return t;
 }
+function quranUrl(){ return 'https://api.alquran.cloud/v1/quran/quran-uthmani'; }
 function loadQuran(){
   var l = document.getElementById('load'), lt = document.getElementById('loadtxt');
   l.style.display = 'flex'; lt.textContent = 'جاري تحميل المصحف…';
-  fetch('https://api.alquran.cloud/v1/quran/quran-uthmani', {cache:'force-cache'}).then(function(r){ return r.json(); }).then(function(j){
-    var data = j.data;
-    if(!data || !data.surahs) throw new Error('bad');
-    data.surahs.forEach(function(s){
-      surahMeta[s.number] = {ar:s.name, en:s.englishName, tr:s.englishNameTranslation, n:s.ayahs.length};
-      surahs.push({n:s.number, ar:s.name, en:s.englishName, page:s.ayahs[0].page});
-      s.ayahs.forEach(function(a){
-        var pg = a.page;
-        if(!pages[pg]) pages[pg] = [];
-        pages[pg].push({s:s.number, ay:a.numberInSurah, t:a.text, juz:a.juz});
-        pageJuz[pg] = a.juz;
+  (async function(){
+    try{
+      var c = null;
+      try { c = await caches.open('quran-glass-v1'); } catch(e){}
+      var res = c ? await c.match(quranUrl()) : null;
+      if(!res){
+        res = await fetch(quranUrl(), {cache:'force-cache'});
+        if(c){ try { await c.put(quranUrl(), res.clone()); } catch(e){} }
+      }
+      var j = await res.json();
+      var data = j.data;
+      if(!data || !data.surahs) throw new Error('bad');
+      data.surahs.forEach(function(s){
+        surahMeta[s.number] = {ar:s.name, en:s.englishName, tr:s.englishNameTranslation, n:s.ayahs.length};
+        surahs.push({n:s.number, ar:s.name, en:s.englishName, page:s.ayahs[0].page});
+        s.ayahs.forEach(function(a){
+          var pg = a.page;
+          if(!pages[pg]) pages[pg] = [];
+          pages[pg].push({s:s.number, ay:a.numberInSurah, t:a.text, juz:a.juz});
+          pageJuz[pg] = a.juz;
+        });
       });
-    });
-    l.style.display = 'none';
-    buildIndex();
-    var m = (location.hash||'').match(/(\d+)/);
-    render(m ? parseInt(m[1],10) : 1);
-  }).catch(function(){
-    lt.textContent = 'لا يوجد اتصال — اضغط للمحاولة';
-    l.onclick = function(){ loadQuran(); };
-  });
+      l.style.display = 'none';
+      buildIndex();
+      var m = (location.hash||'').match(/(\d+)/);
+      render(m ? parseInt(m[1],10) : 1);
+    }catch(err){
+      lt.textContent = 'لا يوجد اتصال — اضغط للمحاولة';
+      l.onclick = function(){ loadQuran(); };
+    }
+  })();
 }
 function buildIndex(){
   var box = document.getElementById('idxlist');
@@ -187,10 +199,33 @@ function buildIndex(){
     d.onclick = function(){ closeModal('mIndex'); render(parseInt(d.getAttribute('data-p'),10)); };
   });
 }
+var TJ = false, tjPages = {}, TJCOL = {h:'#9aa3b5',s:'#9aa3b5',l:'#9aa3b5',n:'#8fb6ff',p:'#96a2ff',m:'#8fa2ff',o:'#d29bff',q:'#ff8f8f',c:'#ff9de8',f:'#eaa8ff',w:'#b3e87f',i:'#8bdcff',a:'#b3e87f',u:'#d6c9ff',d:'#a9a9b8',b:'#a9a9b8',g:'#ffc07a'};
+function tjUrl(p){ return 'https://api.alquran.cloud/v1/page/' + p + '/quran-tajweed'; }
+async function getTj(p){
+  if(tjPages[p]) return tjPages[p];
+  var c = null;
+  try { c = await caches.open('quran-tj-v1'); } catch(e){}
+  var res = c ? await c.match(tjUrl(p)) : null;
+  if(!res){
+    res = await fetch(tjUrl(p));
+    if(c){ try { await c.put(tjUrl(p), res.clone()); } catch(e){} }
+  }
+  var j = await res.json();
+  tjPages[p] = (j.data.ayahs || []).map(function(a){ return {s:a.surah.number, ay:a.numberInSurah, t:a.text}; });
+  return tjPages[p];
+}
+function colorize(t){
+  var out = '', last = 0, m, re = /\[([a-z]+)(?::\d+)?\[([^\]]*)\]/g;
+  while((m = re.exec(t))){
+    out += esc(t.slice(last, m.index)) + '<span style="color:' + (TJCOL[m[1]] || '#fff') + '">' + esc(m[2]) + '</span>';
+    last = re.lastIndex;
+  }
+  return out + esc(t.slice(last));
+}
 function render(p){
   if(p < 1) p = 1; if(p > TOTAL) p = TOTAL;
   cur = p;
-  var list = pages[p] || [];
+  var list = (TJ && tjPages[p]) ? tjPages[p] : (pages[p] || []);
   var starts = list.filter(function(a){ return a.ay === 1; });
   var multi = starts.length > 1;
   var firstS = list.length ? list[0].s : 1;
@@ -224,9 +259,16 @@ function render(p){
       }
       lastS = a.s;
     }
-    var t = a.t;
-    if(a.ay === 1 && a.s !== 1 && a.s !== 9) t = stripBasmala(t);
-    if(!(a.s === 1 && a.ay === 1 && !multi)) html += esc(t) + ' <span class="num">' + toAr(a.ay) + '</span> ';
+    var isFirst = (a.ay === 1 && a.s !== 1 && a.s !== 9);
+    var body;
+    if(isFirst){
+      var plain = '';
+      (pages[p] || []).forEach(function(q){ if(q.s === a.s && q.ay === a.ay) plain = q.t; });
+      body = esc(stripBasmala(plain || a.t));
+    } else {
+      body = (TJ && tjPages[p]) ? colorize(a.t) : esc(a.t);
+    }
+    if(!(a.s === 1 && a.ay === 1 && !multi)) html += body + ' <span class="num">' + toAr(a.ay) + '</span> ';
   });
   var tx = document.getElementById('txt');
   tx.innerHTML = html + '<div class="orn"><i></i></div>';
@@ -235,6 +277,7 @@ function render(p){
   setTimeout(function(){ fit(document.getElementById('txt')); }, 350);
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ fit(document.getElementById('txt')); }); }
   try { history.replaceState(null, '', '#' + p); } catch(e){}
+  if(TJ && !tjPages[p]){ getTj(p).then(function(){ render(p); }).catch(function(){}); }
   document.getElementById('bm').classList.toggle('on', localStorage.getItem('q.bm') === String(p));
 }
 function glueNumbers(root){
@@ -263,11 +306,23 @@ function fit(el){
   while(box.scrollHeight > box.clientHeight && fs > 12 && guard++ < 90){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
 }
 function closeModal(id){ document.getElementById(id).classList.remove('on'); }
-document.getElementById('back').onclick = function(){ render(cur - 1); };
+document.getElementById('back').onclick = function(){
+  if(location.search.indexOf('back=1') >= 0){ location.href = './'; return; }
+  render(cur - 1);
+};
 document.getElementById('bPrev').onclick = function(){ render(cur - 1); };
 document.getElementById('bNext').onclick = function(){ render(cur + 1); };
 document.getElementById('bIdx').onclick = function(){ document.getElementById('mIndex').classList.add('on'); };
-document.getElementById('bTj').onclick = function(){ document.getElementById('mSearch').classList.add('on'); document.getElementById('pin').focus(); };
+document.getElementById('bTj').onclick = function(){
+  TJ = !TJ;
+  document.getElementById('bTj').classList.toggle('on', TJ);
+  if(TJ && !tjPages[cur]){
+    render(cur);
+    getTj(cur).then(function(){ render(cur); }).catch(function(){ TJ = false; document.getElementById('bTj').classList.remove('on'); render(cur); });
+    return;
+  }
+  render(cur);
+};
 document.getElementById('bm').onclick = function(){
   if(localStorage.getItem('q.bm') === String(cur)) localStorage.removeItem('q.bm'); else localStorage.setItem('q.bm', String(cur));
   document.getElementById('bm').classList.toggle('on', localStorage.getItem('q.bm') === String(cur));
