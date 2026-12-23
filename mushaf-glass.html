@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v301">
+<meta name="app-ver" content="v302">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -283,7 +283,11 @@ function render(p){
 
   var bsm = document.getElementById('bsm');
   var html = '';
-  if(!multi && starts.length === 1){
+  if(!multi && starts.length === 1 && p > 2 && list.length && list[0].ay === 1){
+    var s0 = starts[0], sm0 = surahMeta[s0.s] || {ar:''};
+    bsm.innerHTML = '<div class="suraRow">' + (s0.s !== 9 ? '<span class="sBsm">' + esc(BASMALA) + '</span>' : '') + '<b class="sName">' + esc('(' + toAr(s0.s) + ') ' + sm0.ar) + '</b></div>';
+    document.getElementById('tAr').textContent = 'القرآن الكريم';
+  } else if(!multi && starts.length === 1){
     var s0 = starts[0];
     if(s0.s === 1){
       var pb = '';
@@ -299,7 +303,7 @@ function render(p){
     if(a.s !== lastS){
       if(multi && a.ay === 1 && p > 2){
         var sm = surahMeta[a.s] || {ar:'', en:'', tr:'', n:0};
-        html += '<div class="suraRow"><b class="sName">' + esc(toAr(a.s) + ' - ' + sm.ar) + '</b>' + ((a.s !== 1 && a.s !== 9) ? '<span class="sBsm">' + esc(BASMALA) + '</span>' : '') + '</div>';
+        html += '<div class="suraRow">' + ((a.s !== 1 && a.s !== 9) ? '<span class="sBsm">' + esc(BASMALA) + '</span>' : '') + '<b class="sName">' + esc('(' + toAr(a.s) + ') ' + sm.ar) + '</b></div>';
       }
       lastS = a.s;
     }
