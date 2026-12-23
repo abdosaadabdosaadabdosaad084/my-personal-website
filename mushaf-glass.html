@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v286">
+<meta name="app-ver" content="v287">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,6 +158,9 @@ function quranUrl(){ return 'https://api.alquran.cloud/v1/quran/quran-uthmani'; 
 function loadQuran(){
   var l = document.getElementById('load'), lt = document.getElementById('loadtxt');
   l.style.display = 'flex'; lt.textContent = 'جاري تحميل المصحف…';
+  function bareSura(nm){
+    return String(nm || '').replace(/^\s*س[\u064B-\u0652]*و[\u064B-\u0652]*ر[\u064B-\u0652]*ة[\u064B-\u0652]*\s*/, '').trim();
+  }
   (async function(){
     try{
       var c = null;
@@ -171,8 +174,9 @@ function loadQuran(){
       var data = j.data;
       if(!data || !data.surahs) throw new Error('bad');
       data.surahs.forEach(function(s){
-        surahMeta[s.number] = {ar:s.name, en:s.englishName, tr:s.englishNameTranslation, n:s.ayahs.length};
-        surahs.push({n:s.number, ar:s.name, en:s.englishName, page:s.ayahs[0].page});
+        var nm = bareSura(s.name);
+        surahMeta[s.number] = {ar:nm, en:s.englishName, tr:s.englishNameTranslation, n:s.ayahs.length};
+        surahs.push({n:s.number, ar:nm, en:s.englishName, page:s.ayahs[0].page});
         s.ayahs.forEach(function(a){
           var pg = a.page;
           if(!pages[pg]) pages[pg] = [];
