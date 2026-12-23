@@ -244,7 +244,11 @@ function render(p){
   var html = '';
   if(!multi && starts.length === 1){
     var s0 = starts[0];
-    if(s0.s === 1){ bsm.innerHTML = '<div class="pl"><b>' + esc(s0.t) + '</b></div>'; }
+    if(s0.s === 1){
+      var pb = '';
+      (pages[p] || []).forEach(function(q){ if(q.s === s0.s && q.ay === 1) pb = q.t; });
+      bsm.innerHTML = '<div class="pl"><b>' + esc(pb || stripBasmala(s0.t)) + '</b></div>';
+    }
     else if(s0.s !== 9){ bsm.innerHTML = '<div class="pl"><b>' + esc(BASMALA) + '</b></div>'; }
     else { bsm.innerHTML = ''; }
   } else { bsm.innerHTML = ''; }
