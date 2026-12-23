@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v288">
+<meta name="app-ver" content="v289">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -322,12 +322,26 @@ function glueNumbers(root){
 function fit(el){
   if(!el) return;
   var box = el.parentNode;
-  var fs = 42;
-  el.style.fontSize = fs + 'px';
-  var guard = 0;
-  while(box.scrollHeight > box.clientHeight && fs > 9 && guard++ < 140){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
-  var g2 = 0;
-  while(box.scrollHeight > box.clientHeight && fs > 6 && g2++ < 20){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  el.style.fontSize = '42px';
+  if(box.scrollHeight <= box.clientHeight){
+    var lo = 42, hi = 56;
+    while(hi - lo > 0.5){
+      var mid = (lo + hi) / 2;
+      el.style.fontSize = mid + 'px';
+      if(box.scrollHeight <= box.clientHeight){ lo = mid; } else { hi = mid; }
+    }
+    el.style.fontSize = lo + 'px';
+    return;
+  }
+  var a = 8, b = 42;
+  while(b - a > 0.5){
+    var m2 = (a + b) / 2;
+    el.style.fontSize = m2 + 'px';
+    if(box.scrollHeight <= box.clientHeight){ a = m2; } else { b = m2; }
+  }
+  el.style.fontSize = a + 'px';
+  var g = 0;
+  while(box.scrollHeight > box.clientHeight && g++ < 24){ a -= 0.5; el.style.fontSize = a + 'px'; }
 }
 function refit(){ fit(document.getElementById('txt')); }
 function closeModal(id){ document.getElementById(id).classList.remove('on'); }
