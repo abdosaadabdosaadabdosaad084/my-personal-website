@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v292">
+<meta name="app-ver" content="v293">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,6 +97,34 @@ body{font-family:'Amiri',serif;background:#06231A;overflow:hidden}
 .idxlist::-webkit-scrollbar{width:0;display:none}
 .idxlist div{padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.05);color:#EADFC0;font-family:'Amiri',serif;font-size:14px;cursor:pointer;display:flex;justify-content:space-between}
 .idxlist span{color:rgba(234,223,192,.6);font-size:12px;font-family:'Cinzel',serif}
+
+body.light{background:#F7F1DF}
+body.light .bg{display:none}
+body.light .circ{background:#fff;color:#4a3a18;border-color:#C9A24A}
+body.light .tcart{background:#fff;border-color:#C9A24A}
+body.light .tcart b{color:#7a5a1e}
+body.light .chip{background:#fff;color:#4a3a18;border-color:#C9A24A}
+body.light .frame{background:#F3E9D2;border-color:#C9A24A;box-shadow:inset 0 0 18px rgba(120,90,30,.12),0 4px 14px rgba(120,90,30,.18)}
+body.light .inner{background:#FCF7EA;border-color:#C9A24A}
+body.light .inner::before{opacity:.05}
+body.light .txt{color:#111;text-shadow:none}
+body.light .txt .num{color:#7a5a1e;text-shadow:none;background:none;border-color:#C9A24A}
+body.light .txt .bsmline{color:#111}
+body.light .bsmcart .pl{background:#fff;border-color:#C9A24A;box-shadow:none}
+body.light .bsmcart b{color:#111}
+body.light .suraCart .pl{background:#fff;border-color:#C9A24A;box-shadow:none}
+body.light .suraCart b{color:#7a5a1e}
+body.light .orn i{background:#C9A24A}
+body.light .fbot{color:#7a5a1e}
+body.light .bbar{background:#fff;border-color:#C9A24A;box-shadow:0 4px 14px rgba(120,90,30,.15)}
+body.light .bi{color:#4a3a18}
+body.light .bi.on{background:#EFE2C2;color:#6b4f18}
+body.light .load{background:#F7F1DF;color:#4a3a18}
+body.light .modal{background:rgba(60,45,20,.45)}
+body.light .dlg{background:#fff;border-color:#C9A24A;color:#2b2210}
+body.light .dlg h3,body.light .dlg b{color:#5a4315}
+body.light .idxlist div{background:#F7F1DF;color:#2b2210}
+body.light .dlg input,body.light .dlg button{color:#2b2210}
 </style>
 </head>
 <body>
@@ -124,6 +152,7 @@ body{font-family:'Amiri',serif;background:#06231A;overflow:hidden}
     <div class="bi" id="bPrev"><span class="ic">‹</span>السابقة</div>
     <div class="bi" id="bIdx"><span class="ic">☰</span>الفهرس</div>
     <div class="bi" id="bTj"><span class="ic">ت</span>التجويد</div>
+    <div class="bi" id="bCol"><span class="ic">◑</span>اللون</div>
     <div class="bi" id="bNext"><span class="ic">›</span>التالية</div>
   </div>
 </div>
@@ -269,7 +298,7 @@ function render(p){
   var lastS = 0;
   list.forEach(function(a){
     if(a.s !== lastS){
-      if(multi){
+      if(multi && a.ay === 1){
         var sm = surahMeta[a.s] || {ar:'', en:'', tr:'', n:0};
         html += '<div class="suraCart"><div class="pl"><b>' + esc('سُورَةُ ' + sm.ar) + '</b></div></div>';
         if(a.s !== 1 && a.s !== 9) html += '<span class="bsmline">' + esc(BASMALA) + '</span>';
@@ -347,6 +376,10 @@ document.getElementById('back').onclick = function(){
 };
 document.getElementById('bPrev').onclick = function(){ render(cur - 1); };
 document.getElementById('bNext').onclick = function(){ render(cur + 1); };
+var LIGHT = localStorage.getItem('q.light') === '1';
+function applyLight(){ document.body.classList.toggle('light', LIGHT); document.getElementById('bCol').classList.toggle('on', LIGHT); }
+document.getElementById('bCol').onclick = function(){ LIGHT = !LIGHT; localStorage.setItem('q.light', LIGHT ? '1' : '0'); applyLight(); refit(); };
+applyLight();
 document.getElementById('bIdx').onclick = function(){ document.getElementById('mIndex').classList.add('on'); };
 document.getElementById('bTj').onclick = function(){
   TJ = !TJ;
