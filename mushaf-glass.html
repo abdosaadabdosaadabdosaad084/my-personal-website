@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v298">
+<meta name="app-ver" content="v299">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -341,7 +341,7 @@ window.fit = function(el){
   var box = el.parentNode;
   var MAXF = 72, MINF = 8;
   var fits = function(){ return box.scrollHeight <= box.clientHeight; };
-  el.style.lineHeight = '2.3';
+  el.style.lineHeight = '1.9';
   el.style.fontSize = MAXF + 'px';
   var lo = MINF;
   if(fits()){ lo = MAXF; }
@@ -361,14 +361,14 @@ window.fit = function(el){
   var avail = box.clientHeight - overhead;
   var lh0 = parseFloat(getComputedStyle(el).lineHeight);
   var lines = Math.max(1, Math.round(el.scrollHeight / lh0));
-  var maxEm = (lines <= 4) ? 3.0 : 2.55;
+  var maxEm = (lines <= 4) ? 2.9 : 2.5;
   var target = avail / lines;
   if(target > lo * maxEm) target = lo * maxEm;
-  if(target < lo * 2.02) target = lo * 2.02;
+  if(target < lo * 1.88) target = lo * 1.88;
   el.style.lineHeight = target + 'px';
   var k = 0;
   while(!fits() && k++ < 60){ target -= 0.5; el.style.lineHeight = target + 'px'; }
-  if(!fits()){ el.style.lineHeight = '2.3'; }
+  if(!fits()){ el.style.lineHeight = '1.9'; }
 };
 
 function refit(){ fit(document.getElementById('txt')); }
