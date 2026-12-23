@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v302">
+<meta name="app-ver" content="v303">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,7 +223,8 @@ function loadQuran(){
       l.style.display = 'none';
       buildIndex();
       var m = (location.hash||'').match(/(\d+)/);
-      render(m ? parseInt(m[1],10) : 1);
+      var saved = 0; try{ saved = parseInt(localStorage.getItem('q.pg')||'0',10) || 0; }catch(e){}
+      render(m ? parseInt(m[1],10) : (saved > 0 ? saved : 1));
     }catch(err){
       lt.textContent = 'لا يوجد اتصال — اضغط للمحاولة';
       l.onclick = function(){ loadQuran(); };
@@ -269,6 +270,7 @@ function colorize(t){
 function render(p){
   if(p < 1) p = 1; if(p > TOTAL) p = TOTAL;
   cur = p;
+  try{ localStorage.setItem('q.pg', String(p)); }catch(e){}
   var list = (TJ && tjPages[p]) ? tjPages[p] : (pages[p] || []);
   var starts = list.filter(function(a){ return a.ay === 1; });
   var multi = list.length ? list.some(function(a){ return a.s !== list[0].s; }) : false;
@@ -420,6 +422,30 @@ document.addEventListener('touchend', function(e){
 }, {passive:true});
 document.addEventListener('keydown', function(e){ if(e.key === 'ArrowUp') render(cur+1); if(e.key === 'ArrowDown') render(cur-1); });
 loadQuran();
+/* --- التحديث التلقائي: يسجّل الشل ويتحقق من نسخة جديدة عند الرجوع للتطبيق --- */
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var reg = null, pending = false, booted = Date.now(), reloading = false;
+  function doReload(){
+    if(reloading) return;
+    try{
+      var last = parseInt(sessionStorage.getItem('q.reloadAt')||'0',10);
+      if(Date.now() - last < 8000) return;
+      sessionStorage.setItem('q.reloadAt', String(Date.now()));
+    }catch(e){}
+    reloading = true; location.reload();
+  }
+  navigator.serviceWorker.register('./sw.js').then(function(r){ reg = r; try{ r.update(); }catch(e){} }).catch(function(){});
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(Date.now() - booted < 4000) return;
+    if(document.visibilityState === 'hidden') doReload(); else pending = true;
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState !== 'visible') return;
+    try{ if(reg) reg.update(); }catch(e){}
+    if(pending){ pending = false; doReload(); }
+  });
+})();
 </script>
 </body>
 </html>
