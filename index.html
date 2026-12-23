@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v306">
+<meta name="app-ver" content="v307">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2054,6 +2054,7 @@ function prSetupPrompt() {
   try {
     if (store.get('q.prsetup', 0)) return;
     if (document.getElementById('prsetup')) return;
+    if (window.QuranNative && typeof QuranNative.playAdhan === 'function') { store.set('q.prsetup', 1); return; }
     const st = prState();
     const needLoc = st.lat == null;
     const needNot = !(('Notification' in window) && Notification.permission === 'granted');
