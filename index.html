@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v278">
+<meta name="app-ver" content="v279">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -5163,6 +5163,7 @@ function mtxSwipeBind() {
     const t = e.changedTouches[0];
     const dx = t.clientX - x0, dy = t.clientY - y0;
     if (Date.now() - t0 > 900) return;
+    if (typeof MIMG_SCALE === 'number' && MIMG_SCALE > 1.02) return;
     if (Math.abs(dx) < 45 && Math.abs(dy) < 45) return;
     if (Math.abs(dx) >= Math.abs(dy)) {
       if (dx < 0) mimgShow(MIMG_PAGE + 1); else mimgShow(MIMG_PAGE - 1);
@@ -5409,8 +5410,6 @@ function mimgBind() {
         return;
       }
       if (dt > 900) return;
-      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      if (dx > 0) mimgShow(MIMG_PAGE + 1); else mimgShow(MIMG_PAGE - 1);
     }, { passive: true });
     wrap.addEventListener('dblclick', function (e) {
       if (MIMG_SCALE > 1.02) mimgZoomReset(); else mimgZoomAt(2.4, e.clientX, e.clientY);
