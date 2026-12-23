@@ -158,7 +158,7 @@ function loadQuran(){
     var data = j.data;
     if(!data || !data.surahs) throw new Error('bad');
     data.surahs.forEach(function(s){
-      surahMeta[s.number] = {ar:s.name, en:s.englishName, tr:s.englishNameTranslation, n:s.numberOfAyahs};
+      surahMeta[s.number] = {ar:s.name, en:s.englishName, tr:s.englishNameTranslation, n:s.ayahs.length};
       surahs.push({n:s.number, ar:s.name, en:s.englishName, page:s.ayahs[0].page});
       s.ayahs.forEach(function(a){
         var pg = a.page;
