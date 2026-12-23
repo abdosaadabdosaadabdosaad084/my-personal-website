@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v274">
+<meta name="app-ver" content="v275">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -527,7 +527,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #view-mimg #mimg-padB{top:auto;bottom:0}
 #view-mimg .mimg-pad.on{display:block}
 /* v249: طبقة التجويد فوق الصورة */
-#view-mimg .mtx-paper{position:relative;background:#fffdf7;border:none;outline:none;border-radius:0;box-shadow:none;width:100%;max-width:560px;margin:0 auto;transform-origin:center center;height:100%;display:flex;flex-direction:column}
+#view-mimg .mtx-paper{position:relative;background:#fffdf7;border:none;outline:none;border-radius:9px 9px 0 0;box-shadow:0 10px 30px rgba(0,0,0,.55);width:100%;max-width:520px;margin:0 auto;transform-origin:center center;height:100%;display:flex;flex-direction:column}
 .mtx-paper::before,.mtx-paper::after{display:none}
 .mtx-paper::before{top:5px;right:5px}
 .mtx-paper::after{top:5px;left:5px;transform:scaleX(-1)}
@@ -551,6 +551,13 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #mimg-sheet-body .msur{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:0 0 5px;border-radius:9px;border:1px solid #e3d9be;background:#fffdf6;font-family:'Tajawal',sans-serif;font-size:14px;color:#3a2c00}
 #mimg-sheet-body .msur b{font-weight:700}
 #mimg-sheet-body .msur i{font-style:normal;font-size:11px;color:#8a7a52}
+#view-mimg.active{background:#0b0d10}
+#mimg-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center;padding:0 30px 44px;box-sizing:border-box}
+.mtx-pk{position:absolute;top:0;bottom:44px;width:24px;overflow:hidden;background:#f0e7d3;border-radius:7px 7px 0 0;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:.95}
+#mtx-pk-l{left:3px}#mtx-pk-r{right:3px}
+.mtx-pk .pk-txt{position:absolute;top:8px;width:380px;font-family:'Amiri Quran',serif;font-size:9px;line-height:2.1;color:#4a4234;direction:rtl;text-align:justify;pointer-events:none}
+#mtx-pk-l .pk-txt{right:0}#mtx-pk-r .pk-txt{left:0}
+#view-mimg .mtx-num{background:#fffdf7;border-radius:50%;box-shadow:0 0 0 1px #d9c58a}
 #view-mimg .mtx-err{padding:26px 12px;text-align:center;font-family:'Tajawal',sans-serif;font-size:14px;line-height:1.9;color:#8a3b3b}
 #view-mimg .mtx-err button{margin-top:10px;padding:8px 16px;border-radius:10px;border:1px solid #c9bb95;background:#fffdf6;font-family:'Tajawal',sans-serif;font-size:14px}
 #view-mimg .mimg-tjlay{position:absolute;pointer-events:none;z-index:2;display:none}
@@ -5027,6 +5034,7 @@ function mtxRender(j, n) {
   const nm = document.getElementById('mtx-num'); if (nm) nm.textContent = toAr(n);
   mtxFit();
   setTimeout(mtxFit, 700);
+  setTimeout(mtxPeekFill, 150);
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { mtxFit(); }); }
 }
 async function mtxCacheAll() {
@@ -5164,6 +5172,39 @@ setTimeout(function () {
     tj.parentNode.insertBefore(b, tj.nextSibling);
   }
 }, 800);
+setTimeout(function () {
+  var w = document.getElementById('mimg-wrap');
+  if (w && !document.getElementById('mtx-pk-l')) {
+    var a = document.createElement('div'); a.id = 'mtx-pk-l'; a.className = 'mtx-pk';
+    var b = document.createElement('div'); b.id = 'mtx-pk-r'; b.className = 'mtx-pk';
+    w.insertBefore(a, w.firstChild); w.appendChild(b);
+  }
+}, 900);
+function mtxPeekFill() {
+  const L = document.getElementById('mtx-pk-l'), R = document.getElementById('mtx-pk-r');
+  if (!L || !R) return;
+  const put = async function (el, n) {
+    if (!el) return;
+    el.innerHTML = '';
+    if (n < 1 || n > 604) return;
+    try {
+      const url = 'https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed';
+      let r = null;
+      try { const c = await caches.open('quran-tj-v1'); r = await c.match(url); } catch (e) {}
+      if (!r) r = await fetch(url, { cache: 'force-cache' });
+      if (!r || !r.ok) return;
+      const j = await r.json();
+      const ax = (j.data && j.data.ayahs) || [];
+      const t = ax.map(function (a) { return mtxPlain(a.text); }).join(' ');
+      const d = document.createElement('div');
+      d.className = 'pk-txt';
+      d.textContent = t.replace(/<[^>]*>/g, '');
+      el.appendChild(d);
+    } catch (e) {}
+  };
+  await put(L, MIMG_PAGE + 1);
+  await put(R, MIMG_PAGE - 1);
+}
 function mimgShow(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
   MIMG_PAGE = n;
