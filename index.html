@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v279">
+<meta name="app-ver" content="v280">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -996,19 +996,9 @@ nav button.on{color:var(--green)}
 </style>
 <style id="mtx-cv">
 #view-mimg.active{background:#0b0d10}
-#mimg-wrap{position:relative !important;padding:0 30px 44px !important;box-sizing:border-box !important;display:flex !important;justify-content:center !important;min-height:0 !important}
-#mimg-img{border-radius:9px 9px 0 0 !important;box-shadow:0 10px 30px rgba(0,0,0,.55) !important;max-width:520px !important}
-/* v278: طرف الصفحة اللي قبلها واللي بعدها = قصّ حقيقي من الصفحة المجاورة (مش عمود نص محشور) */
-.mtx-pk{position:absolute;top:0;bottom:44px;width:26px;overflow:hidden;background:#fffdf7;border-radius:8px 8px 0 0;box-shadow:0 8px 22px rgba(0,0,0,.6);z-index:1;display:none;border-right:1px solid rgba(0,0,0,.07)}
-#mtx-pk-l{left:2px}
-#mtx-pk-r{right:2px;border-right:0;border-left:1px solid rgba(0,0,0,.07)}
-.mtx-pk.on{display:block}
-.mtx-pk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,0) 55%);pointer-events:none}
-#mtx-pk-r::after{background:linear-gradient(270deg,rgba(0,0,0,.10),rgba(0,0,0,0) 55%)}
-.mtx-pk .pk-page{position:absolute;top:4px;font-family:'Amiri Quran',serif;color:#2b2318;direction:rtl;text-align:justify;text-align-last:justify;padding:0 10px;box-sizing:border-box;opacity:.94;pointer-events:none}
-#mtx-pk-l .pk-page{right:0}
-#mtx-pk-r .pk-page{left:0}
-/* v278: الشريط تحت — كل الزراير تدخل في ٣٩٣ بكسل وسطر واحد */
+/* v280: صفحة واحدة بعرض الشاشة، من غير أي شرايط على الجناب */
+#mimg-wrap{position:relative !important;padding:0 0 44px !important;box-sizing:border-box !important;display:flex !important;justify-content:center !important;min-height:0 !important}
+#mimg-img{border-radius:0 !important;box-shadow:none !important;max-width:520px !important}
 #view-mimg .mimg-bar{gap:4px !important;padding:0 6px !important;bottom:calc(8px + var(--safe-b)) !important}
 #view-mimg .mimg-bar button{flex:1 1 0 !important;min-width:0 !important;height:38px !important;padding:0 2px !important;font-size:11.5px !important;white-space:nowrap !important;border-radius:12px !important;line-height:1 !important;letter-spacing:0}
 #view-mimg .mimg-bar #mimg-back,#view-mimg .mimg-bar #mimg-idx{min-width:0 !important;padding:0 2px !important;font-size:11.5px !important}
@@ -5214,47 +5204,7 @@ setTimeout(function () {
   mtxSwipeBind();
   mtxScrollPaint();
 }, 800);
-setTimeout(function () {
-  var w = document.getElementById('mimg-wrap');
-  if (w && !document.getElementById('mtx-pk-l')) {
-    var a = document.createElement('div'); a.id = 'mtx-pk-l'; a.className = 'mtx-pk';
-    var b = document.createElement('div'); b.id = 'mtx-pk-r'; b.className = 'mtx-pk';
-    w.insertBefore(a, w.firstChild); w.appendChild(b);
-  }
-}, 900);
-async function mtxPeekFill() {
-  const L = document.getElementById('mtx-pk-l'), R = document.getElementById('mtx-pk-r');
-  if (!L || !R) return;
-  const paper = document.getElementById('mimg-img'), body = document.getElementById('mtx-body');
-  const W = paper ? Math.round(paper.getBoundingClientRect().width) : 333;
-  const bs = body ? getComputedStyle(body) : null;
-  const put = async function (el, n) {
-    if (!el) return;
-    el.innerHTML = '';
-    el.classList.remove('on');
-    if (n < 1 || n > 604) return;
-    try {
-      const url = 'https://api.alquran.cloud/v1/page/' + n + '/quran-tajweed';
-      let r = null;
-      try { const c = await caches.open('quran-tj-v1'); r = await c.match(url); } catch (e) {}
-      if (!r) r = await fetch(url, { cache: 'force-cache' });
-      if (!r || !r.ok) return;
-      const j = await r.json();
-      const ax = (j.data && j.data.ayahs) || [];
-      if (!ax.length) return;
-      const t = ax.map(function (a) { return mtxPlain(a.text); }).join(' ');
-      const d = document.createElement('div');
-      d.className = 'pk-page';
-      d.style.width = W + 'px';
-      if (bs) { d.style.fontSize = bs.fontSize; d.style.lineHeight = bs.lineHeight; }
-      d.innerHTML = t;
-      el.appendChild(d);
-      el.classList.add('on');
-    } catch (e) {}
-  };
-  await put(L, MIMG_PAGE + 1);
-  await put(R, MIMG_PAGE - 1);
-}
+async function mtxPeekFill() {}
 
 function mimgShow(n) {
   n = Math.min(604, Math.max(1, Math.round(+n || 1)));
