@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v305">
+<meta name="app-ver" content="v306">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2274,7 +2274,7 @@ function prEvents(times, st) {
     if (m == null) continue;
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(m / 60), Math.round(m % 60), 0, 0);
     const cfg = prCfg(p[0]);
-    if (cfg.b) out.push({ p: p[0], name: p[1], type: 'before', at: new Date(at.getTime() - (st.beforeMin || 10) * 60000), maxLate: (st.beforeMin || 10) * 60000 + 60000 });
+    if (cfg.b) out.push({ p: p[0], name: p[1], type: 'before', at: new Date(at.getTime() - (st.beforeMin || 10) * 60000), maxLate: Math.max(60000, (st.beforeMin || 10) * 60000 - 60000) });
     if (cfg.s) {
       out.push({ p: p[0], name: p[1], type: 'now', at: new Date(at.getTime() - 60000), maxLate: 120000 });
       out.push({ p: p[0], name: p[1], type: 'adhan', at, maxLate: 900000 });
