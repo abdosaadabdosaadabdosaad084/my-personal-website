@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v310">
+<meta name="app-ver" content="v311">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -381,9 +381,9 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .rhead .hr1,.rhead .hr2,.rhead .hr3,.rhead .hr4{display:flex;align-items:center;gap:6px;width:100%}
 .rhead .hbtn{flex:1;min-width:0;height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#d9d6ef;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;padding:0 4px;cursor:pointer}
 .rhead .hbtn:active{background:rgba(255,255,255,.12)}
-#r-dlall{flex:1.25;font-size:11px}
+#r-dlall{flex:1.15;font-size:11px}
 .rhead .hr2 .hbtn{font-size:11px;padding:0 2px;white-space:nowrap;display:block;line-height:34px}
-.rhead .hr2 .hlabel{flex:0 0 auto;font-size:10px;color:var(--muted);font-weight:700}
+.rhead .hr2 .dlmark{flex:0 0 auto;font-size:11px;color:var(--gold-2);font-weight:800;opacity:.9;padding-inline-end:2px}
 .rhead .hbtn.gold{background:var(--gold);border-color:var(--gold);color:#151233}
 .rhead .hbtn.dl{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.40);color:var(--gold-2)}
 .rhead .hbtn.on{background:var(--green);border-color:var(--green);color:var(--ink)}
@@ -1388,10 +1388,10 @@ nav button.on{color:var(--green)}
       <button class="hbtn" id="r-resume">استئناف</button>
     </div>
     <div class="hr2">
-      <span class="hlabel">تحميل</span><button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">المصحف كله</button>
-      <button class="hbtn dl" id="mtx-dl" title="نزّل صفحات المصحف النصية للأوفلاين">الصفحات</button>
-      <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">آية</button>
+      <span class="dlmark">تحميل</span>
+      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">كل الشيخ</button>
       <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">سورة</button>
+      <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">آية</button>
     </div>
     <div class="hr3">
       <select class="qari" id="r-qari"></select>
@@ -2758,7 +2758,7 @@ function dlAllPaint(done, total) {
   b.classList.toggle('done', store.get('q.mpdl') === 1);
   b.title = 'نزّل المصحف كله للشيخ أوفلاين';
   b.removeAttribute('dir');
-  b.textContent = 'المصحف كله';
+  b.textContent = 'كل الشيخ';
   if (done == null || !total) return;
   b.setAttribute('dir', 'ltr');
   b.textContent = toAr(Math.round((done / total) * 100)) + '٪';
