@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v304">
+<meta name="app-ver" content="v305">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1990,15 +1990,108 @@ const PR = { busy: false, timer: null, tick: null, audio: null, bell: null, bell
 
 function prState() {
   if (!S.prayer) {
+    const saved = store.get('q.prayer', null);
     S.prayer = Object.assign({ lat: null, lon: null, method: 5, notify: false, cache: {}, label: '',
-      voice: 'basit', beforeMin: 10, afterMin: 5, per: {}, fired: {} }, store.get('q.prayer', {}) || {});
+      voice: 'basit', beforeMin: 10, afterMin: 5, per: {}, fired: {} }, saved || {});
     if (!S.prayer.per || typeof S.prayer.per !== 'object') S.prayer.per = {};
     if (!S.prayer.fired || typeof S.prayer.fired !== 'object') S.prayer.fired = {};
     if (!ADHAN_VOICES[S.prayer.voice]) S.prayer.voice = 'basit';
+    if (!saved) {
+      /* أول تشغيل على الجهاز: الأذان والجرس (قبل/بعد) شغالين لكل الصلوات */
+      S.prayer.notify = true;
+      PRAYERS.forEach(function (p) { if (p[0] !== 'Sunrise') S.prayer.per[p[0]] = { b: true, s: true, a: true }; });
+      prSave();
+    }
   }
   return S.prayer;
 }
 function prSave() { store.set('q.prayer', S.prayer); }
+/* لو النهاردة اتغيّر أو المواقيت مش محمّلة: نجيب مواقيت اليوم (مرة كل دقيقة على الأكثر) */
+function prDayRoll() {
+  const st = prState();
+  if (st.lat == null || st.lon == null) return;
+  if (Date.now() - (PR.dayReq || 0) < 60000) return;
+  PR.dayReq = Date.now();
+  prLoad(false);
+}
+/* لما التطبيق يرجع للمقدمة أو الشاشة تنوّر: نلحق أي أذان فات والموبايل كان مقفول/في الخلفية */
+function prCatchUp() {
+  try {
+    const st = prState();
+    if (st.lat == null) return;
+    const d = prDateStr(new Date());
+    const c = st.cache && st.cache[d];
+    if (!c || !c.times) { prDayRoll(); return; }
+    prCheckEvents();
+    prSchedule();
+    prRender();
+  } catch (e) {}
+}
+/* تسخين ملف الأذان جوه أول لمسة من المستخدم عشان المتصفح مايمنعش الصوت بعدين */
+function prWarmAdhan() {
+  if (PR.warmTried) return;
+  PR.warmTried = true;
+  try {
+    const st = prState();
+    const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
+    if (!PR.audio) PR.audio = new Audio();
+    PR.audio.preload = 'auto';
+    try { PR.audio.setAttribute('playsinline', ''); } catch (e) {}
+    if (!PR.audio.getAttribute('src')) PR.audio.src = v.url;
+    PR.audio.muted = true;
+    PR.audio.volume = 0;
+    const stop = function () {
+      try { PR.audio.pause(); PR.audio.currentTime = 0; } catch (e) {}
+      PR.audio.muted = false; PR.audio.volume = 1;
+    };
+    const pr = PR.audio.play();
+    if (pr && pr.then) pr.then(stop).catch(function () { PR.audio.muted = false; PR.audio.volume = 1; });
+    else stop();
+  } catch (e) {}
+}
+/* أول تشغيل على الجهاز: نطلب الموقع والتنبيهات مرة واحدة */
+function prSetupPrompt() {
+  try {
+    if (store.get('q.prsetup', 0)) return;
+    if (document.getElementById('prsetup')) return;
+    const st = prState();
+    const needLoc = st.lat == null;
+    const needNot = !(('Notification' in window) && Notification.permission === 'granted');
+    if (!needLoc && !needNot) { store.set('q.prsetup', 1); return; }
+    const wrap = document.createElement('div');
+    wrap.id = 'prsetup';
+    wrap.setAttribute('style', 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99990;background:rgba(4,14,10,.72);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl');
+    wrap.innerHTML = '<div style="max-width:340px;width:100%;background:linear-gradient(180deg,#0f3327,#0a2519);border:1px solid rgba(217,180,91,.45);border-radius:18px;padding:18px 16px;color:#EADFC0;box-shadow:0 18px 50px rgba(0,0,0,.5)">'
+      + '<div style="font-size:19px;font-weight:700;color:#F2DCA4;margin-bottom:8px">عشان الأذان يشتغل</div>'
+      + '<div style="font-size:13.5px;line-height:1.9;color:#cfe0d3">محتاجين حاجتين منك:</div>'
+      + '<div style="font-size:13.5px;line-height:1.9;color:#cfe0d3">١) <b style="color:#fff">الموقع</b> — نحسب منه مواقيت الصلاة في مكانك.</div>'
+      + '<div style="font-size:13.5px;line-height:1.9;color:#cfe0d3;margin-bottom:14px">٢) <b style="color:#fff">التنبيهات</b> — عشان يطلع لك تنبيه بالأذان والتطبيق في الخلفية.</div>'
+      + '<button id="prsetup-go" style="width:100%;border:0;border-radius:14px;padding:13px;font-family:inherit;font-size:16px;font-weight:700;color:#0b2a20;background:linear-gradient(#F2DCA4,#D9B45B);margin-bottom:8px">فعّل الأذان</button>'
+      + '<button id="prsetup-skip" style="width:100%;border:1px solid rgba(217,180,91,.35);border-radius:14px;padding:11px;font-family:inherit;font-size:14px;color:#cfe0d3;background:transparent">مش دلوقتي</button>'
+      + '<div style="font-size:11.5px;line-height:1.8;color:#9db3a5;margin-top:10px">تقدر تظبطهم في أي وقت من صفحة مواقيت الصلاة.</div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    const close = function () { try { wrap.parentNode.removeChild(wrap); } catch (e) {} };
+    const skip = document.getElementById('prsetup-skip');
+    if (skip) skip.onclick = function (e) { e.stopPropagation(); store.set('q.prsetup', 1); close(); };
+    const go = document.getElementById('prsetup-go');
+    if (go) go.onclick = function (e) {
+      e.stopPropagation();
+      store.set('q.prsetup', 1);
+      prAudioUnlock();
+      prWarmAdhan();
+      close();
+      try {
+        if (needNot && 'Notification' in window) {
+          Notification.requestPermission().then(function (p) {
+            if (p === 'granted') { const s2 = prState(); s2.notify = true; prSave(); prRender(); }
+          }).catch(function () {});
+        }
+      } catch (err) {}
+      try { if (needLoc) prLocate(true); } catch (err) {}
+    };
+  } catch (e) {}
+}
 function prDateStr(d) {
   const dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0');
   return dd + '-' + mm + '-' + d.getFullYear();
@@ -2181,12 +2274,12 @@ function prEvents(times, st) {
     if (m == null) continue;
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(m / 60), Math.round(m % 60), 0, 0);
     const cfg = prCfg(p[0]);
-    if (cfg.b) out.push({ p: p[0], name: p[1], type: 'before', at: new Date(at.getTime() - (st.beforeMin || 10) * 60000) });
+    if (cfg.b) out.push({ p: p[0], name: p[1], type: 'before', at: new Date(at.getTime() - (st.beforeMin || 10) * 60000), maxLate: (st.beforeMin || 10) * 60000 + 60000 });
     if (cfg.s) {
-      out.push({ p: p[0], name: p[1], type: 'now', at: new Date(at.getTime() - 60000) });
-      out.push({ p: p[0], name: p[1], type: 'adhan', at });
+      out.push({ p: p[0], name: p[1], type: 'now', at: new Date(at.getTime() - 60000), maxLate: 120000 });
+      out.push({ p: p[0], name: p[1], type: 'adhan', at, maxLate: 900000 });
     }
-    if (cfg.a) out.push({ p: p[0], name: p[1], type: 'after', at: new Date(at.getTime() + (st.afterMin || 5) * 60000) });
+    if (cfg.a) out.push({ p: p[0], name: p[1], type: 'after', at: new Date(at.getTime() + (st.afterMin || 5) * 60000), maxLate: 600000 });
   }
   return out;
 }
@@ -2339,7 +2432,7 @@ function prCheckEvents() {
   const st = prState();
   const day = prDateStr(new Date());
   const c = st.cache && st.cache[day];
-  if (!c || !c.times) return;
+  if (!c || !c.times) { prDayRoll(); return; }
   st.fired = st.fired || {};
   let dirty = false;
   for (const k of Object.keys(st.fired)) { if (k.slice(0, 10) !== day) { delete st.fired[k]; dirty = true; } }
@@ -2348,7 +2441,7 @@ function prCheckEvents() {
     const key = day + '|' + ev.p + '|' + ev.type;
     if (st.fired[key]) continue;
     const diff = now - ev.at.getTime();
-    if (diff >= 0 && diff < 90000) { st.fired[key] = 1; dirty = true; prDoEvent(ev); }
+    if (diff >= 0 && diff < (ev.maxLate || 90000)) { st.fired[key] = 1; dirty = true; prDoEvent(ev); }
   }
   if (dirty) prSave();
 }
@@ -4363,7 +4456,7 @@ function wire() {
   if (prA) prA.onchange = () => { const st = prState(); st.afterMin = +prA.value || 5; prSave(); prRender(); };
   if (!PR.unlockBound) {
     PR.unlockBound = true;
-    const unlock = () => { prAudioUnlock(); };
+    const unlock = () => { prAudioUnlock(); prWarmAdhan(); };
     document.addEventListener('pointerdown', unlock, { once: true, capture: true });
     document.addEventListener('touchstart', unlock, { once: true, capture: true });
     document.addEventListener('keydown', unlock, { once: true, capture: true });
@@ -6457,7 +6550,11 @@ async function checkAppVersion() {
   setTimeout(checkAppVersion, 4000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAppVersion(); });
   if (prState().lat != null) { prLoad(false); } else { prRender(); }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prRender(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prCatchUp(); prRender(); } });
+  window.addEventListener('focus', () => prCatchUp());
+  window.addEventListener('pageshow', () => prCatchUp());
+  window.addEventListener('online', () => prCatchUp());
+  setTimeout(prSetupPrompt, 1200);
 })();
 </script>
 
