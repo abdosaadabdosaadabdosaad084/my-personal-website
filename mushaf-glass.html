@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v323">
+<meta name="app-ver" content="v324">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -518,27 +518,37 @@ function contAppend(){
     ct.style.fontSize = cs.fontSize;
     ct.style.lineHeight = cs.lineHeight;
   }
+  glueNumbers(el);
   inner.appendChild(el);
-  contBlk = { p: np, el: el };
+  contBlk = { p: np, el: el, tAr: parts.tAr };
   return true;
 }
 function contCross(inner){
   if(!contBlk) return false;
-  var top = contBlk.el.offsetTop;
-  if(inner.scrollTop < top) return false;
-  var delta = inner.scrollTop - top;
-  var np = contBlk.p;
-  var curTxt = document.getElementById('txt');
-  var cs = curTxt ? getComputedStyle(curTxt) : null;
-  if(cs) aHoldFs = { fs: cs.fontSize, lh: cs.lineHeight };
-  contClear();
-  aTurning = true;
-  try { render(np); } finally { aTurning = false; }
-  if(aHoldFs){
-    var t = document.getElementById('txt');
-    if(t){ t.style.fontSize = aHoldFs.fs; t.style.lineHeight = aHoldFs.lh; }
-  }
-  inner.scrollTop = delta;
+  var el = contBlk.el;
+  if(inner.scrollTop < el.offsetTop) return false;
+  var np = contBlk.p, tAr = contBlk.tAr;
+  var bsmEl = el.querySelector('.bsmcart'), txtEl = el.querySelector('.txt');
+  if(!txtEl){ contClear(); return false; }
+  var wantedTop = txtEl.getBoundingClientRect().top;     /* مكان النص على الشاشة دلوقتي */
+  var cs = getComputedStyle(txtEl);
+  var mainTxt = document.getElementById('txt'), mainBsm = document.getElementById('bsm');
+  mainTxt.style.fontSize = cs.fontSize;
+  mainTxt.style.lineHeight = cs.lineHeight;
+  aHoldFs = { fs: cs.fontSize, lh: cs.lineHeight };
+  mainBsm.innerHTML = bsmEl ? bsmEl.innerHTML : '';
+  mainTxt.innerHTML = txtEl.innerHTML;
+  el.parentNode.removeChild(el);
+  contBlk = null;
+  /* نضبط التمرير بحيث نفس النص يفضل في نفس مكانه بالظبط — مفيش نطة */
+  var offset = mainTxt.getBoundingClientRect().top + inner.scrollTop;
+  inner.scrollTop = Math.max(0, offset - wantedTop);
+  cur = np; stSet('q.pg', np); paintLast();
+  if(tAr) document.getElementById('tAr').textContent = tAr;
+  document.getElementById('fPage').textContent = toAr(np);
+  document.getElementById('fJuz').textContent = 'الجزء ' + toAr(pageJuz[np] || 1);
+  document.getElementById('bm').classList.toggle('on', localStorage.getItem('q.bm') === String(np));
+  try { history.replaceState(null, '', '#' + np); } catch(e){}
   aacc = 0; alast = 0; apgAcc = 0;
   return true;
 }
