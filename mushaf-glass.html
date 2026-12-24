@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v344">
+<meta name="app-ver" content="v345">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,11 +209,9 @@ body.light .dlg input,body.light .dlg button{color:#2b2210}
     </div>
   </div>
   <div class="bbar">
-    <div class="bi" id="bPrev"><span class="ic">‹</span>السابقة</div>
     <div class="bi" id="bIdx"><span class="ic">☰</span>الفهرس</div>
     <div class="bi" id="bTj"><span class="ic">ت</span>التجويد</div>
     <div class="bi" id="bCol"><span class="ic">◑</span>اللون</div>
-    <div class="bi" id="bNext"><span class="ic">›</span>التالية</div>
   </div>
 </div>
 <div class="load" id="load"><div class="spin"></div><div id="loadtxt">جاري تحميل المصحف…</div></div>
@@ -656,8 +654,33 @@ function contCross(inner){
   aacc = 0; alast = 0; apgAcc = 0;
   return true;
 }
+function snapRest(){
+  var inner = document.querySelector('.inner'), t = document.getElementById('txt');
+  if(!inner || !t) return;
+  var lh = parseFloat(getComputedStyle(t).lineHeight) || 0;
+  if(!(lh > 4)) return;
+  var ib = inner.getBoundingClientRect(), tb = t.getBoundingClientRect();
+  var org = tb.top - ib.top + inner.scrollTop;
+  var lim = inner.scrollHeight - inner.clientHeight;
+  var lastSnap = org + Math.floor((lim - org) / lh) * lh;
+  var top = inner.scrollTop;
+  var target = org + Math.round((top - org) / lh) * lh;
+  if(target > lastSnap) target = lastSnap;
+  if(target < 0) target = 0;
+  if(Math.abs(target - top) < 1) return;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var from = top;
+  (function ease(){
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var k = Math.min(1, (now - t0) / 180);
+    var e = 1 - Math.pow(1 - k, 3);
+    inner.scrollTop = from + (target - from) * e;
+    if(k < 1) requestAnimationFrame(ease);
+  })();
+}
 function aStop(msg){
   if(araf){ cancelAnimationFrame(araf); araf = 0; }
+  setTimeout(snapRest, 30);
   aacc = 0; alast = 0; apgAcc = 0;
   contClear();
   if(aHoldFs){ aHoldFs = null; refit(); }
@@ -704,22 +727,10 @@ function aTick(ts){
     /* حركة على أساس الزمن — نفس السرعة بالظبط مهما كان أداء الجهاز */
     var want = aBaseTop + ((now - aBaseT) / 1000) * ASPD[astage];
     var lim = inner.scrollHeight - inner.clientHeight;
-    /* الحركة بتقف على سطور كاملة: بنقرّب مكان الوقوف لمضاعفات ارتفاع السطر */
-    var tEl = document.getElementById('txt');
-    var lh = tEl ? parseFloat(getComputedStyle(tEl).lineHeight) : 0;
-    var target = want;
-    if(tEl && lh > 4){
-      var ib = inner.getBoundingClientRect(), tb = tEl.getBoundingClientRect();
-      var org = tb.top - ib.top + inner.scrollTop;
-      var lastSnap = org + Math.floor((lim - org) / lh) * lh;
-      if(want <= org) target = 0;
-      else target = org + Math.round((want - org) / lh) * lh;
-      if(target > lastSnap) target = lastSnap;
-      if(target < 0) target = 0;
-    } else if(target > lim) target = lim;
-    /* كل وقفة على سطر كامل — الحركة بتقفز سطر سطر بانتظام */
-    aScrollCur = target;
-    inner.scrollTop = target;
+    /* حركة مستمرة ناعمة — من غير أي قفزات */
+    if(want > lim) want = lim;
+    aScrollCur = want;
+    inner.scrollTop = want;
   }
   araf = requestAnimationFrame(aTick);
 }
@@ -823,8 +834,8 @@ document.getElementById('back').onclick = function(){
   render(cur - 1);
 };
 document.getElementById('lastr').onclick = function(){ if(LAST > 0) render(LAST); };
-document.getElementById('bPrev').onclick = function(){ render(cur - 1); };
-document.getElementById('bNext').onclick = function(){ render(cur + 1); };
+if(document.getElementById('bPrev')) document.getElementById('bPrev').onclick = function(){ render(cur - 1); };
+if(document.getElementById('bNext')) document.getElementById('bNext').onclick = function(){ render(cur + 1); };
 var LIGHT = localStorage.getItem('q.light') === '1';
 function applyLight(){ document.body.classList.toggle('light', LIGHT); document.getElementById('bCol').classList.toggle('on', LIGHT); }
 document.getElementById('bCol').onclick = function(){ LIGHT = !LIGHT; localStorage.setItem('q.light', LIGHT ? '1' : '0'); applyLight(); refit(); };
