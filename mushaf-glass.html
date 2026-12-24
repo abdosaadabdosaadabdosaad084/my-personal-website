@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v315">
+<meta name="app-ver" content="v316">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -235,8 +235,31 @@ function loadQuran(){
       var saved = 0; try{ saved = parseInt(localStorage.getItem('q.pg')||'0',10) || 0; }catch(e){}
       render(m ? parseInt(m[1],10) : (saved > 0 ? saved : 1));
     }catch(err){
-      lt.textContent = 'لا يوجد اتصال — اضغط للمحاولة';
-      l.onclick = function(){ loadQuran(); };
+      /* مفيش نت أو الـAPI مش راضي: نستخدم نسخة الصفحات المدمجة جوّه التطبيق */
+      try{
+        var lr = await fetch('./quran-pages-min.json', { cache: 'force-cache' });
+        if(!lr.ok) throw 0;
+        var lj = await lr.json();
+        Object.keys(lj.pages).forEach(function(k){
+          pages[+k] = lj.pages[k].map(function(a){ return { s: a[0], ay: a[1], t: a[2] }; });
+          pageJuz[+k] = lj.juz[k] || 1;
+        });
+        lj.surahs.forEach(function(sm){ surahMeta[sm.n] = { ar: sm.ar, en: '', tr: '', n: 0 }; });
+        surahs = lj.surahs;
+        try {
+          if(document.fonts && document.fonts.load){
+            await Promise.all([document.fonts.load('42px "Scheherazade New"'), document.fonts.load('16px "Amiri"'), document.fonts.load('700 16px "Tajawal"')]);
+          }
+        } catch(e3){}
+        l.style.display = 'none';
+        buildIndex();
+        var m2 = (location.hash||'').match(/(\d+)/);
+        var saved2 = 0; try{ saved2 = parseInt(localStorage.getItem('q.pg')||'0',10) || 0; }catch(e4){}
+        render(m2 ? parseInt(m2[1],10) : (saved2 > 0 ? saved2 : 1));
+      }catch(e2){
+        lt.textContent = 'لا يوجد اتصال — اضغط للمحاولة';
+        l.onclick = function(){ loadQuran(); };
+      }
     }
   })();
 }
