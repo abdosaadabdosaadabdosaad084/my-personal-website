@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v339">
+<meta name="app-ver" content="v340">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -544,7 +544,7 @@ function zSet(n){
 /* ===== تمرير تلقائي بسرعات ثابتة: بالضغط على الصفحة ===== */
 var ASPD  = [0, 20, 46, 88];      /* بكسل في الثانية */
 var ATURN = [0, 40, 22, 12];      /* ثواني لكل صفحة لو الصفحة كلها ظاهرة */
-var astage = 1, araf = 0, aacc = 0, alast = 0, apgAcc = 0, aTurning = false, aHoldFs = null, aBaseTop = 0, aBaseT = 0;
+var astage = 1, araf = 0, aacc = 0, alast = 0, apgAcc = 0, aTurning = false, aHoldFs = null, aBaseTop = 0, aBaseT = 0, aScrollCur = 0;
 var _as = parseInt(stGet('q.aspd') || '1', 10);
 if(_as >= 1 && _as <= 3) astage = _as;
 var abadgeT = 0;
@@ -649,7 +649,8 @@ function aTick(ts){
     apgAcc += dt;
     if(apgAcc >= ATURN[astage]){
       if(!aTurnFade()){ araf = 0; return; }
-      aBaseTop = inner.scrollTop; aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
+      aBaseTop = inner.scrollTop; aScrollCur = inner.scrollTop;
+      aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
       araf = requestAnimationFrame(aTick);
       return;
     }
@@ -658,7 +659,7 @@ function aTick(ts){
     if(!contBlk && (inner.scrollHeight - inner.clientHeight - inner.scrollTop) < 700){ contAppend(); }
     if(contBlk && inner.scrollTop >= contBlk.el.offsetTop){
       if(!contCross(inner)){ araf = requestAnimationFrame(aTick); return; }
-      aBaseTop = inner.scrollTop;
+      aBaseTop = inner.scrollTop; aScrollCur = inner.scrollTop;
       aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
       araf = requestAnimationFrame(aTick);
       return;
@@ -667,7 +668,16 @@ function aTick(ts){
     /* حركة على أساس الزمن — نفس السرعة بالظبط مهما كان أداء الجهاز */
     var want = aBaseTop + ((now - aBaseT) / 1000) * ASPD[astage];
     var lim = inner.scrollHeight - inner.clientHeight;
-    inner.scrollTop = want > lim ? lim : want;
+    /* الحركة بتقف على سطور كاملة: بنقرّب مكان الوقوف لمضاعفات ارتفاع السطر */
+    var tEl = document.getElementById('txt');
+    var lh = tEl ? parseFloat(getComputedStyle(tEl).lineHeight) : 0;
+    var off0 = tEl ? tEl.offsetTop : 0;
+    var target = want;
+    if(lh > 4){ target = off0 + Math.round((want - off0) / lh) * lh; }
+    if(target > lim) target = lim;
+    aScrollCur += (target - aScrollCur) * 0.34;
+    if(Math.abs(target - aScrollCur) < 0.35) aScrollCur = target;
+    inner.scrollTop = aScrollCur;
   }
   araf = requestAnimationFrame(aTick);
 }
@@ -676,6 +686,7 @@ function aStart(stage){
   aacc = 0; alast = 0; apgAcc = 0;
   var _inn = document.querySelector('.inner');
   aBaseTop = _inn ? _inn.scrollTop : 0;
+  aScrollCur = aBaseTop;
   aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
   var t = document.getElementById('txt');
   if(t && !aHoldFs){ var cs = getComputedStyle(t); aHoldFs = { fs: cs.fontSize, lh: cs.lineHeight }; }
