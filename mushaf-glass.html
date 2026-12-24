@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v316">
+<meta name="app-ver" content="v317">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +31,8 @@ body{font-family:'Amiri',serif;background:#06231A;overflow:hidden}
 .tbar{display:flex;align-items:center;gap:8px;padding:0 4px;flex:0 0 auto}
 .circ{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.09);border:1px solid rgba(217,180,91,.45);display:flex;align-items:center;justify-content:center;color:#EADFC0;font-size:18px;backdrop-filter:blur(6px);cursor:pointer;flex:0 0 auto}
 .circ.on{color:#0b2a20;background:linear-gradient(#F2DCA4,#D9B45B)}
+.circ.zbtn{font-family:'Amiri',serif;font-size:13px;font-weight:700;line-height:1;padding-bottom:2px}
+.circ.zbtn.off{opacity:.32}
 .tmid{flex:1;min-width:0;text-align:center}
 .tcart{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:4px 26px;position:relative;border-radius:10px;
  background:linear-gradient(180deg,rgba(18,70,52,.9),rgba(8,40,30,.9));border:1px solid rgba(217,180,91,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 12px rgba(217,180,91,.12)}
@@ -48,7 +50,7 @@ body{font-family:'Amiri',serif;background:#06231A;overflow:hidden}
 .rose{width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23D9B45B' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='26'/%3E%3Cpath d='M30 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5z' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;flex:0 0 auto}
 .frame{position:relative;flex:1;min-height:0;margin-top:0;border-radius:14px;padding:5px;border:1.6px solid rgba(217,180,91,.8);
  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.10));box-shadow:inset 0 0 26px rgba(0,0,0,.35),0 6px 22px rgba(0,0,0,.35)}
-.inner{position:relative;height:100%;border-radius:9px;border:1px solid rgba(217,180,91,.5);padding:2px 8px 1px;overflow:hidden;
+.inner{position:relative;height:100%;border-radius:9px;border:1px solid rgba(217,180,91,.5);padding:2px 8px 1px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
  background:radial-gradient(120% 80% at 50% 0%,rgba(30,95,70,.55),rgba(8,42,32,.55) 70%),linear-gradient(180deg,rgba(10,50,38,.5),rgba(6,32,24,.6))}
 .inner::before{content:'';position:absolute;inset:0;opacity:.10;pointer-events:none;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cg fill='none' stroke='%23D9B45B' stroke-width='1'%3E%3Cpath d='M23 0l23 23-23 23L0 23z'/%3E%3Ccircle cx='23' cy='23' r='7'/%3E%3C/g%3E%3C/svg%3E");
@@ -143,6 +145,8 @@ body.light .dlg input,body.light .dlg button{color:#2b2210}
 <div class="app">
   <div class="tbar">
     <div class="circ" id="back">‹</div>
+    <div class="circ zbtn" id="zIn" title="تكبير الخط" role="button" aria-label="تكبير الخط">أ+</div>
+    <div class="circ zbtn" id="zOut" title="تصغير الخط" role="button" aria-label="تصغير الخط">أ−</div>
     <div class="tmid"><div class="tcart"><b id="tAr">سُورَةُ الفَاتِحَةِ</b></div></div>
     <div class="circ" id="bm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.6L6 21z"/></svg></div>
   </div>
@@ -380,6 +384,15 @@ function glueNumbers(root){
     w.appendChild(m);
   });
 }
+var ZMIN = -4, ZMAX = 6, ZSTEP = 0.08;
+var Z = 0;
+try { Z = parseInt(localStorage.getItem('q.mzoom') || '0', 10) || 0; } catch(e){ Z = 0; }
+if(Z < ZMIN) Z = ZMIN; if(Z > ZMAX) Z = ZMAX;
+function zPaint(){
+  var a = document.getElementById('zIn'), b = document.getElementById('zOut');
+  if(a) a.classList.toggle('off', Z >= ZMAX);
+  if(b) b.classList.toggle('off', Z <= ZMIN);
+}
 window.fit = function(el){
   if(!el) return;
   var box = el.parentNode;
@@ -413,9 +426,31 @@ window.fit = function(el){
   var k = 0;
   while(!fits() && k++ < 60){ target -= 0.5; el.style.lineHeight = target + 'px'; }
   if(!fits()){ el.style.lineHeight = '1.78'; }
+  /* تكبير/تصغير المستخدم فوق المقاس التلقائي */
+  var mult = 1 + Z * ZSTEP;
+  if(mult !== 1){
+    var fs0 = parseFloat(el.style.fontSize) || lo;
+    var lhRaw = el.style.lineHeight || '';
+    var lh0 = lhRaw.indexOf('px') > 0 ? parseFloat(lhRaw) : 0;
+    el.style.fontSize = (fs0 * mult) + 'px';
+    if(lh0) el.style.lineHeight = (lh0 * mult) + 'px';
+  }
 };
 
 function refit(){ fit(document.getElementById('txt')); }
+function zSet(n){
+  var v = Math.max(ZMIN, Math.min(ZMAX, n));
+  if(v === Z) return;
+  Z = v;
+  try { localStorage.setItem('q.mzoom', String(Z)); } catch(e){}
+  zPaint();
+  var inner = document.querySelector('.inner');
+  refit();
+  if(inner && Z === 0){ inner.scrollTop = 0; }
+}
+document.getElementById('zIn').onclick = function(e){ if(e){ e.stopPropagation(); } zSet(Z + 1); };
+document.getElementById('zOut').onclick = function(e){ if(e){ e.stopPropagation(); } zSet(Z - 1); };
+zPaint();
 function closeModal(id){ document.getElementById(id).classList.remove('on'); }
 document.getElementById('back').onclick = function(){
   if(location.search.indexOf('back=1') >= 0){ location.href = './'; return; }
