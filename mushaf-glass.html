@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v335">
+<meta name="app-ver" content="v336">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -541,7 +541,7 @@ function zSet(n){
 }
 /* ===== تمرير تلقائي بسرعات ثابتة: بالضغط على الصفحة ===== */
 var ASPD  = [0, 20, 46, 88];      /* بكسل في الثانية */
-var ATURN = [0, 90, 55, 30];      /* ثواني لكل صفحة لو الصفحة كلها ظاهرة */
+var ATURN = [0, 40, 22, 12];      /* ثواني لكل صفحة لو الصفحة كلها ظاهرة */
 var astage = 1, araf = 0, aacc = 0, alast = 0, apgAcc = 0, aTurning = false, aHoldFs = null;
 var _as = parseInt(stGet('q.aspd') || '1', 10);
 if(_as >= 1 && _as <= 3) astage = _as;
@@ -550,6 +550,15 @@ function aBadge(txt){
   var b = document.getElementById('sbadge'); if(!b) return;
   b.textContent = txt; b.classList.add('on');
   clearTimeout(abadgeT); abadgeT = setTimeout(function(){ b.classList.remove('on'); }, 1400);
+}
+var abadgeTxt = '';
+function aBadgeHold(txt){
+  var b = document.getElementById('sbadge'); if(!b || abadgeTxt === txt) return;
+  abadgeTxt = txt; clearTimeout(abadgeT); b.textContent = txt; b.classList.add('on');
+}
+function aBadgeOff(){
+  var b = document.getElementById('sbadge'); if(!b) return;
+  abadgeTxt = ''; clearTimeout(abadgeT); b.classList.remove('on');
 }
 /* كتلة الصفحة اللي بعدها — تتضاف تحت الحالية عشان التمرير يبقى متواصل */
 var contBlk = null;
@@ -615,7 +624,7 @@ function aStop(msg){
   contClear();
   if(aHoldFs){ aHoldFs = null; refit(); }
   if(typeof aPaint === 'function') aPaint();
-  if(msg) aBadge(msg);
+  if(msg) aBadge(msg); else aBadgeOff();
 }
 function aTurnFade(){
   if(cur >= TOTAL){ aStop('آخر صفحة'); return false; }
@@ -636,6 +645,8 @@ function aTick(ts){
   if(max <= 2){
     /* الصفحة كلها ظاهرة: نقلّب بعد مدة حسب السرعة */
     apgAcc += dt;
+    var nm = ['', 'ببطء', 'متوسط', 'سريع'][astage] || '';
+    aBadgeHold(nm + ' · تقليب بعد ' + toAr(Math.max(1, Math.ceil(ATURN[astage] - apgAcc))) + ' ث');
     if(apgAcc >= ATURN[astage]){
       if(!aTurnFade()) return;
       araf = requestAnimationFrame(aTick);
@@ -650,6 +661,7 @@ function aTick(ts){
       return;
     }
     if(!contBlk && inner.scrollTop >= max - 1){ aStop('آخر صفحة'); return; }
+    aBadgeHold((['', 'ببطء', 'متوسط', 'سريع'][astage] || '') + ' · بينزل');
     aacc += ASPD[astage] * dt;
     if(aacc >= 0.5){
       var step = Math.floor(aacc); aacc -= step;
