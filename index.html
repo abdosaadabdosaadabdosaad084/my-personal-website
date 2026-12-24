@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v326">
+<meta name="app-ver" content="v328">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -6625,7 +6625,7 @@ function showUpdateBar(newVer, isApk) {
   document.body.appendChild(el);
   const btn = el.querySelector('button');
   if (isApk) {
-    btn.onclick = () => { try { location.href = 'https://my-personal-website-omega-flax.vercel.app/quran.apk'; } catch (e) {} };
+    btn.onclick = () => { try { location.href = 'https://drive.usercontent.google.com/download?id=1mJhsAEPMTzGy2FS0ygFz-WhApba5QikH&export=download&confirm=t'; } catch (e) {} };
     return;    /* في الـAPK مفيش تحديث ذاتي: بنقول له ينزّل النسخة الجديدة */
   }
   btn.onclick = hardUpdate;
