@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v336">
+<meta name="app-ver" content="v337">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -519,8 +519,10 @@ window.fit = function(el){
   var mult = 1 + Z * ZSTEP;
   el.style.fontSize = (GFS.fs * mult) + 'px';
   el.style.lineHeight = (GFS.lh * mult) + 'px';
-  var box = el.parentNode, k = 0, lh = GFS.lh * mult;
-  while(box.scrollHeight > box.clientHeight && k++ < 60){ lh -= 0.5; el.style.lineHeight = lh + 'px'; }
+  if(Z <= 0){
+    var box = el.parentNode, k = 0, lh = GFS.lh * mult;
+    while(box.scrollHeight > box.clientHeight && k++ < 60){ lh -= 0.5; el.style.lineHeight = lh + 'px'; }
+  }
 };
 
 function refit(){
