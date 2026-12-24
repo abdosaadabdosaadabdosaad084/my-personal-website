@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v331">
+<meta name="app-ver" content="v332">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -436,7 +436,7 @@ function zPaint(){
   if(a) a.classList.toggle('off', Z >= ZMAX);
   if(b) b.classList.toggle('off', Z <= ZMIN);
 }
-window.fit = function(el){
+window.fitExact = function(el){
   if(!el) return;
   var box = el.parentNode;
   var MAXF = 72, MINF = 8;
@@ -469,15 +469,55 @@ window.fit = function(el){
   var k = 0;
   while(!fits() && k++ < 60){ target -= 0.5; el.style.lineHeight = target + 'px'; }
   if(!fits()){ el.style.lineHeight = '1.78'; }
-  /* تكبير/تصغير المستخدم فوق المقاس التلقائي */
-  var mult = 1 + Z * ZSTEP;
-  if(mult !== 1){
-    var fs0 = parseFloat(el.style.fontSize) || lo;
-    var lhRaw = el.style.lineHeight || '';
-    var lh0 = lhRaw.indexOf('px') > 0 ? parseFloat(lhRaw) : 0;
-    el.style.fontSize = (fs0 * mult) + 'px';
-    if(lh0) el.style.lineHeight = (lh0 * mult) + 'px';
+  var rfs = parseFloat(el.style.fontSize) || lo;
+  var rlhRaw = String(el.style.lineHeight || '');
+  var rlh = rlhRaw.indexOf('px') > 0 ? parseFloat(rlhRaw) : rfs * 1.78;
+  return { fs: rfs, lh: rlh };
+};
+var GFS = null, GKEY = '';
+function gKeyOf(){
+  var i = document.querySelector('.inner');
+  return i ? (i.clientWidth + 'x' + i.clientHeight + (LIGHT ? 'L' : 'D')) : '';
+}
+function measBox(){
+  var inner = document.querySelector('.inner');
+  var cs = getComputedStyle(inner);
+  var m = document.createElement('div');
+  m.style.cssText = 'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;width:' + inner.clientWidth + 'px;height:' + inner.clientHeight + 'px;padding:' + cs.paddingTop + ' ' + cs.paddingRight + ' ' + cs.paddingBottom + ' ' + cs.paddingLeft + ';box-sizing:' + cs.boxSizing;
+  var t = document.createElement('div'); t.className = 'txt';
+  m.appendChild(t); document.body.appendChild(m);
+  return { box: m, txt: t };
+}
+/* مقاس خط واحد ثابت لكل الصفحات: نجيبه مرة واحدة من أكثف الصفحات ونحفظه */
+function computeGFS(){
+  if(!document.querySelector('.inner')) return null;
+  var key = gKeyOf(); if(!key) return null;
+  try { var c = localStorage.getItem('q.gfs'); if(c){ var o = JSON.parse(c); if(o && o.key === key && o.fs){ GFS = o; GKEY = key; return o; } } } catch(e) {}
+  var mb = measBox(), tx = mb.txt, arr = [];
+  for(var p = 1; p <= TOTAL; p++){ var parts = pageParts(p); arr.push({ n: (parts.txt || '').length, t: parts.txt }); }
+  arr.sort(function(a, b){ return b.n - a.n; });
+  var top = arr.slice(0, 80), best = null;
+  for(var i = 0; i < top.length; i++){
+    tx.innerHTML = top[i].t; glueNumbers(tx);
+    var r = fitExact(tx);
+    if(!best || r.fs < best.fs) best = { fs: r.fs, lh: r.lh };
   }
+  if(mb.box.parentNode) mb.box.parentNode.removeChild(mb.box);
+  if(!best) return null;
+  var o = { key: key, fs: best.fs, lh: best.lh, fonts: (document.fonts ? document.fonts.status : 'loaded') };
+  if(o.fonts === 'loaded'){ try { localStorage.setItem('q.gfs', JSON.stringify(o)); } catch(e) {} }
+  GFS = o; GKEY = key; return o;
+}
+/* الخط ثابت في كل الصفحات وكل السرعات */
+window.fit = function(el){
+  if(!el) return;
+  if(!GFS || GKEY !== gKeyOf()) computeGFS();
+  if(!GFS){ fitExact(el); return; }
+  var mult = 1 + Z * ZSTEP;
+  el.style.fontSize = (GFS.fs * mult) + 'px';
+  el.style.lineHeight = (GFS.lh * mult) + 'px';
+  var box = el.parentNode, k = 0, lh = GFS.lh * mult;
+  while(box.scrollHeight > box.clientHeight && k++ < 60){ lh -= 0.5; el.style.lineHeight = lh + 'px'; }
 };
 
 function refit(){
