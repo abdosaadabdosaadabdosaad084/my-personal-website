@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v338">
+<meta name="app-ver" content="v339">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -626,7 +626,7 @@ function aStop(msg){
   contClear();
   if(aHoldFs){ aHoldFs = null; refit(); }
   if(typeof aPaint === 'function') aPaint();
-  if(msg) aBadge(msg); else aBadgeOff();
+  aBadgeOff();
 }
 function aTurnFade(){
   if(cur >= TOTAL){ aStop('آخر صفحة'); return false; }
@@ -647,8 +647,6 @@ function aTick(ts){
   if(max <= 2){
     /* الصفحة كلها ظاهرة: نقلّب بعد مدة حسب السرعة */
     apgAcc += dt;
-    var nm = ['', 'ببطء', 'متوسط', 'سريع'][astage] || '';
-    aBadgeHold(nm + ' · تقليب بعد ' + toAr(Math.max(1, Math.ceil(ATURN[astage] - apgAcc))) + ' ث');
     if(apgAcc >= ATURN[astage]){
       if(!aTurnFade()){ araf = 0; return; }
       aBaseTop = inner.scrollTop; aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -666,7 +664,6 @@ function aTick(ts){
       return;
     }
     if(!contBlk && inner.scrollTop >= max - 1){ aStop('آخر صفحة'); return; }
-    aBadgeHold((['', 'ببطء', 'متوسط', 'سريع'][astage] || '') + ' · بينزل');
     /* حركة على أساس الزمن — نفس السرعة بالظبط مهما كان أداء الجهاز */
     var want = aBaseTop + ((now - aBaseT) / 1000) * ASPD[astage];
     var lim = inner.scrollHeight - inner.clientHeight;
@@ -684,7 +681,7 @@ function aStart(stage){
   if(t && !aHoldFs){ var cs = getComputedStyle(t); aHoldFs = { fs: cs.fontSize, lh: cs.lineHeight }; }
   if(!araf) araf = requestAnimationFrame(aTick);
   aPaint();
-  aBadge(['', 'ببطء', 'متوسط', 'سريع'][stage]);
+  aBadgeOff();
 }
 /* الشريط الجانبي: أربع حالات ملونة — وقوف / ببطء / متوسط / سريع */
 function aPaint(){
