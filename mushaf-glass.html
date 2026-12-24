@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v334">
+<meta name="app-ver" content="v335">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -492,10 +492,11 @@ function measBox(){
 function computeGFS(){
   if(!document.querySelector('.inner')) return null;
   var key = gKeyOf(); if(!key) return null;
-  try { var c = localStorage.getItem('q.gfs'); if(c){ var o = JSON.parse(c); if(o && o.key === key && o.fs){ GFS = o; GKEY = key; return o; } } } catch(e) {}
+  try { var c = localStorage.getItem('q.gfs4'); if(c){ var o = JSON.parse(c); if(o && o.key === key && o.fs){ GFS = o; GKEY = key; return o; } } } catch(e) {}
   var mb = measBox(), tx = mb.txt, arr = [], chars = 0;
   for(var p = 1; p <= TOTAL; p++){ var parts = pageParts(p); var ln = (parts.txt || '').length; chars += ln; arr.push({ n: ln, t: parts.txt }); }
-  if(chars < 2000){ if(mb.box.parentNode) mb.box.parentNode.removeChild(mb.box); return null; }
+  var loaded = 0; for(var j = 0; j < arr.length; j++){ if(arr[j].n > 50) loaded++; }
+  if(loaded < 500 || chars < 50000){ if(mb.box.parentNode) mb.box.parentNode.removeChild(mb.box); return null; }
   arr.sort(function(a, b){ return b.n - a.n; });
   var top = arr.slice(0, 80), best = null;
   for(var i = 0; i < top.length; i++){
@@ -504,9 +505,9 @@ function computeGFS(){
     if(!best || r.fs < best.fs) best = { fs: r.fs, lh: r.lh };
   }
   if(mb.box.parentNode) mb.box.parentNode.removeChild(mb.box);
-  if(!best) return null;
+  if(!best || best.fs > 40 || best.fs < 8){ if(mb.box.parentNode) mb.box.parentNode.removeChild(mb.box); return null; }
   var o = { key: key, fs: best.fs, lh: best.lh, fonts: (document.fonts ? document.fonts.status : 'loaded') };
-  if(o.fonts === 'loaded'){ try { localStorage.setItem('q.gfs', JSON.stringify(o)); } catch(e) {} }
+  if(o.fonts === 'loaded'){ try { localStorage.setItem('q.gfs4', JSON.stringify(o)); } catch(e) {} }
   GFS = o; GKEY = key; return o;
 }
 /* الخط ثابت في كل الصفحات وكل السرعات */
