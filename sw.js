@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v337';
+const CORE = 'quran-core-v339';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
@@ -99,3 +99,7 @@ async function navFallback(req) {
 // b335
 
 // c337
+
+// d338
+
+// e339
