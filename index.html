@@ -6,7 +6,8 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v328">
+<meta name="app-ver" content="v329">
+<meta name="apk-ver" content="8.5">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -877,6 +878,14 @@ button.qcard .n,button.qcard .c{display:block}
 mark{background:var(--green-35);color:#fff;border-radius:3px;padding:0 2px}
 
 /* ---------- settings ---------- */
+.apkcard{background:linear-gradient(160deg,#123f3a,#0d2f34);border:1px solid var(--gold-35);border-radius:14px;padding:12px 13px;margin:2px 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.apkcard[hidden]{display:none}
+.apkcard-h{font-size:14px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:7px}
+.apkcard-h::before{content:'⬆';font-size:13px}
+.apkcard-v{font-size:11.5px;color:var(--muted);margin-top:4px}
+.apkcard-list{margin:9px 0 11px;padding-inline-start:18px;font-size:12.5px;line-height:1.9;color:var(--text-2)}
+.apkcard .prnotify{margin-bottom:0}
+
 .setrow{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--border-soft)}
 .setrow:last-child{border-bottom:none}
 .setrow .lbl{flex:1;font-size:13.5px}
@@ -1309,6 +1318,12 @@ nav button.on{color:var(--green)}
   </section>
 
   <section class="view" id="view-settings">
+    <div class="apkcard" id="apkcard" hidden>
+      <div class="apkcard-h">في نسخة جديدة</div>
+      <div class="apkcard-v" id="apkcard-v"></div>
+      <ul class="apkcard-list" id="apkcard-list"></ul>
+      <button class="prnotify" id="apkcard-dl" type="button">نزّل النسخة الجديدة</button>
+    </div>
     <div class="section-title">القراءة</div>
     <div class="setrow">
       <div class="lbl">حجم خط المصحف<small id="fs-val">26</small></div>
@@ -6625,7 +6640,7 @@ function showUpdateBar(newVer, isApk) {
   document.body.appendChild(el);
   const btn = el.querySelector('button');
   if (isApk) {
-    btn.onclick = () => { try { location.href = 'https://drive.usercontent.google.com/download?id=1mJhsAEPMTzGy2FS0ygFz-WhApba5QikH&export=download&confirm=t'; } catch (e) {} };
+    btn.onclick = () => { try { location.href = apkDlUrl(); } catch (e) {} };
     return;    /* في الـAPK مفيش تحديث ذاتي: بنقول له ينزّل النسخة الجديدة */
   }
   btn.onclick = hardUpdate;
@@ -6645,6 +6660,33 @@ async function checkAppVersion() {
   } catch (e) {}
 }
 
+/* ================= APK update card ================= */
+const APK_VER = ((document.querySelector('meta[name=apk-ver]') || {}).content || '');
+const vnum = v => String(v || '').split('.').reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
+let APK_INFO = null;
+function apkDlUrl() { return (APK_INFO && APK_INFO.url) || './quran.apk'; }
+async function checkApkUpdate() {
+  const card = document.getElementById('apkcard');
+  if (!card) return;
+  if (navigator.onLine === false) { card.hidden = true; return; }
+  try {
+    const r = await fetch('./apk.json?cb=' + Date.now(), { cache: 'no-store' });
+    if (!r || !r.ok) { card.hidden = true; return; }
+    const j = await r.json();
+    if (!j || !j.ver || !(vnum(j.ver) > vnum(APK_VER))) { card.hidden = true; return; }
+    APK_INFO = j;
+    const v = document.getElementById('apkcard-v');
+    if (v) v.textContent = 'عندك ' + (APK_VER || '?') + ' · الجديدة ' + j.ver + (j.size ? ' · ' + (Math.round(j.size / 1048576 * 10) / 10) + ' ميجا' : '');
+    const ul = document.getElementById('apkcard-list');
+    if (ul) ul.innerHTML = (j.notes || []).slice(0, 5).map(n => '<li>' + esc(String(n)) + '</li>').join('');
+    card.hidden = false;
+  } catch (e) { card.hidden = true; }
+}
+(function wireApkCard() {
+  const dl = document.getElementById('apkcard-dl');
+  if (dl) dl.onclick = e => { e.stopPropagation(); try { location.href = apkDlUrl(); } catch (err) {} };
+})();
+
 /* ================= boot ================= */
 (async function boot() {
   wipeStaleCaches();
@@ -6663,14 +6705,16 @@ async function checkAppVersion() {
   initSW();
   startTimingPrefetch();
   startAudioPrefetch();
-  window.addEventListener('online', () => { startAudioPrefetch(); });
+  window.addEventListener('online', () => { startAudioPrefetch(); checkApkUpdate(); });
   try {
     const _c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (_c && _c.addEventListener) _c.addEventListener('change', () => { startAudioPrefetch(); });
   } catch (e) {}
   checkAppVersion();
+  checkApkUpdate();
   setTimeout(checkAppVersion, 4000);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAppVersion(); });
+  setTimeout(checkApkUpdate, 4000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkAppVersion(); checkApkUpdate(); } });
   if (prState().lat != null) { prLoad(false); } else { prRender(); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prCatchUp(); prRender(); } });
   window.addEventListener('focus', () => prCatchUp());
