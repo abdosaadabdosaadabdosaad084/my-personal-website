@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v317">
+<meta name="app-ver" content="v318">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,11 @@ body{font-family:'Amiri',serif;background:#06231A;overflow:hidden}
 .tcart b{font-family:'Amiri',serif;font-size:17px;font-weight:700;color:#F2DCA4;line-height:1.35;white-space:nowrap}
 .tcart i{font-family:'Cinzel',serif;font-style:normal;font-size:8.5px;letter-spacing:.06em;color:#D9B45B;white-space:nowrap}
 .tline{height:1px;background:linear-gradient(90deg,rgba(217,180,91,0),rgba(217,180,91,.7),rgba(217,180,91,0));margin:2px 0}
+.lastr{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-start;gap:5px;height:14px;padding:0 3px;font-family:'Tajawal',sans-serif;font-size:10px;color:rgba(217,180,91,.62);letter-spacing:.2px;user-select:none;cursor:pointer}
+.lastr b{font-family:'Amiri',serif;font-weight:700;font-size:11.5px;color:rgba(232,203,126,.92);line-height:1}
+.lastr:active{opacity:.6}
+body.light .lastr{color:rgba(140,105,30,.75)}
+body.light .lastr b{color:#8a6414}
 .chips{display:flex;align-items:center;gap:6px;padding:1px 2px 1px;flex:0 0 auto}
 .chip{display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(217,180,91,.45);color:#EADFC0;font-family:'Amiri',serif;font-size:10px;line-height:1.2;white-space:nowrap}
 .chip .two{display:flex;flex-direction:row;align-items:center}
@@ -151,6 +156,7 @@ body.light .dlg input,body.light .dlg button{color:#2b2210}
     <div class="circ" id="bm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.6L6 21z"/></svg></div>
   </div>
   <div class="tline"></div>
+  <div class="lastr" id="lastr" role="button" aria-label="آخر قراءة"><span>آخر قراءة: صفحة</span><b id="lastrN">١</b></div>
   <div class="frame">
     <div class="inner">
       <div id="bsm" class="bsmcart"></div>
@@ -303,10 +309,18 @@ function colorize(t){
   }
   return out + esc(t.slice(last));
 }
+var LAST = 0, LAUNCHED = false;
+function paintLast(){
+  var n = document.getElementById('lastrN'), box = document.getElementById('lastr');
+  if(!n) return;
+  n.textContent = toAr(LAST);
+  if(box) box.style.opacity = (LAST === cur) ? '.62' : '1';
+}
 function render(p){
   if(p < 1) p = 1; if(p > TOTAL) p = TOTAL;
   cur = p;
   try{ localStorage.setItem('q.pg', String(p)); }catch(e){}
+  if(!LAUNCHED){ LAUNCHED = true; LAST = p; paintLast(); }
   var list = (TJ && tjPages[p]) ? tjPages[p] : (pages[p] || []);
   var starts = list.filter(function(a){ return a.ay === 1; });
   var multi = list.length ? list.some(function(a){ return a.s !== list[0].s; }) : false;
@@ -317,6 +331,7 @@ function render(p){
   document.getElementById('tAr').textContent = tAr;
 
   document.getElementById('fPage').textContent = toAr(p);
+  paintLast();
   document.getElementById('fJuz').textContent = 'الجزء ' + toAr(pageJuz[p] || 1);
 
   var bsm = document.getElementById('bsm');
@@ -456,6 +471,7 @@ document.getElementById('back').onclick = function(){
   if(location.search.indexOf('back=1') >= 0){ location.href = './'; return; }
   render(cur - 1);
 };
+document.getElementById('lastr').onclick = function(){ if(LAST > 0) render(LAST); };
 document.getElementById('bPrev').onclick = function(){ render(cur - 1); };
 document.getElementById('bNext').onclick = function(){ render(cur + 1); };
 var LIGHT = localStorage.getItem('q.light') === '1';
