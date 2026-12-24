@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v337">
+<meta name="app-ver" content="v338">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -544,7 +544,7 @@ function zSet(n){
 /* ===== تمرير تلقائي بسرعات ثابتة: بالضغط على الصفحة ===== */
 var ASPD  = [0, 20, 46, 88];      /* بكسل في الثانية */
 var ATURN = [0, 40, 22, 12];      /* ثواني لكل صفحة لو الصفحة كلها ظاهرة */
-var astage = 1, araf = 0, aacc = 0, alast = 0, apgAcc = 0, aTurning = false, aHoldFs = null;
+var astage = 1, araf = 0, aacc = 0, alast = 0, apgAcc = 0, aTurning = false, aHoldFs = null, aBaseTop = 0, aBaseT = 0;
 var _as = parseInt(stGet('q.aspd') || '1', 10);
 if(_as >= 1 && _as <= 3) astage = _as;
 var abadgeT = 0;
@@ -650,7 +650,8 @@ function aTick(ts){
     var nm = ['', 'ببطء', 'متوسط', 'سريع'][astage] || '';
     aBadgeHold(nm + ' · تقليب بعد ' + toAr(Math.max(1, Math.ceil(ATURN[astage] - apgAcc))) + ' ث');
     if(apgAcc >= ATURN[astage]){
-      if(!aTurnFade()) return;
+      if(!aTurnFade()){ araf = 0; return; }
+      aBaseTop = inner.scrollTop; aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
       araf = requestAnimationFrame(aTick);
       return;
     }
@@ -658,23 +659,27 @@ function aTick(ts){
     apgAcc = 0;
     if(!contBlk && (inner.scrollHeight - inner.clientHeight - inner.scrollTop) < 700){ contAppend(); }
     if(contBlk && inner.scrollTop >= contBlk.el.offsetTop){
-      if(!contCross(inner)) return;
+      if(!contCross(inner)){ araf = requestAnimationFrame(aTick); return; }
+      aBaseTop = inner.scrollTop;
+      aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
       araf = requestAnimationFrame(aTick);
       return;
     }
     if(!contBlk && inner.scrollTop >= max - 1){ aStop('آخر صفحة'); return; }
     aBadgeHold((['', 'ببطء', 'متوسط', 'سريع'][astage] || '') + ' · بينزل');
-    aacc += ASPD[astage] * dt;
-    if(aacc >= 0.5){
-      var step = Math.floor(aacc); aacc -= step;
-      if(step > 0){ inner.scrollTop = Math.min(inner.scrollHeight - inner.clientHeight, inner.scrollTop + step); }
-    }
+    /* حركة على أساس الزمن — نفس السرعة بالظبط مهما كان أداء الجهاز */
+    var want = aBaseTop + ((now - aBaseT) / 1000) * ASPD[astage];
+    var lim = inner.scrollHeight - inner.clientHeight;
+    inner.scrollTop = want > lim ? lim : want;
   }
   araf = requestAnimationFrame(aTick);
 }
 function aStart(stage){
   astage = stage; stSet('q.aspd', stage);
   aacc = 0; alast = 0; apgAcc = 0;
+  var _inn = document.querySelector('.inner');
+  aBaseTop = _inn ? _inn.scrollTop : 0;
+  aBaseT = (window.performance && performance.now) ? performance.now() : Date.now();
   var t = document.getElementById('txt');
   if(t && !aHoldFs){ var cs = getComputedStyle(t); aHoldFs = { fs: cs.fontSize, lh: cs.lineHeight }; }
   if(!araf) araf = requestAnimationFrame(aTick);
