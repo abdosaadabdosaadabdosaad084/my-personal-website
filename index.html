@@ -1137,7 +1137,7 @@ body.mnew-open{overflow:hidden}
       </div>
       <button class="go" id="install-go">ثبّت التطبيق</button>
     </div>
-    <div id="ring-scene"><div id="ring"></div></div>
+    <div id="ring-stage"><div id="ring-center"><div id="ring"></div></div></div>
     <div class="ring-hint">اسحب بإيدك لتلف الكروت</div>
     <div class="hgrid hgrid-off">
       <div class="hcard" data-view="mushaf" data-surahs="1">
@@ -6871,9 +6871,10 @@ async function checkApkUpdate() {
 })();
 </script>
 <style id="ring-css">
-#ring-scene{perspective:900px;overflow:hidden;touch-action:pan-y;display:flex;align-items:center;justify-content:center;margin:0;padding:0}
-#ring{position:relative;transform-style:preserve-3d;margin:0 auto}
-.rcard{position:absolute;inset:0;border-radius:20px;
+#ring-stage{position:relative;width:100%;overflow:hidden;touch-action:pan-y}
+#ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:900px}
+#ring{position:relative;transform-style:preserve-3d}
+.rcard{position:absolute;border-radius:20px;
 background:linear-gradient(160deg,#1b2a4a,#0e1626);
 border:1px solid #c9a227;color:#fff;display:flex;flex-direction:column;
 align-items:center;justify-content:center;gap:10px;text-align:center;
@@ -6882,7 +6883,7 @@ padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rg
 .rcard span{color:#cbb26a;line-height:1.3}
 .rcard i{font-style:normal;line-height:1}
 .hgrid-off{display:none !important}
-.ring-hint{text-align:center;font-size:12px;color:#cbb26a;opacity:.75;margin:8px 0 6px}
+.ring-hint{text-align:center;font-size:12px;color:#cbb26a;opacity:.75;margin:6px 0 4px}
 </style>
 <script id="ring-js">
 (function(){
@@ -6914,27 +6915,28 @@ padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rg
     }catch(err){}
     return false;
   }
-  var ring=document.getElementById('ring'), scene=document.getElementById('ring-scene');
-  if(!ring||!scene) return;
+  var stage=document.getElementById('ring-stage'), ring=document.getElementById('ring');
+  if(!stage||!ring) return;
   var vw=window.innerWidth||390, vh=window.innerHeight||844;
-  var top=document.querySelector('.appbar'); var topH=top?top.offsetHeight:56;
+  var appbar=document.querySelector('.appbar');
+  var topH=appbar?appbar.getBoundingClientRect().height:56;
   var inst=document.getElementById('install-card');
-  var instH=(inst && !inst.hidden)?inst.offsetHeight+10:0;
-  var foot=document.querySelector('#view-home .hfoot');
-  var footH=foot?foot.offsetHeight+16:70;
-  var areaH=Math.max(280, vh-topH-instH-footH-30);
-  scene.style.height=areaH+'px';
-  var cardW=Math.round(Math.min(vw*0.50, areaH*0.52, 250));
-  var cardH=Math.round(cardW*1.26);
+  var instH=(inst && !inst.hidden)?(inst.offsetHeight+10):0;
+  var hint=document.querySelector('.ring-hint'), hintH=hint?hint.offsetHeight:18;
+  var foot=document.querySelector('#view-home .hfoot'), footH=foot?foot.offsetHeight:64;
+  stage.style.height=Math.max(240, Math.round(vh-topH-instH-hintH-footH-18))+'px';
+  var cardW=Math.round(vw*0.56), cardH=Math.round(cardW*1.27), R=Math.round(cardW*1.15);
   ring.style.width=cardW+'px'; ring.style.height=cardH+'px';
-  var R=Math.round(Math.min(vw*0.78, cardW*1.65));
   var N=items.length;
-  var fsB=Math.round(cardW*0.125), fsS=Math.round(cardW*0.078), fsI=Math.round(cardW*0.24);
+  var fsB=Math.round(cardW*0.128), fsS=Math.round(cardW*0.082), fsI=Math.round(cardW*0.245);
   items.forEach(function(it,i){
     var d=document.createElement('div');
     d.className='rcard';
-    d.innerHTML='<i style="font-size:'+fsI+'px">'+it[0]+'</i><b style="font-size:'+fsB+'px">'+it[1]+'</b><span style="font-size:'+fsS+'px">'+it[2]+'</span>';
+    d.style.width=cardW+'px'; d.style.height=cardH+'px';
+    d.style.left='50%'; d.style.top='50%';
+    d.style.marginLeft=(-cardW/2)+'px'; d.style.marginTop=(-cardH/2)+'px';
     d.style.transform='rotateY('+(i*360/N)+'deg) translateZ('+R+'px)';
+    d.innerHTML='<i style="font-size:'+fsI+'px">'+it[0]+'</i><b style="font-size:'+fsB+'px">'+it[1]+'</b><span style="font-size:'+fsS+'px">'+it[2]+'</span>';
     d.onclick=function(){ if(!moved) go(i); };
     ring.appendChild(d);
   });
@@ -6945,7 +6947,7 @@ padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rg
     if(!drag){ t+=0.006; ang=Math.sin(t)*11; draw(); }
     requestAnimationFrame(loop);
   })();
-  scene.addEventListener('pointerdown',function(e){ drag=true; moved=false; x0=e.clientX; });
+  stage.addEventListener('pointerdown',function(e){ drag=true; moved=false; x0=e.clientX; });
   window.addEventListener('pointermove',function(e){
     if(!drag) return;
     var dx=e.clientX-x0;
