@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المصحف الشريف</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#111;--paper:#fff;--ink:#000;--line:#ddd;--title:#f7f7f7;--juz:#e8e2d4;--red:#c40000}
+body.night{--bg:#000;--paper:#121212;--ink:#f2ead8;--line:#333;--title:#1d1d1d;--juz:#242018;--red:#ff4d4d}
+body{margin:0;background:var(--bg);font-family:serif;display:flex;justify-content:center}
+.phone{width:min(100vw,480px);height:100dvh;background:var(--paper);color:var(--ink);border:6px solid #000;border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:19px;border-bottom:1px solid var(--line)}
+#page{flex:1;overflow-y:auto;padding:18px 22px;font-size:34px;line-height:2.15;text-align:justify}
+#page.juz-start{background:var(--juz)}
+.surah-title{text-align:center;font-size:28px;border:2px solid var(--ink);border-radius:12px;margin:14px 30px;background:var(--title)}
+.basmala{text-align:center;margin:8px}
+.ayah-num{font-size:19px;border:1px solid var(--ink);border-radius:50%;padding:0 6px;white-space:nowrap}
+.red{color:var(--red);font-weight:bold}
+footer{text-align:center;padding:6px}
+.nav{position:absolute;bottom:42px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}
+.nav button{pointer-events:auto;width:52px;height:52px;border-radius:50%;border:0;background:#000;color:#fff;font-size:26px}
+#indexBtn{position:absolute;top:86px;left:14px;z-index:5;background:#000;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-size:18px}
+.tools{position:absolute;top:86px;right:14px;z-index:5;display:flex;gap:6px}
+.tools button{background:#000;color:#fff;border:0;border-radius:999px;padding:12px 14px;font-size:18px}
+#index{position:absolute;inset:70px 18px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:22px;z-index:6;display:none;overflow:auto;padding:14px}
+#index.open{display:block}#index button{display:block;width:100%;text-align:right;background:var(--paper);color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:13px;font-size:22px}
+#badge{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#000;color:#fff;padding:16px 28px;border-radius:16px;font-size:26px;z-index:9;opacity:0;transition:.3s}
+#badge.show{opacity:1}
+</style></head><body>
+<div class="phone">
+<button id="indexBtn">☰ الفهرس</button>
+<div class="tools"><button onclick="fontSize(2)">+</button><button onclick="fontSize(-2)">−</button><button id="modeBtn" onclick="toggleMode()">🌙</button></div>
+<div id="index"></div><div id="badge"></div>
+<header><span id="juz"></span><span id="surahName"></span></header>
+<main id="page">جارٍ التحميل...</main>
+<div class="nav"><button onclick="go(page+1)">‹</button><button onclick="go(page-1)">›</button></div>
+<footer><input id="goto" type="number" min="1" max="604" onchange="go(+this.value)" style="width:70px;text-align:center"> / ٦٠٤ صفحة <span id="num"></span></footer>
+</div>
+<script>
+let page=+localStorage.getItem('page')||1,lastQ=null;
+let fs=+localStorage.getItem('fontSize')||34;
+const pageEl=document.getElementById('page');
+function applyFont(){pageEl.style.fontSize=fs+'px';localStorage.setItem('fontSize',fs)}
+function fontSize(d){fs=Math.min(52,Math.max(24,fs+d));applyFont()}
+function toggleMode(){document.body.classList.toggle('night');let n=document.body.classList.contains('night');localStorage.setItem('night',n?'1':'0');modeBtn.textContent=n?'☀️':'🌙'}
+if(localStorage.getItem('night')==='1'){document.body.classList.add('night');modeBtn.textContent='☀️'}
+applyFont();
+const surahPages=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,331,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,592,593,594,595,595,596,597,597,598,598,599,599,600,600,601,601,602,602,602,603,603,603,604,604,604,604,604,604,604,604,604];
+const juzPages=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const names="الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس".split(' ').map(x=>x.replace('_',' '));
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function badge(t){let b=document.getElementById('badge');b.textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2000)}
+/* الله ورب وضمائرهم بس، مش الرحمن والرحيم، ومش الربا وأرباب */
+function red(t){
+  const d='[\\u064B-\\u0652\\u0670]*';
+  const allah='(?:[وفب]?(?:ٱللَّه|اللَّه|لِلَّه|تَٱللَّه|ٱللَّهُمَّ|اللَّهُمَّ)'+d+')';
+  const rabb='(?:[وفب]?رَبّ'+d+'(?:هِمْ|هُمْ|هِنَّ|هُنَّ|كُمْ|كُنَّ|كُمَا|هُمَا|نَا|هَا|هِ|هُ|كَ|كِ|ي)?'+d+')';
+  const re=new RegExp('(^|\\s)('+allah+'|'+rabb+')(?=\\s|$)','g');
+  return t.replace(re,'$1<span class="red">$2</span>');
+}
+async function go(p){page=Math.min(604,Math.max(1,p));localStorage.setItem('page',page);
+let el=pageEl;el.innerHTML='جارٍ التحميل...';
+try{
+let v=null,cached=localStorage.getItem('quran_page_'+page);
+if(cached){v=JSON.parse(cached)}
+else{
+let r=await fetch(`https://api.quran.com/api/v4/verses/by_page/${page}?fields=text_uthmani,juz_number,rub_el_hizb_number&per_page=50`);
+v=(await r.json()).verses;
+try{localStorage.setItem('quran_page_'+page,JSON.stringify(v))}catch(e){}
+}
+let f=v[0];
+num.textContent=ar(page);goto.value=page;juz.textContent='الجزء '+ar(f.juz_number);
+surahName.textContent='سورة '+names[+f.verse_key.split(':')[0]-1];
+el.className=juzPages.includes(page)?'juz-start':'';
+if(juzPages.includes(page)&&page>1)badge('بداية الجزء '+ar(f.juz_number));
+if(lastQ!==null&&f.rub_el_hizb_number!==lastQ)badge(f.rub_el_hizb_number%4===1?'انتهاء نصف الجزء':'انتهاء الربع');
+lastQ=f.rub_el_hizb_number;
+let h='',cur=0;
+for(let a of v){let[sn,vn]=a.verse_key.split(':').map(Number);
+if(sn!==cur){cur=sn;if(vn===1){h+=`<div class="surah-title">سورة ${names[sn-1]}</div>`;if(sn!==1&&sn!==9)h+='<div class="basmala">'+red('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')+'</div>'}}
+h+=red(a.text_uthmani)+` <span class="ayah-num">${ar(vn)}</span> `}
+el.innerHTML=h;el.scrollTop=0;
+}catch(e){el.innerHTML='مفيش تحميل، اتأكد من النت <button onclick="go(page)">حاول تاني</button>'}}
+index.innerHTML=names.map((x,i)=>`<button onclick="index.classList.remove('open');go(${surahPages[i]})">${ar(i+1)} - سورة ${x}</button>`).join('');
+indexBtn.onclick=()=>index.classList.toggle('open');
+let x0=0;addEventListener('touchstart',e=>x0=e.touches[0].clientX);
+addEventListener('touchend',e=>{let d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>70)go(page+(d>0?1:-1))});
+go(page);
+</script></body></html>
