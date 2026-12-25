@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>القرآن الكريم</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:#f3ead3;color:#222;overflow:hidden}
+body.night{background:#000;color:#eee}
+#bar{position:fixed;top:0;right:0;left:0;height:52px;background:#14532d;color:#fff;display:flex;align-items:center;gap:4px;padding:0 8px;z-index:10}
+#bar button{background:none;border:0;color:#fff;font-size:20px;padding:8px;cursor:pointer}
+#title{flex:1;text-align:center;font-size:16px}
+#wrap{position:fixed;inset:52px 0 0;display:flex;align-items:center;justify-content:center}
+#page{max-width:100%;max-height:100%;object-fit:contain}
+body.night #page{filter:invert(1) hue-rotate(180deg)}
+#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
+.panel{position:fixed;inset:52px 0 0;background:#fffdf5;z-index:20;overflow:auto;display:none;padding:12px}
+body.night .panel{background:#111}
+.panel.open{display:block}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid #14532d;background:none;border-radius:8px;font-size:16px;color:inherit}
+.tabs button.on{background:#14532d;color:#fff}
+.row{display:flex;justify-content:space-between;padding:13px 8px;border-bottom:1px solid #ddd;cursor:pointer;font-size:17px}
+input{width:100%;padding:12px;font-size:17px;border:1px solid #aaa;border-radius:8px;margin-bottom:10px;background:inherit;color:inherit}
+.big{width:100%;padding:13px;background:#14532d;color:#fff;border:0;border-radius:8px;font-size:17px;margin:6px 0}
+#toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:50}
+.ayah{padding:12px 4px;border-bottom:1px solid #ddd;line-height:2;font-size:18px;cursor:pointer}
+small{color:#888}
+</style>
+</head>
+<body>
+<div id="bar">
+<button onclick="toggle('index')">☰</button>
+<button onclick="toggle('searchP')">🔍</button>
+<div id="title"></div>
+<button onclick="bookmark()">🔖</button>
+<button onclick="toggle('setP')">⚙️</button>
+</div>
+
+<div id="wrap"><img id="page" alt=""></div>
+<div id="dim"></div>
+
+<div class="panel" id="index">
+<div class="tabs">
+<button id="tS" class="on" onclick="tab('s')">السور</button>
+<button id="tJ" onclick="tab('j')">الأجزاء</button>
+<button id="tH" onclick="tab('h')">الأحزاب</button>
+</div>
+<input id="go" type="number" min="1" max="604" placeholder="اذهب إلى صفحة...">
+<button class="big" onclick="gotoPage()">انتقال</button>
+<button class="big" onclick="goBookmark()">العلامة المرجعية</button>
+<div id="list"></div>
+</div>
+
+<div class="panel" id="searchP">
+<input id="q" placeholder="ابحث في القرآن...">
+<button class="big" onclick="search()">بحث</button>
+<div id="results"></div>
+</div>
+
+<div class="panel" id="setP">
+<button class="big" onclick="night()">الوضع الليلي / النهاري</button>
+<p style="margin:14px 0 6px">الإضاءة</p>
+<input type="range" min="0" max="70" value="0" oninput="dim(this.value)">
+<button class="big" onclick="keepOn()">إبقاء الشاشة مضيئة</button>
+<button class="big" onclick="show('dua')">دعاء ختم القرآن</button>
+<div id="dua" style="display:none;line-height:2.1;font-size:18px;padding:12px 4px">
+اللهم ارحمني بالقرآن، واجعله لي إماما ونورا وهدى ورحمة. اللهم ذكرني منه ما نسيت، وعلمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار، واجعله لي حجة يا رب العالمين.
+</div>
+</div>
+
+<div class="panel" id="tafsirP"><div id="tafsir"></div></div>
+<div id="toast"></div>
+
+<script>
+let page=+localStorage.getItem('lastPage')||1;
+let chapters=JSON.parse(localStorage.getItem('chapters')||'[]');
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(3,'0');
+
+function showPage(n){
+ page=Math.min(604,Math.max(1,n));
+ localStorage.setItem('lastPage',page);
+ const img=$('page');
+ img.onerror=()=>{img.onerror=null;img.src=`https://android.quran.com/data/width_1260/page${pad(page)}.png`};
+ img.src=`pages/page${pad(page)}.png`;
+ $('title').textContent='صفحة '+page;
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+}
+function toggle(id){const p=$(id);const was=p.classList.contains('open');
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('open'));
+ if(!was)p.classList.add('open');}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',1800)}
+function bookmark(){localStorage.setItem('bookmark',page);toast('تم حفظ العلامة في صفحة '+page)}
+function goBookmark(){showPage(+localStorage.getItem('bookmark')||1)}
+function gotoPage(){showPage(+$('go').value||1)}
+function night(){document.body.classList.toggle('night');
+ localStorage.setItem('night',document.body.classList.contains('night')?1:0)}
+function dim(v){$('dim').style.opacity=v/100}
+let wake=null;
+async function keepOn(){try{wake=await navigator.wakeLock.request('screen');toast('الشاشة هتفضل منورة')}
+ catch(e){toast('مش متاحة على الجهاز ده')}}
+function show(id){$(id).style.display='block'}
+
+// تقليب باللمس والسحب
+let x0=null;
+addEventListener('touchstart',e=>x0=e.touches[0].clientX);
+addEventListener('touchend',e=>{if(x0===null)return;
+ const dx=e.changedTouches[0].clientX-x0;
+ if(Math.abs(dx)>60)showPage(page+(dx>0?1:-1)); // سحب يمين = الصفحة اللي بعدها
+ else if(Math.abs(dx)<10 && e.target.id==='page'){
+   showPage(page+(e.changedTouches[0].clientX<innerWidth/2?1:-1));}
+ x0=null;});
+
+// الفهرس
+async function loadChapters(){
+ if(chapters.length)return;
+ const r=await fetch('https://api.quran.com/api/v4/chapters?language=ar');
+ chapters=(await r.json()).chapters;
+ localStorage.setItem('chapters',JSON.stringify(chapters));
+}
+const juzPages=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+async function tab(t){
+ ['tS','tJ','tH'].forEach(i=>$(i).classList.remove('on'));
+ $({s:'tS',j:'tJ',h:'tH'}[t]).classList.add('on');
+ await loadChapters();
+ if(t==='s')$('list').innerHTML=chapters.map(c=>
+  `<div class="row" onclick="showPage(${c.pages[0]})"><span>${c.id}. ${c.name_arabic}</span><span>${c.pages[0]}</span></div>`).join('');
+ if(t==='j')$('list').innerHTML=juzPages.map((p,i)=>
+  `<div class="row" onclick="showPage(${p})"><span>الجزء ${i+1}</span><span>${p}</span></div>`).join('');
+ if(t==='h')$('list').innerHTML=Array.from({length:60},(_,i)=>{
+   const p=juzPages[Math.floor(i/2)]+(i%2?10:0);
+   return `<div class="row" onclick="showPage(${Math.min(604,p)})"><span>الحزب ${i+1}</span><span>${Math.min(604,p)}</span></div>`}).join('');
+}
+
+// البحث والتفسير
+async function search(){
+ const q=$('q').value.trim();if(!q)return;
+ $('results').innerHTML='جاري البحث...';
+ const r=await fetch('https://api.quran.com/api/v4/search?q='+encodeURIComponent(q)+'&size=30&language=ar');
+ const d=await r.json();
+ $('results').innerHTML=(d.search.results||[]).map(v=>
+  `<div class="ayah" onclick="tafsir('${v.verse_key}')">${v.text}<br><small>${v.verse_key}، دوس للتفسير</small></div>`).join('')
+  ||'لا توجد نتائج';
+}
+async function tafsir(key){
+ toggle('tafsirP');$('tafsir').innerHTML='جاري التحميل...';
+ const r=await fetch(`https://api.quran.com/api/v4/verses/by_key/${key}?tafsirs=16&fields=text_uthmani`);
+ const v=(await r.json()).verse;
+ $('tafsir').innerHTML=`<div class="ayah">${v.text_uthmani}<br><small>${key}</small></div>
+ <div class="ayah"><b>التفسير الميسر</b><br>${v.tafsirs?.[0]?.text||'غير متاح'}</div>`;
+}
+
+if(localStorage.getItem('night')==='1')document.body.classList.add('night');
+showPage(page);tab('s');
+</script>
+</body>
+</html>
