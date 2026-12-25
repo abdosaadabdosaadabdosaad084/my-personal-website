@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v355">
+<meta name="app-ver" content="v356">
 <meta name="apk-ver" content="9.1">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -1098,15 +1098,6 @@ nav button.on{color:var(--green)}
 .mpick-ic{font-size:26px;line-height:1}
 .mpick-t{font-size:var(--fs-5);font-weight:700;color:#ffe4a4}
 .mpick-s{font-size:var(--fs-2);line-height:1.55;opacity:.88}
-#mnew{position:fixed;inset:0;z-index:80;background:#0b1020;display:flex;flex-direction:column}
-#mnew[hidden]{display:none}
-#mnew .mnew-bar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;
-  padding:0 10px;background:var(--bg-2);border-bottom:1px solid var(--border)}
-#mnew .mnew-bar button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--border);
-  background:var(--panel);color:var(--gold);font-weight:700;font-size:13px}
-#mnew .mnew-bar span{font-size:14px;font-weight:700;color:var(--gold)}
-#mnew iframe{flex:1;width:100%;border:0;background:#111}
-body.mnew-open{overflow:hidden}
 </style>
 
 </head>
@@ -1131,10 +1122,6 @@ body.mnew-open{overflow:hidden}
 </header>
 
 <main>
-<div id="mnew" hidden>
-  <div class="mnew-bar"><button id="mnew-back">رجوع</button><span>المصحف الجديد</span></div>
-  <iframe id="mnew-frame" title="المصحف الجديد"></iframe>
-</div>
   <!-- ======== المصحف ======== -->
   <section class="view active" id="view-home">
     <div class="install" id="install-card" hidden>
@@ -1211,11 +1198,6 @@ body.mnew-open{overflow:hidden}
         <span class="mpick-ic">📖</span>
         <span class="mpick-t">المصحف الملوّن</span>
         <span class="mpick-s">٦٠٤ صفحة — مصحف المدينة بالتصميم اللي بنستخدمه</span>
-      </button>
-      <button class="mpick-card" id="mpick-new">
-        <span class="mpick-ic">📄</span>
-        <span class="mpick-t">المصحف الجديد</span>
-        <span class="mpick-s">النسخة البيضاء — بتفتح جوه التطبيق وبتشتغل من غير نت</span>
       </button>
     </div>
   </section>
@@ -6823,16 +6805,8 @@ async function checkApkUpdate() {
 
 <script>
 (function(){
-  var pc=document.getElementById('mpick-colored'), pn=document.getElementById('mpick-new');
-  var box=document.getElementById('mnew'), fr=document.getElementById('mnew-frame');
+  var pc=document.getElementById('mpick-colored');
   if(pc) pc.onclick=function(){ location.hash='#/mimg'; };
-  function openBox(){ try{ if(!fr.getAttribute('src')) fr.setAttribute('src','./mushaf-new.html'); }catch(e){} box.hidden=false; document.body.classList.add('mnew-open'); }
-  function closeBox(){ box.hidden=true; document.body.classList.remove('mnew-open'); }
-  if(pn) pn.onclick=openBox;
-  var bk=document.getElementById('mnew-back');
-  if(bk) bk.onclick=closeBox;
-  window.addEventListener('message', function(e){ if(e && e.data==='mnew-close') closeBox(); });
-  window.addEventListener('hashchange', function(){ if(box && !box.hidden) closeBox(); });
 })();
 </script>
 </body>
