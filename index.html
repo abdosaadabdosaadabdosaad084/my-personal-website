@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v364">
+<meta name="app-ver" content="v366">
 <meta name="apk-ver" content="11.11">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -6849,6 +6849,8 @@ async function checkApkUpdate() {
     if(!open && box.hidden) return;
     open=false; box.hidden=true; document.body.classList.remove('mnew-open');
     if(!fromPop){ try{ if(history.state && history.state.mnew) history.back(); }catch(e){} }
+    /* نفكّل الإطار بعد ما يقفل: صور صفحات المصحف بتاخد ذاكرة كبيرة، ولما نرجعه بيقرا آخر صفحة من التخزين */
+    try{ setTimeout(function(){ try{ if(box.hidden && fr){ fr.src='about:blank'; } }catch(e){} }, 800); }catch(e){}
   }
   window.homeMushafOpen = openBox;
   window.__mnewOpen = function(){ return !!(box && !box.hidden); };
@@ -7011,6 +7013,7 @@ async function checkApkUpdate() {
     for(var j=0;j<dots.children.length;j++) dots.children[j].className=(j===act?'on':'');
   }
   (function tick(){
+    if(document.hidden){ requestAnimationFrame(tick); return; }
     if(!dragging && Math.abs(target-pos)>0.0005){ pos+=(target-pos)*0.2; }
     else if(!dragging){ pos=target; }
     render();
@@ -7066,12 +7069,42 @@ async function checkApkUpdate() {
   layout();
   try{
     var _sv=window.showView;
-    window.showView=function(v){ var r=_sv.apply(window,arguments); if(v==='home'){ try{ layout(); head(); }catch(e){} } return r; };
+    window.showView=function(v){
+      var r=_sv.apply(window,arguments);
+      try{ if(v==='home'){ layout(); head(); } }catch(e){}
+      /* الحديث بياخد ذاكرة كبيرة (ملفين JSON) — نفضّيها أول ما نسيب الشاشة */
+      try{ if(v!=='hadith' && typeof hadithMem!=='undefined' && hadithMem){ hadithMem.books=null; hadithMem.list=null; hadithMem.shown=60; } }catch(e){}
+      return r;
+    };
   }catch(e){}
   window.addEventListener('resize',function(){ try{ layout(); }catch(e){} });
 })();
 </script>
 
+<div id="jserr" hidden><b>حصل خطأ في الصفحة</b><span id="jserr-t"></span><button type="button" id="jserr-x">×</button></div>
+<style>#jserr{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#3a1414;color:#ffd9d9;border:1px solid #ff8080;border-radius:12px;padding:10px 36px 10px 12px;font-size:12px;line-height:1.5;direction:rtl}
+#jserr b{display:block;font-size:13px;margin-bottom:4px}#jserr span{word-break:break-word;opacity:.9}
+#jserr button{position:absolute;left:6px;top:6px;background:none;border:0;color:#ffd9d9;font-size:20px;line-height:1}</style>
+<script id="jserr-js">
+(function(){
+  function show(msg){
+    try{
+      var b=document.getElementById('jserr'); if(!b) return;
+      document.getElementById('jserr-t').textContent=String(msg||'').slice(0,300);
+      b.hidden=false;
+      try{ localStorage.setItem('q.lasterr', new Date().toISOString()+' | '+String(msg||'').slice(0,300)); }catch(e){}
+    }catch(e){}
+  }
+  window.addEventListener('error', function(e){
+    try{ show((e && e.message ? e.message : 'error') + (e && e.filename ? ' @'+String(e.filename).split('/').pop()+':'+e.lineno : '')); }catch(x){}
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    try{ var r=e && e.reason; show('promise: '+((r && (r.message||r))||'?')); }catch(x){}
+  });
+  var x=document.getElementById('jserr-x');
+  if(x) x.onclick=function(){ document.getElementById('jserr').hidden=true; };
+})();
+</script>
 </body>
 
                                                                                                                                                                                                                </html>
