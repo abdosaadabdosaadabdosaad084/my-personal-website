@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v363">
+<meta name="app-ver" content="v364">
 <meta name="apk-ver" content="11.11">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -1137,7 +1137,9 @@ body.mnew-open{overflow:hidden}
       </div>
       <button class="go" id="install-go">ثبّت التطبيق</button>
     </div>
-    <div class="hgrid">
+    <div id="ring-scene"><div id="ring"></div></div>
+    <div class="ring-hint">اسحب بإيدك لتلف الكروت</div>
+    <div class="hgrid hgrid-off">
       <div class="hcard" data-view="mushaf" data-surahs="1">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a8.6 8.6 0 0 1 0 12"/></svg></span>
         <span class="ht">القرآن الكريم — صوت وقراءة</span>
@@ -6868,7 +6870,82 @@ async function checkApkUpdate() {
   };
 })();
 </script>
+<style id="ring-css">
+#ring-scene{height:340px;perspective:900px;overflow:hidden;touch-action:pan-y;margin:2px 0 0}
+#ring{position:relative;width:150px;height:190px;margin:64px auto;transform-style:preserve-3d}
+.rcard{position:absolute;inset:0;border-radius:18px;
+background:linear-gradient(160deg,#1b2a4a,#0e1626);
+border:1px solid #c9a227;color:#fff;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:8px;text-align:center;
+padding:10px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.rcard b{font-size:17px;font-weight:800;line-height:1.25}
+.rcard span{font-size:12px;color:#cbb26a;line-height:1.3}
+.rcard i{font-size:34px;font-style:normal}
+.hgrid-off{display:none !important}
+.ring-hint{text-align:center;font-size:12px;color:#cbb26a;opacity:.75;margin:-6px 0 10px}
+</style>
+<script id="ring-js">
+(function(){
+  var items=[
+    ['📖','القرآن الكريم','صوت وقراءة'],
+    ['🕌','المصحف','604 صفحة'],
+    ['▶️','ابدأ القراءة','من الفاتحة'],
+    ['📚','التفسير','الميسر والشعراوي'],
+    ['🎙️','التجويد','أحكام التلاوة'],
+    ['🌙','السيرة','النبوية'],
+    ['📜','الأحاديث','النبوية'],
+    ['🌍','قرآن مترجم','بلغات العالم'],
+    ['🕋','مواقيت الصلاة',''],
+    ['⚙️','الإعدادات','الخط والصوت']
+  ];
+  function click(sel){ var el=document.querySelector(sel); if(el){ el.click(); return true; } return false; }
+  function go(i){
+    try{
+      if(i===0) return click('#view-home .hcard[data-view="mushaf"]');
+      if(i===1) return click('#home-mushaf');
+      if(i===2){ if(typeof navigate==='function'){ navigate('#/surah/1'); return true; } }
+      if(i===3) return click('#view-home .hcard[data-view="tafsir"]');
+      if(i===4) return click('#view-home .hcard[data-view="tajweed"]');
+      if(i===5) return click('#view-home .hcard[data-view="seerah"]');
+      if(i===6) return click('#view-home .hcard[data-view="hadith"]');
+      if(i===7) return click('#home-en');
+      if(i===8) return click('#view-home .hcard[data-view="prayer"]');
+      if(i===9) return click('#view-home .hcard[data-view="settings"]');
+    }catch(err){}
+    return false;
+  }
+  var ring=document.getElementById('ring');
+  if(!ring) return;
+  var N=items.length, R=Math.min(260, Math.round((window.innerWidth||390)*0.6));
+  items.forEach(function(it,i){
+    var d=document.createElement('div');
+    d.className='rcard';
+    d.innerHTML='<i>'+it[0]+'</i><b>'+it[1]+'</b><span>'+it[2]+'</span>';
+    d.style.transform='rotateY('+(i*360/N)+'deg) translateZ('+R+'px)';
+    d.onclick=function(){ if(!moved) go(i); };
+    ring.appendChild(d);
+  });
+  var ang=0,t=0,drag=false,x0=0,moved=false;
+  function draw(){ ring.style.transform='rotateY('+ang+'deg)'; }
+  (function loop(){
+    if(!drag){ t+=0.008; ang=Math.sin(t)*45; draw(); }
+    requestAnimationFrame(loop);
+  })();
+  var sc=document.getElementById('ring-scene');
+  if(sc){
+    sc.addEventListener('pointerdown',function(e){ drag=true; moved=false; x0=e.clientX; });
+    window.addEventListener('pointermove',function(e){
+      if(!drag) return;
+      var dx=e.clientX-x0;
+      if(Math.abs(dx)>4) moved=true;
+      ang+=dx*0.35; x0=e.clientX; draw();
+    });
+    window.addEventListener('pointerup',function(){ drag=false; });
+  }
+})();
+</script>
 </body>
+
                                                                                                                                                                                                                </html>
 
 
