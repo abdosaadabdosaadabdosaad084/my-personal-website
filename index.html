@@ -1137,8 +1137,15 @@ body.mnew-open{overflow:hidden}
       </div>
       <button class="go" id="install-go">ثبّت التطبيق</button>
     </div>
-    <div id="ring-stage"><div id="ring-center"><div id="ring"></div></div></div>
-    <div class="ring-hint">اسحب بإيدك لتلف الكروت</div>
+    <div id="car-wrap">
+      <div id="car-head">
+        <div class="ch-chip"><span class="nm" id="ch-pname">الصلاة القادمة</span><b id="ch-ptime">--:--</b></div>
+        <div class="ch-r"><div class="ch-salam">السلام عليكم ورحمة الله</div><div class="ch-date" id="ch-date"></div></div>
+      </div>
+      <div id="car-stage"><div id="car-track"></div></div>
+      <div id="car-dots"></div>
+      <div class="car-hint">اسحب لاستكشاف المزيد <span class="chev">⌄</span></div>
+    </div>
     <div class="hgrid hgrid-off">
       <div class="hcard" data-view="mushaf" data-surahs="1">
         <span class="hic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a8.6 8.6 0 0 1 0 12"/></svg></span>
@@ -6870,34 +6877,60 @@ async function checkApkUpdate() {
   };
 })();
 </script>
-<style id="ring-css">
-#ring-stage{position:relative;width:100%;overflow:hidden;touch-action:pan-y}
-#ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:900px}
-#ring{position:relative;transform-style:preserve-3d}
-.rcard{position:absolute;border-radius:20px;
-background:linear-gradient(160deg,#1b2a4a,#0e1626);
-border:1px solid #c9a227;color:#fff;display:flex;flex-direction:column;
-align-items:center;justify-content:center;gap:10px;text-align:center;
-padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-.rcard b{font-weight:800;line-height:1.25}
-.rcard span{color:#cbb26a;line-height:1.3}
-.rcard i{font-style:normal;line-height:1}
+
+
+<style id="car-css">
+#car-wrap{position:relative;width:100%}
+#car-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 4px 6px}
+#car-head .ch-r{text-align:right;flex:1;min-width:0}
+#car-head .ch-salam{font-size:15px;font-weight:800;color:#f3e3b3;line-height:1.3}
+#car-head .ch-date{font-size:12px;color:#cbb26a;margin-top:2px}
+#car-head .ch-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid rgba(201,162,39,.55);border-radius:12px;padding:6px 10px;background:rgba(20,28,48,.7);
+  min-width:82px;flex:none}
+#car-head .ch-chip .nm{font-size:11px;color:#cbb26a}
+#car-head .ch-chip b{font-size:16px;color:#f7e7b6;font-weight:800;letter-spacing:.5px}
+#car-stage{position:relative;width:100%;overflow:hidden;touch-action:pan-y}
+#car-stage::before{content:'';position:absolute;left:50%;top:46%;width:150%;height:120%;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(201,162,39,.16),rgba(201,162,39,.05) 45%,transparent 70%)}
+#car-track{position:absolute;inset:0}
+.carcard{position:absolute;left:50%;top:50%;border-radius:22px;
+  background:linear-gradient(165deg,#16233d,#0c1424 65%,#101a2e);
+  border:1px solid rgba(201,162,39,.85);
+  box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(201,162,39,.12);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;padding:16px 12px;cursor:pointer;will-change:transform,opacity;
+  transition:box-shadow .25s ease,border-color .25s ease}
+.carcard::after{content:'';position:absolute;inset:7px;border-radius:16px;
+  border:1px solid rgba(201,162,39,.30);pointer-events:none}
+.carcard .ci{font-size:44px;line-height:1}
+.carcard .ct{font-size:22px;font-weight:800;color:#f0d48a;line-height:1.25;letter-spacing:.2px}
+.carcard .cs{font-size:13px;color:#cbb26a;line-height:1.35}
+.carcard .cbtn{margin-top:6px;background:linear-gradient(180deg,#e8c778,#c9a227);color:#1a1206;
+  border:0;border-radius:999px;padding:8px 20px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer}
+.carcard.is-center{border-color:#f0d48a;box-shadow:0 16px 38px rgba(0,0,0,.6),0 0 26px rgba(201,162,39,.35),inset 0 0 0 1px rgba(240,212,138,.25)}
+#car-dots{display:flex;align-items:center;justify-content:center;gap:6px;height:20px;margin-top:6px}
+#car-dots i{width:6px;height:6px;border-radius:50%;background:rgba(201,162,39,.35);display:block;transition:all .2s}
+#car-dots i.on{width:16px;border-radius:3px;background:#e8c778}
+.car-hint{display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12px;color:#cbb26a;opacity:.85;margin:6px 0 2px}
+.car-hint .chev{font-size:13px;transform:translateY(-1px)}
 .hgrid-off{display:none !important}
-.ring-hint{text-align:center;font-size:12px;color:#cbb26a;opacity:.75;margin:6px 0 4px}
 </style>
-<script id="ring-js">
+<script id="car-js">
 (function(){
   var items=[
-    ['📖','القرآن الكريم','صوت وقراءة'],
-    ['🕌','المصحف','604 صفحة'],
-    ['▶️','ابدأ القراءة','من الفاتحة'],
-    ['📚','التفسير','الميسر والشعراوي'],
-    ['🎙️','التجويد','أحكام التلاوة'],
-    ['🌙','السيرة','النبوية'],
-    ['📜','الأحاديث','النبوية'],
-    ['🌍','قرآن مترجم','بلغات العالم'],
-    ['🕋','مواقيت الصلاة',''],
-    ['⚙️','الإعدادات','الخط والصوت']
+    ['📖','القرآن الكريم','صوت وقراءة','استمع الآن'],
+    ['🕌','المصحف','604 صفحة','اقرأ الآن'],
+    ['▶️','ابدأ القراءة','من الفاتحة','ابدأ'],
+    ['📚','التفسير','الميسر والشعراوي','التفسير'],
+    ['🎙️','التجويد','أحكام التلاوة','تعلّم'],
+    ['🌙','السيرة','النبوية','السيرة'],
+    ['📜','الأحاديث','النبوية','الأحاديث'],
+    ['🌍','قرآن مترجم','بلغات العالم','اقرأ'],
+    ['🕋','مواقيت الصلاة','','المواقيت'],
+    ['⚙️','الإعدادات','الخط والصوت','الإعدادات']
   ];
   function click(sel){ var el=document.querySelector(sel); if(el){ el.click(); return true; } return false; }
   function go(i){
@@ -6915,54 +6948,130 @@ padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rg
     }catch(err){}
     return false;
   }
-  var stage=document.getElementById('ring-stage'), ring=document.getElementById('ring');
-  if(!stage||!ring) return;
+  var wrap=document.getElementById('car-wrap'), stage=document.getElementById('car-stage'),
+      track=document.getElementById('car-track'), dots=document.getElementById('car-dots');
+  if(!wrap||!stage||!track) return;
+  var N=items.length, cardW=0, cardH=0, step=0;
+
   function layout(){
     var vw=window.innerWidth||390, vh=window.innerHeight||844;
     var appbar=document.querySelector('.appbar');
     var topH=(appbar&&appbar.getBoundingClientRect().height)||56;
     var inst=document.getElementById('install-card');
-    var instH=(inst && !inst.hidden && inst.offsetHeight)?(inst.offsetHeight+10):82;
-    var hint=document.querySelector('.ring-hint'), hintH=(hint&&hint.offsetHeight)||18;
+    var instH=(inst&&!inst.hidden&&inst.offsetHeight)?(inst.offsetHeight+10):82;
+    var head=document.getElementById('car-head'), headH=(head&&head.offsetHeight)||64;
+    var hint=document.querySelector('.car-hint'), hintH=(hint&&hint.offsetHeight)||26;
     var foot=document.querySelector('#view-home .hfoot'), footH=(foot&&foot.offsetHeight)||64;
-    stage.style.height=Math.max(240, Math.round(vh-topH-instH-hintH-footH-18))+'px';
+    var dotsH=26;
+    var stageH=Math.max(300, Math.round(vh-topH-instH-headH-hintH-footH-dotsH-10));
+    stage.style.height=stageH+'px';
+    cardW=Math.round(Math.min(vw*0.62, 300));
+    cardH=Math.round(Math.min(cardW*1.62, stageH-18));
+    step=Math.round(cardW*0.80);
+    for(var i=0;i<cards.length;i++){
+      cards[i].style.width=cardW+'px'; cards[i].style.height=cardH+'px';
+      cards[i].style.marginLeft=(-cardW/2)+'px'; cards[i].style.marginTop=(-cardH/2)+'px';
+    }
+    render();
   }
-  layout();
-  try{ var _sv=window.showView; window.showView=function(v){ var r=_sv.apply(window,arguments); if(v==='home'){ try{ layout(); }catch(e){} } return r; }; }catch(e){}
-  window.addEventListener('resize',function(){ try{ layout(); }catch(e){} });
-  var vw=window.innerWidth||390;
-  var cardW=Math.round(vw*0.56), cardH=Math.round(cardW*1.27), R=Math.round(cardW*1.15);
-  ring.style.width=cardW+'px'; ring.style.height=cardH+'px';
-  var N=items.length;
-  var fsB=Math.round(cardW*0.128), fsS=Math.round(cardW*0.082), fsI=Math.round(cardW*0.245);
+
+  var cards=[];
   items.forEach(function(it,i){
     var d=document.createElement('div');
-    d.className='rcard';
-    d.style.width=cardW+'px'; d.style.height=cardH+'px';
-    d.style.left='50%'; d.style.top='50%';
-    d.style.marginLeft=(-cardW/2)+'px'; d.style.marginTop=(-cardH/2)+'px';
-    d.style.transform='rotateY('+(i*360/N)+'deg) translateZ('+R+'px)';
-    d.innerHTML='<i style="font-size:'+fsI+'px">'+it[0]+'</i><b style="font-size:'+fsB+'px">'+it[1]+'</b><span style="font-size:'+fsS+'px">'+it[2]+'</span>';
-    d.onclick=function(){ if(!moved) go(i); };
-    ring.appendChild(d);
+    d.className='carcard';
+    d.innerHTML='<span class="ci">'+it[0]+'</span><span class="ct">'+it[1]+'</span>'+
+      (it[2]?'<span class="cs">'+it[2]+'</span>':'')+
+      '<button class="cbtn" type="button">'+it[3]+'</button>';
+    d.addEventListener('click',function(e){
+      if(moved) return;
+      e.preventDefault();
+      if(Math.round(pos)===i) go(i); else target=i;
+      lastInteract=Date.now();
+    });
+    track.appendChild(d);
+    cards.push(d);
+    var dt=document.createElement('i'); if(i===0) dt.className='on';
+    dots.appendChild(dt);
   });
-  var ang=0,t=0,drag=false,x0=0,moved=false;
-  function draw(){ ring.style.transform='rotateY('+ang+'deg)'; }
-  draw();
-  (function loop(){
-    if(!drag){ t+=0.006; ang=Math.sin(t)*7; draw(); }
-    requestAnimationFrame(loop);
+
+  var pos=0, target=0, dragging=false, startX=0, startPos=0, moved=false, lastInteract=0, dir=1;
+
+  function render(){
+    for(var i=0;i<cards.length;i++){
+      var d=Math.abs(i-pos);
+      var s=Math.max(0.62, 1-0.17*Math.min(2,d));
+      var o=Math.max(0.22, 1-0.38*Math.min(2,d));
+      var x=(i-pos)*step;
+      cards[i].style.transform='translateX('+x.toFixed(1)+'px) scale('+s.toFixed(3)+')';
+      cards[i].style.opacity=o.toFixed(2);
+      cards[i].style.zIndex=String(200-Math.round(d*20));
+      cards[i].classList.toggle('is-center', d<0.5);
+    }
+    var act=Math.max(0,Math.min(N-1,Math.round(pos)));
+    for(var j=0;j<dots.children.length;j++) dots.children[j].className=(j===act?'on':'');
+  }
+  (function tick(){
+    if(!dragging && Math.abs(target-pos)>0.0005){ pos+=(target-pos)*0.2; }
+    else if(!dragging){ pos=target; }
+    render();
+    requestAnimationFrame(tick);
   })();
-  stage.addEventListener('pointerdown',function(e){ drag=true; moved=false; x0=e.clientX; });
-  window.addEventListener('pointermove',function(e){
-    if(!drag) return;
-    var dx=e.clientX-x0;
-    if(Math.abs(dx)>4) moved=true;
-    ang+=dx*0.35; x0=e.clientX; draw();
+
+  stage.addEventListener('pointerdown',function(e){
+    dragging=true; moved=false; startX=e.clientX; startPos=pos; lastInteract=Date.now();
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
   });
-  window.addEventListener('pointerup',function(){ drag=false; });
+  window.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    var dx=e.clientX-startX;
+    if(Math.abs(dx)>6) moved=true;
+    pos=Math.max(-0.6, Math.min(N-0.4, startPos-dx/step));
+    target=pos;
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging=false; lastInteract=Date.now();
+    target=Math.max(0, Math.min(N-1, Math.round(pos)));
+    pos=Math.max(0, Math.min(N-1, pos));
+  }
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+
+  setInterval(function(){
+    if(dragging || Date.now()-lastInteract<5200) return;
+    if(target>=N-1) dir=-1; else if(target<=0) dir=1;
+    target=Math.max(0, Math.min(N-1, target+dir));
+    lastInteract=Date.now()-2600;
+  },4200);
+
+  function head(){
+    var el=document.getElementById('ch-date');
+    if(el){
+      try{
+        var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        el.textContent=f.format(new Date());
+      }catch(e){ el.textContent=''; }
+    }
+    try{
+      var n=(typeof prNextInfo==='function')?prNextInfo():null;
+      if(n){
+        var nm=document.getElementById('ch-pname'), tm=document.getElementById('ch-ptime');
+        if(nm) nm.textContent=n.name;
+        if(tm) tm.textContent=n.time;
+      }
+    }catch(e){}
+  }
+  head(); setInterval(head,30000);
+
+  layout();
+  try{
+    var _sv=window.showView;
+    window.showView=function(v){ var r=_sv.apply(window,arguments); if(v==='home'){ try{ layout(); head(); }catch(e){} } return r; };
+  }catch(e){}
+  window.addEventListener('resize',function(){ try{ layout(); }catch(e){} });
 })();
 </script>
+
 </body>
 
                                                                                                                                                                                                                </html>
