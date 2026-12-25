@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#06231A">
-<meta name="app-ver" content="v348">
+<meta name="app-ver" content="v349">
 <title>المصحف الزجاجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -185,7 +185,12 @@ body.light .dlg input,body.light .dlg button{color:#2b2210}
 html,body{touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .inner,.txt{touch-action:pan-y}
 </style>
-</head>
+<style id="bmarkcss">
+#bmark{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:9998;background:#000;color:#fff;
+  font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;padding:8px 16px;border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#bmark.on{opacity:.92;transform:translate(-50%,0)}
+</style></head>
 <body>
 <div class="bg"></div>
 <div class="app">
@@ -413,6 +418,7 @@ function render(p){
   cur = p;
   stSet('q.pg', p);
   if(typeof aStop === 'function' && !aTurning) aStop();
+  if(typeof bSeen === 'object') bSeen = {};
   if(!LAUNCHED){ LAUNCHED = true; LAST = p; paintLast(); }
   var parts = pageParts(p);
   document.getElementById('tAr').textContent = parts.tAr;
@@ -579,7 +585,7 @@ function zSet(n){
 }
 /* ===== تمرير تلقائي بسرعات ثابتة: بالضغط على الصفحة ===== */
 var ASPD  = [0, 20, 46, 88];      /* بكسل في الثانية */
-var ATURN = [0, 40, 22, 12];      /* ثواني لكل صفحة لو الصفحة كلها ظاهرة */
+var ATURN = [0,6,4,2.5];      /* ثواني لكل صفحة لو الصفحة كلها ظاهرة */
 var astage = 1, araf = 0, aacc = 0, alast = 0, apgAcc = 0, aTurning = false, aHoldFs = null, aBaseTop = 0, aBaseT = 0, aScrollCur = 0;
 var _as = parseInt(stGet('q.aspd') || '1', 10);
 if(_as >= 1 && _as <= 3) astage = _as;
@@ -682,7 +688,6 @@ function snapRest(){
 }
 function aStop(msg){
   if(araf){ cancelAnimationFrame(araf); araf = 0; }
-  setTimeout(snapRest, 30);
   aacc = 0; alast = 0; apgAcc = 0;
   contClear();
   if(aHoldFs){ aHoldFs = null; refit(); }
@@ -944,6 +949,54 @@ loadQuran();
     if(vv && Math.abs(vv.scale - 1) > 0.01){ try{ document.documentElement.style.zoom = ''; }catch(e){} }
   });
 })();
+</script>
+<script>
+/* ===== علامات نهاية الربع / نصف الحزب / الجزء ===== */
+var BOUNDS = [[1,1,"j"],[1,1,"q"],[2,26,"h"],[2,44,"q"],[2,60,"q"],[2,75,"q"],[2,92,"h"],[2,106,"q"],[2,124,"q"],[2,142,"j"],[2,142,"q"],[2,158,"h"],[2,177,"q"],[2,189,"q"],[2,203,"q"],[2,219,"h"],[2,233,"q"],[2,243,"q"],[2,253,"j"],[2,253,"q"],[2,263,"h"],[2,272,"q"],[2,283,"q"],[3,15,"q"],[3,33,"h"],[3,52,"q"],[3,75,"q"],[3,93,"j"],[3,93,"q"],[3,113,"h"],[3,133,"q"],[3,153,"q"],[3,171,"q"],[3,186,"h"],[4,1,"q"],[4,12,"q"],[4,24,"j"],[4,24,"q"],[4,36,"h"],[4,58,"q"],[4,74,"q"],[4,88,"q"],[4,100,"h"],[4,114,"q"],[4,135,"q"],[4,148,"j"],[4,148,"q"],[4,163,"h"],[5,1,"q"],[5,12,"q"],[5,27,"q"],[5,41,"h"],[5,51,"q"],[5,67,"q"],[5,82,"j"],[5,82,"q"],[5,97,"h"],[5,109,"q"],[6,13,"q"],[6,36,"q"],[6,59,"h"],[6,74,"q"],[6,95,"q"],[6,111,"j"],[6,111,"q"],[6,127,"h"],[6,141,"q"],[6,151,"q"],[7,1,"q"],[7,31,"h"],[7,47,"q"],[7,65,"q"],[7,88,"j"],[7,88,"q"],[7,117,"h"],[7,142,"q"],[7,156,"q"],[7,171,"q"],[7,189,"h"],[8,1,"q"],[8,22,"q"],[8,41,"j"],[8,41,"q"],[8,61,"h"],[9,1,"q"],[9,19,"q"],[9,34,"q"],[9,46,"h"],[9,60,"q"],[9,75,"q"],[9,93,"j"],[9,93,"q"],[9,111,"h"],[9,122,"q"],[10,11,"q"],[10,26,"q"],[10,53,"h"],[10,71,"q"],[10,90,"q"],[11,6,"j"],[11,6,"q"],[11,24,"h"],[11,41,"q"],[11,61,"q"],[11,84,"q"],[11,108,"h"],[12,7,"q"],[12,30,"q"],[12,53,"j"],[12,53,"q"],[12,77,"h"],[12,101,"q"],[13,5,"q"],[13,19,"q"],[13,35,"h"],[14,10,"q"],[14,28,"q"],[15,1,"j"],[15,1,"q"],[15,50,"h"],[16,1,"q"],[16,30,"q"],[16,51,"q"],[16,75,"h"],[16,90,"q"],[16,111,"q"],[17,1,"j"],[17,1,"q"],[17,23,"h"],[17,50,"q"],[17,70,"q"],[17,99,"q"],[18,17,"h"],[18,32,"q"],[18,51,"q"],[18,75,"j"],[18,75,"q"],[18,99,"h"],[19,22,"q"],[19,59,"q"],[20,1,"q"],[20,55,"h"],[20,83,"q"],[20,111,"q"],[21,1,"j"],[21,1,"q"],[21,29,"h"],[21,51,"q"],[21,83,"q"],[22,1,"q"],[22,19,"h"],[22,38,"q"],[22,60,"q"],[23,1,"j"],[23,1,"q"],[23,36,"h"],[23,75,"q"],[24,1,"q"],[24,21,"q"],[24,35,"h"],[24,53,"q"],[25,1,"q"],[25,21,"j"],[25,21,"q"],[25,53,"h"],[26,1,"q"],[26,52,"q"],[26,111,"q"],[26,181,"h"],[27,1,"q"],[27,27,"q"],[27,56,"j"],[27,56,"q"],[27,82,"h"],[28,12,"q"],[28,29,"q"],[28,51,"q"],[28,76,"h"],[29,1,"q"],[29,26,"q"],[29,46,"j"],[29,46,"q"],[30,1,"h"],[30,31,"q"],[30,54,"q"],[31,22,"q"],[32,11,"h"],[33,1,"q"],[33,18,"q"],[33,31,"j"],[33,31,"q"],[33,51,"h"],[33,60,"q"],[34,10,"q"],[34,24,"q"],[34,46,"h"],[35,15,"q"],[35,41,"q"],[36,28,"j"],[36,28,"q"],[36,60,"h"],[37,22,"q"],[37,83,"q"],[37,145,"q"],[38,21,"h"],[38,52,"q"],[39,8,"q"],[39,32,"j"],[39,32,"q"],[39,53,"h"],[40,1,"q"],[40,21,"q"],[40,41,"q"],[40,66,"h"],[41,9,"q"],[41,25,"q"],[41,47,"j"],[41,47,"q"],[42,13,"h"],[42,27,"q"],[42,51,"q"],[43,24,"q"],[43,57,"h"],[44,17,"q"],[45,12,"q"],[46,1,"j"],[46,1,"q"],[46,21,"h"],[47,10,"q"],[47,33,"q"],[48,18,"q"],[49,1,"h"],[49,14,"q"],[50,27,"q"],[51,31,"j"],[51,31,"q"],[52,24,"h"],[53,26,"q"],[54,9,"q"],[55,1,"q"],[56,1,"h"],[56,75,"q"],[57,16,"q"],[58,1,"j"],[58,1,"q"],[58,14,"h"],[59,11,"q"],[60,7,"q"],[62,1,"q"],[63,4,"h"],[65,1,"q"],[66,1,"q"],[67,1,"j"],[67,1,"q"],[68,1,"h"],[69,1,"q"],[70,19,"q"],[72,1,"q"],[73,20,"h"],[75,1,"q"],[76,19,"q"],[78,1,"j"],[78,1,"q"],[80,1,"h"],[82,1,"q"],[84,1,"q"],[87,1,"q"],[90,1,"h"],[94,1,"q"],[100,9,"q"]];
+var BMAP = {}; for(var _bi=0;_bi<BOUNDS.length;_bi++){ BMAP[BOUNDS[_bi][0]+':'+BOUNDS[_bi][1]] = BOUNDS[_bi][2]; }
+var bSeen = {}, bLast = 0, bTimer = 0;
+function bMarkEl(){
+  var el = document.getElementById('bmark');
+  if(!el){ el = document.createElement('div'); el.id = 'bmark'; document.body.appendChild(el); }
+  return el;
+}
+function bShow(type, juz){
+  var el = bMarkEl();
+  var txt = type === 'j' ? ('نهاية الجزء ' + toAr(juz || 1)) : (type === 'h' ? 'نصف الحزب' : 'نهاية الربع');
+  el.textContent = txt;
+  el.classList.add('on');
+  clearTimeout(bTimer);
+  bTimer = setTimeout(function(){ el.classList.remove('on'); }, 2000);
+}
+function bCheck(){
+  var inner = document.querySelector('.inner'), t = document.getElementById('txt');
+  if(!inner || !t || !BOUNDS.length) return;
+  var list = pages[cur] || []; if(!list.length) return;
+  var nums = t.querySelectorAll('.num'); if(!nums.length) return;
+  var ib = inner.getBoundingClientRect();
+  for(var i = 0; i < list.length; i++){
+    var key = list[i].s + ':' + list[i].ay;
+    var ty = BMAP[key]; if(!ty) continue;
+    var el = nums[i]; if(!el) continue;
+    var r = el.getBoundingClientRect();
+    if(r.top < ib.bottom - 34 && r.bottom > ib.top){
+      if(!bSeen[key]){ bSeen[key] = 1; bShow(ty, list[i].juz); }
+    }
+  }
+}
+setInterval(function(){ try{ bCheck(); }catch(e){} }, 250);
+</script>
+<script>
+/* حارس المقاس: النص يفضل ٢٧px مهما حصل */
+setInterval(function(){
+  try{
+    var t = document.getElementById('txt');
+    if(!t) return;
+    if(getComputedStyle(t).fontSize !== '27px'){ t.style.fontSize = '27px'; t.style.lineHeight = '47.95px'; }
+    var c = document.querySelector('.cblk .txt');
+    if(c && getComputedStyle(c).fontSize !== '27px'){ c.style.fontSize = '27px'; c.style.lineHeight = '47.95px'; }
+  }catch(e){}
+}, 700);
 </script>
 </body>
 </html>
