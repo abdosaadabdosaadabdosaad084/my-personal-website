@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v346">
+<meta name="app-ver" content="v347">
 <meta name="apk-ver" content="9.1">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -60,7 +60,7 @@
   --blue-45:rgba(56,189,248,.45);
   --danger-40:rgba(248,113,113,.40);
   --qcolor:#ffffff; --qsize:26px; --tsize:16px; --jwsize:12.5px;
-  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);--tabh:54px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -87,7 +87,7 @@ small,.c,.pg,.snum,.mfoot,.prnote,.qari-note{font-weight:500;color:#c9c5e8}
 .offline-pill.on{color:var(--green);border-color:var(--green-50)}
 
 /* ---------- views ---------- */
-main{padding:12px 12px calc(26px + var(--safe-b)) 12px;max-width:760px;margin:0 auto}
+main{padding:12px 12px calc(var(--tabh) + var(--safe-b)) 12px;max-width:760px;margin:0 auto}
 .view{display:none}
 .view.active{display:block}
 .section-title{font-size:14px;color:var(--green);font-weight:700;margin:14px 2px 8px}
@@ -944,7 +944,7 @@ input[type=range]{width:120px;accent-color:var(--green)}
 
 /* ---------- bottom nav ---------- */
 nav{position:fixed;bottom:0;inset-inline:0;z-index:35;display:flex;background:var(--bg-2);
-  border-top:1px solid var(--border);padding-bottom:var(--safe-b);background:var(--bg-2)}
+  height:calc(var(--tabh) + var(--safe-b));border-top:1px solid var(--border);padding-bottom:var(--safe-b);background:var(--bg-2)}
 nav button{flex:1;padding:8px 1px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;
   font-size:10.5px;color:var(--muted);font-weight:700}
 nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
