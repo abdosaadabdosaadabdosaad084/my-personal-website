@@ -6917,14 +6917,20 @@ padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rg
   }
   var stage=document.getElementById('ring-stage'), ring=document.getElementById('ring');
   if(!stage||!ring) return;
-  var vw=window.innerWidth||390, vh=window.innerHeight||844;
-  var appbar=document.querySelector('.appbar');
-  var topH=appbar?appbar.getBoundingClientRect().height:56;
-  var inst=document.getElementById('install-card');
-  var instH=(inst && !inst.hidden)?(inst.offsetHeight+10):0;
-  var hint=document.querySelector('.ring-hint'), hintH=hint?hint.offsetHeight:18;
-  var foot=document.querySelector('#view-home .hfoot'), footH=foot?foot.offsetHeight:64;
-  stage.style.height=Math.max(240, Math.round(vh-topH-instH-hintH-footH-18))+'px';
+  function layout(){
+    var vw=window.innerWidth||390, vh=window.innerHeight||844;
+    var appbar=document.querySelector('.appbar');
+    var topH=(appbar&&appbar.getBoundingClientRect().height)||56;
+    var inst=document.getElementById('install-card');
+    var instH=(inst && !inst.hidden && inst.offsetHeight)?(inst.offsetHeight+10):82;
+    var hint=document.querySelector('.ring-hint'), hintH=(hint&&hint.offsetHeight)||18;
+    var foot=document.querySelector('#view-home .hfoot'), footH=(foot&&foot.offsetHeight)||64;
+    stage.style.height=Math.max(240, Math.round(vh-topH-instH-hintH-footH-18))+'px';
+  }
+  layout();
+  try{ var _sv=window.showView; window.showView=function(v){ var r=_sv.apply(window,arguments); if(v==='home'){ try{ layout(); }catch(e){} } return r; }; }catch(e){}
+  window.addEventListener('resize',function(){ try{ layout(); }catch(e){} });
+  var vw=window.innerWidth||390;
   var cardW=Math.round(vw*0.56), cardH=Math.round(cardW*1.27), R=Math.round(cardW*1.15);
   ring.style.width=cardW+'px'; ring.style.height=cardH+'px';
   var N=items.length;
@@ -6944,7 +6950,7 @@ padding:12px;backface-visibility:hidden;cursor:pointer;box-shadow:0 10px 26px rg
   function draw(){ ring.style.transform='rotateY('+ang+'deg)'; }
   draw();
   (function loop(){
-    if(!drag){ t+=0.006; ang=Math.sin(t)*11; draw(); }
+    if(!drag){ t+=0.006; ang=Math.sin(t)*7; draw(); }
     requestAnimationFrame(loop);
   })();
   stage.addEventListener('pointerdown',function(e){ drag=true; moved=false; x0=e.clientX; });
