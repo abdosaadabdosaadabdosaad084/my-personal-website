@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v367">
+<meta name="app-ver" content="v368">
 <meta name="apk-ver" content="11.11">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -1005,7 +1005,7 @@ nav button.on{color:var(--green)}
   color:#ffe9a8;font-size:13px;font-weight:700}
 #updbar span{flex:1}
 #updbar button{background:var(--gold);color:#1a1206;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px}
-#mnew{position:fixed;inset:0;z-index:80;background:#0b1020;display:flex;flex-direction:column}
+#mnew{position:fixed;inset:0;z-index:900;background:#0b1020;display:flex;flex-direction:column}
 #mnew[hidden]{display:none}
 #mnew .mnew-bar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;
   padding:0 10px;background:var(--bg-2);border-bottom:1px solid var(--border)}
@@ -6844,7 +6844,10 @@ async function checkApkUpdate() {
   var box=document.getElementById('mnew'), fr=document.getElementById('mnew-frame');
   var open=false;
   function openBox(){
-    try{ if(!fr.getAttribute('src')) fr.setAttribute('src','./mushaf.html'); }catch(e){}
+    try{
+      var cur=fr.getAttribute('src')||'';
+      if(!cur || /^about:blank/i.test(cur)) fr.setAttribute('src','./mushaf.html');
+    }catch(e){}
     box.hidden=false; document.body.classList.add('mnew-open');
     if(!open){ open=true; try{ history.pushState({mnew:1},''); }catch(e){} }
   }
@@ -6852,8 +6855,8 @@ async function checkApkUpdate() {
     if(!open && box.hidden) return;
     open=false; box.hidden=true; document.body.classList.remove('mnew-open');
     if(!fromPop){ try{ if(history.state && history.state.mnew) history.back(); }catch(e){} }
-    /* نفكّل الإطار بعد ما يقفل: صور صفحات المصحف بتاخد ذاكرة كبيرة، ولما نرجعه بيقرا آخر صفحة من التخزين */
-    try{ setTimeout(function(){ try{ if(box.hidden && fr){ fr.src='about:blank'; } }catch(e){} }, 800); }catch(e){}
+    /* مش بنفكّ الإطار على طول: بنستنى دقيقة ونص من غير استخدام، أو لما التطبيق يروح للخلفية */
+    try{ clearTimeout(teardownT); teardownT=setTimeout(function(){ try{ if(box.hidden && fr){ fr.src='about:blank'; } }catch(e){} }, 90000); }catch(e){}
   }
   window.homeMushafOpen = openBox;
   window.__mnewOpen = function(){ return !!(box && !box.hidden); };
@@ -6863,6 +6866,12 @@ async function checkApkUpdate() {
   var bk=document.getElementById('mnew-back');
   if(bk) bk.onclick=function(){ closeBox(false); };
   window.addEventListener('message', function(e){ if(e && e.data==='mnew-close') closeBox(false); });
+  var teardownT=null;
+  document.addEventListener('visibilitychange', function(){
+    try{
+      if(document.visibilityState==='hidden' && box.hidden && fr){ clearTimeout(teardownT); fr.src='about:blank'; }
+    }catch(e){}
+  });
   window.addEventListener('popstate', function(){ if(open) closeBox(true); });
   window.addEventListener('hashchange', function(){ if(box && !box.hidden) closeBox(true); });
   /* زر الرجوع في الموبايل: بيرجع خطوة جوه التطبيق، والخروج بس من الشاشة الأولى */
@@ -6900,7 +6909,7 @@ async function checkApkUpdate() {
 #car-stage::before{content:'';position:absolute;left:50%;top:46%;width:150%;height:120%;
   transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(circle at 50% 50%,rgba(201,162,39,.16),rgba(201,162,39,.05) 45%,transparent 70%)}
-#car-track{position:absolute;inset:0}
+#car-track{position:absolute;inset:0;isolation:isolate}
 .carcard{position:absolute;left:50%;top:50%;border-radius:22px;
   background:linear-gradient(165deg,#16233d,#0c1424 65%,#101a2e);
   border:1px solid rgba(201,162,39,.85);
@@ -7015,7 +7024,7 @@ async function checkApkUpdate() {
       var x=rel(i)*step;
       cards[i].style.transform='translateX('+x.toFixed(1)+'px) scale('+s.toFixed(3)+')';
       cards[i].style.opacity=o.toFixed(2);
-      cards[i].style.zIndex=String(200-Math.round(d*20));
+      cards[i].style.zIndex=String(30-Math.round(d*10));
       cards[i].classList.toggle('is-center', d<0.5);
     }
     var act=((Math.round(pos)%N)+N)%N;
