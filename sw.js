@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v364';
+const CORE = 'quran-core-v365';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
 const ASSETS = [
@@ -8,7 +8,7 @@ const ASSETS = [
  './fonts/Tajawal-400-arabic.woff2',
  './fonts/Tajawal-700-arabic.woff2',
  './quran-data.json',
- './mushaf-glass.html', './mushaf.html', './mushaf-new.html', './mushaf-pages.json'
+ './mushaf-glass.html', './mushaf.html', './mushaf-new.html', './mushaf-lines.json'
 ];
 
 self.addEventListener('install', e => {
