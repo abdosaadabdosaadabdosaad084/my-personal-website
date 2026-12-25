@@ -7099,7 +7099,12 @@ async function checkApkUpdate() {
     try{ show((e && e.message ? e.message : 'error') + (e && e.filename ? ' @'+String(e.filename).split('/').pop()+':'+e.lineno : '')); }catch(x){}
   });
   window.addEventListener('unhandledrejection', function(e){
-    try{ var r=e && e.reason; show('promise: '+((r && (r.message||r))||'?')); }catch(x){}
+    try{
+      var r=e && e.reason, msg=String((r && (r.message||r))||'?');
+      /* أخطاء تحديث الـService Worker مالهاش لازمة تزعج المستخدم */
+      if(/ServiceWorker|service worker|sw\.js/i.test(msg)) return;
+      show('promise: '+msg);
+    }catch(x){}
   });
   var x=document.getElementById('jserr-x');
   if(x) x.onclick=function(){ document.getElementById('jserr').hidden=true; };
