@@ -1,0 +1,31 @@
+name: Assemble APK from parts
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'parts/**'
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble
+        run: |
+          set -e
+          ls -l parts
+          cat parts/quran-app-1110.apk.part* > quran-app-1110.apk
+          ls -l quran-app-1110.apk
+          test "$(stat -c%s quran-app-1110.apk)" -eq 47205826
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r --quiet parts
+          git add quran-app-1110.apk
+          git commit -m "Assemble quran-app-1110.apk (45MB, 604 page images inside)"
+          git push
