@@ -6,8 +6,8 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v368">
-<meta name="apk-ver" content="11.11">
+<meta name="app-ver" content="v369">
+<meta name="apk-ver" content="11.17">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -1124,7 +1124,7 @@ body.mnew-open{overflow:hidden}
 
 <main>
 <div id="mnew" hidden>
-  <div class="mnew-bar"><button id="mnew-back">رجوع</button><span>المصحف الجديد</span></div>
+  <div class="mnew-bar"><button id="mnew-back">رجوع</button><span>المصحف الجديد</span><button id="mnew-resume" hidden>استئناف</button></div>
   <iframe id="mnew-frame" title="المصحف الجديد"></iframe>
 </div>
   <!-- ======== المصحف ======== -->
@@ -6423,6 +6423,30 @@ function openMushafPages(startPage, ro) {
   applyPageTheme(store.get('q.pgtheme') === 'night' ? 'night' : 'day');
   renderPage(p);
 }
+/* شريط الاستئناف جوه قارئ الصوت — يظهر بمجرد دخول قائمة السور/المصحف */
+function syncReaderResume(){
+  try{
+    const host=document.getElementById('view-pages');
+    if(!host) return;
+    let bar=document.getElementById('reader-resume');
+    const l=S.last;
+    if(!l||!l.s||!l.a){ if(bar) bar.hidden=true; return; }
+    if(!bar){
+      bar=document.createElement('button');
+      bar.id='reader-resume';
+      bar.type='button';
+      bar.style.cssText='display:block;width:calc(100% - 24px);margin:10px 12px;padding:11px 14px;border-radius:12px;'+
+        'border:1px solid rgba(201,162,39,.55);background:rgba(201,162,39,.12);color:#f0d48a;'+
+        'font-family:inherit;font-size:14px;font-weight:700;text-align:right';
+      bar.onclick=function(){ try{ navigate('#/surah/'+S.last.s+'/'+S.last.a); }catch(e){} };
+      host.insertBefore(bar, host.firstChild);
+    }
+    bar.hidden=false;
+    const q=mem.quran;
+    const nm=q&&q.names?(q.names[l.s-1]||('سورة '+l.s)):('سورة '+l.s);
+    bar.textContent='استئناف القراءة · '+nm+' — الآية '+(typeof toAr==='function'?toAr(l.a):l.a);
+  }catch(e){}
+}
 function updateHomeResume() {
   const rp = +store.get('q.ropos') || 0, rn = $('#ro-note');
   if (rn) rn.textContent = rp > 1 ? `آخر صفحة: ${toAr(rp)} · تنقّل بالصفحة` : '٦٠٤ صفحة · تنقّل بالصفحة';
@@ -6749,12 +6773,15 @@ function showUpdateBar(newVer, isApk) {
 }
 async function checkAppVersion() {
   try {
-    const src = BUNDLED ? 'https://my-personal-website-omega-flax.vercel.app/index.html?cb=' + Date.now() : './index.html?cb=' + Date.now();
+    const src = (BUNDLED ? SITE : './') + 'index.html?cb=' + Date.now();
     const r = await fetch(src, { cache: 'no-store' });
     if (!r || !r.ok) return;
     const t = await r.text();
     const m = /app-ver" content="([^"]+)"/.exec(t);
     if (!m || !m[1] || m[1] === APP_VER) return;
+    /* ما نزعجش المستخدم بنسخة أقدم أو مساوية */
+    const num = x => parseInt(String(x).replace(/[^0-9]/g, ''), 10) || 0;
+    if (num(m[1]) <= num(APP_VER)) return;
     showUpdateBar(m[1], BUNDLED);
   } catch (e) {}
 }
@@ -6850,6 +6877,7 @@ async function checkApkUpdate() {
     }catch(e){}
     box.hidden=false; document.body.classList.add('mnew-open');
     if(!open){ open=true; try{ history.pushState({mnew:1},''); }catch(e){} }
+    try{ setTimeout(refreshResume,700); }catch(e){}
   }
   function closeBox(fromPop){
     if(!open && box.hidden) return;
@@ -6865,6 +6893,18 @@ async function checkApkUpdate() {
   if(hm) hm.onclick=openBox;
   var bk=document.getElementById('mnew-back');
   if(bk) bk.onclick=function(){ closeBox(false); };
+  /* استئناف القراءة: آخر صفحة محفوظة من mushaf.html (نفس الأصل) */
+  var rs=document.getElementById('mnew-resume');
+  function refreshResume(){
+    try{
+      if(!rs) return;
+      var n=parseInt(fr.contentWindow.localStorage.getItem('lastPage')||'0',10)||0;
+      if(!n){ rs.hidden=true; return; }
+      rs.hidden=false;
+      rs.textContent='استئناف · صفحة '+(typeof toAr==='function'?toAr(n):n);
+      rs.onclick=function(){ try{ fr.src='./mushaf.html?r='+Date.now(); }catch(e){} };
+    }catch(e){ try{ rs.hidden=true; }catch(e2){} }
+  }
   window.addEventListener('message', function(e){ if(e && e.data==='mnew-close') closeBox(false); });
   var teardownT=null;
   document.addEventListener('visibilitychange', function(){
@@ -7089,6 +7129,7 @@ async function checkApkUpdate() {
     window.showView=function(v){
       var r=_sv.apply(window,arguments);
       try{ if(v==='home'){ layout(); head(); } }catch(e){}
+      try{ if(v==='pages'||v==='mushaf'||v==='mpage'){ syncReaderResume(); } }catch(e){}
       /* الحديث بياخد ذاكرة كبيرة (ملفين JSON) — نفضّيها أول ما نسيب الشاشة */
       try{ if(v!=='hadith' && typeof hadithMem!=='undefined' && hadithMem){ hadithMem.books=null; hadithMem.list=null; hadithMem.shown=60; } }catch(e){}
       return r;
