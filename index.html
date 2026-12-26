@@ -6,8 +6,8 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v369">
-<meta name="apk-ver" content="11.17">
+<meta name="app-ver" content="v370">
+<meta name="apk-ver" content="11.18">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2969,6 +2969,7 @@ async function openSurah(s, a) {
     S.restoreOff = S.last.off;
   }
   $('#reader').classList.add('open');
+  try{ syncReaderResume(); }catch(e){}
   startPosTicker();
   syncWakeLock();
   await renderReader();
@@ -6426,7 +6427,7 @@ function openMushafPages(startPage, ro) {
 /* شريط الاستئناف جوه قارئ الصوت — يظهر بمجرد دخول قائمة السور/المصحف */
 function syncReaderResume(){
   try{
-    const host=document.getElementById('view-pages');
+    const host=document.getElementById('view-mushaf');
     if(!host) return;
     let bar=document.getElementById('reader-resume');
     const l=S.last;
@@ -7129,7 +7130,7 @@ async function checkApkUpdate() {
     window.showView=function(v){
       var r=_sv.apply(window,arguments);
       try{ if(v==='home'){ layout(); head(); } }catch(e){}
-      try{ if(v==='pages'||v==='mushaf'||v==='mpage'){ syncReaderResume(); } }catch(e){}
+      try{ if(v==='mushaf'||v==='mpage'){ setTimeout(syncReaderResume,60); } }catch(e){}
       /* الحديث بياخد ذاكرة كبيرة (ملفين JSON) — نفضّيها أول ما نسيب الشاشة */
       try{ if(v!=='hadith' && typeof hadithMem!=='undefined' && hadithMem){ hadithMem.books=null; hadithMem.list=null; hadithMem.shown=60; } }catch(e){}
       return r;
