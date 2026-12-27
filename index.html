@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتلاوة وخواطر الشعراوي، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v372">
+<meta name="app-ver" content="v373">
 <meta name="apk-ver" content="11.25">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -4073,11 +4073,11 @@ async function cacheOne(url) {
   try {
     const c = await caches.open(AUDIO_CACHE);
     const hit = await c.match(url);
-    if (hit) return true;
+    if (hit) return 'hit';
     const r = await fetch(url);
     if (!r.ok) return false;
     await c.put(url, r.clone());
-    return true;
+    return 'new';
   } catch (e) { return false; }
 }
 /* تحميل الصوت في الخلفية من غير أي زرار: جزء عمّ الأول لكل قارئ، وبعدين باقي القرآن */
@@ -4161,15 +4161,20 @@ async function audioPrefetchLoop() {
   let st = apRead();
   if (st.sig !== sig) { st = { sig: sig, k: 0, d: 0, done: 0 }; apWrite(st); apLastPhase = ''; }
   let k = st.k || 0, d = st.d || 0;
+  if (k >= jobs.length) { await apFillJuzAmma(chosen); return; }
+  apGapsDone = false;
   setTimeout(() => apPaint(d, jobs, k, false), 500);
   while (k < jobs.length) {
     const j = jobs[k];
     if (j[3] !== 'a' && !apOnWifi()) { apWrite({ sig: sig, k: k, d: d, done: 0 }); apPaint(d, jobs, k, j[3] === 'b' ? 'wifi2' : 'wifi'); try { apStatPaint(); } catch (e) {} return; }
     if (!navigator.onLine) { apWrite({ sig: sig, k: k, d: d, done: 0 }); return; }
     if (S.settings.reciter !== chosen) { apWrite({ sig: sig, k: k, d: d, done: 0 }); return; }
-    const ok = await cacheOne(ayahUrl(j[0], j[1], j[2]));
-    if (ok) d++;
+    let res = await cacheOne(ayahUrl(j[0], j[1], j[2]));
+    if (!res) { await new Promise(r => setTimeout(r, 900)); res = await cacheOne(ayahUrl(j[0], j[1], j[2])); }
+    const ok = !!res;
+    if (ok) { d++; if (res === 'new') apNoteCached(j[0], j[1]); }
     k++;
+    if (jobs[k] && jobs[k][3] !== 'a' && !apGapsDone) { apGapsDone = true; try { await apFillJuzAmma(chosen); } catch (e) {} }
     apWrite({ sig: sig, k: k, d: d, done: 0 });
     if (ok && jobs[k - 1] && jobs[k] && jobs[k][0] !== jobs[k - 1][0]) { apFlash = 'الصوت: خلص ' + (AP_SHORT[jobs[k - 1][0]] || '') + ' جزء عمّ ✓'; apFlashT = Date.now(); }
     if (ok) apPaint(d, jobs, k, false);
@@ -4199,6 +4204,37 @@ function startAudioPrefetch() {
 }
 
 /* ---------- علامة ثابتة: إيه اللي اتحمّل فعلاً (من الكاش نفسه، مش من تخمين) ---------- */
+let apGapsDone = false;
+function apNoteCached(rid, s) {
+  if (!S.cachedPer) S.cachedPer = new Map();
+  let mm = S.cachedPer.get(rid);
+  if (!mm) { mm = new Map(); S.cachedPer.set(rid, mm); }
+  mm.set(s, (mm.get(s) || 0) + 1);
+  if (rid === S.settings.reciter) S.cached = mm;
+}
+async function apFillJuzAmma(rid) {
+  const q = mem.quran; if (!q || !q.surahs) return;
+  let c; try { c = await caches.open(AUDIO_CACHE); } catch (e) { return; }
+  const miss = [];
+  for (const s of AP_JUZ) {
+    const total = (q.surahs[s - 1] || []).length;
+    for (let a = 1; a <= total; a++) {
+      const u = ayahUrl(rid, s, a);
+      let hit = null;
+      try { hit = await c.match(u); } catch (e) {}
+      if (!hit) miss.push([rid, s, a]);
+    }
+  }
+  if (!miss.length) return;
+  for (const j of miss) {
+    let res = await cacheOne(ayahUrl(j[0], j[1], j[2]));
+    if (!res) { await new Promise(r => setTimeout(r, 900)); res = await cacheOne(ayahUrl(j[0], j[1], j[2])); }
+    if (res === 'new') apNoteCached(j[0], j[1]);
+    await new Promise(r => setTimeout(r, 80));
+  }
+  try { await refreshCachedMarks(); } catch (e) {}
+  try { apStatPaint(); } catch (e) {}
+}
 function apCountsOf(rid) { return (S.cachedPer && S.cachedPer.get(rid)) || new Map(); }
 function apSurahState(rid, s) {
   const q = mem.quran;
@@ -4231,7 +4267,7 @@ function apStatPaint() {
     ? '<span class="ok">جزء عمّ اتحمّل ✓</span>'
     : (m.jz.full || m.jz.part)
       ? 'جزء عمّ: ' + toAr(m.jz.full) + ' من ' + toAr(m.jz.total) + ' سورة' + (m.running ? ' <span class="wait">· بيتحمّل دلوقتي</span>' : '')
-      : '<span class="none">جزء عمّ مش منزّل</span>' + (m.running ? ' <span class="wait">· بيتحمّل دلوقتي</span>' : '');
+      : '<span class="none">جزء عمّ ناقص</span>' + (m.running ? ' <span class="wait">· بيتحمّل دلوقتي</span>' : ' <span class="wait">· افتح التفاصيل تنزّله</span>');
   const el = document.getElementById('astat');
   if (el) {
     el.innerHTML = '<span>' + jzTxt + '</span>' +
