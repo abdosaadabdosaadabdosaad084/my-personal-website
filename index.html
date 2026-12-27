@@ -7,7 +7,7 @@
 <meta name="description" content="مصحف كامل بالنص العثماني والتفسير الميسر والتلاوة، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
 <meta name="app-ver" content="v371">
-<meta name="apk-ver" content="11.19">
+<meta name="apk-ver" content="11.20">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="القرآن الكريم">
 <style>
+@font-face{font-family:'Uthmanic Hafs';font-weight:400;font-display:swap;src:url('./fonts/UthmanicHafs.otf') format('opentype');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:'Amiri Quran';font-weight:400;font-display:swap;src:url('./fonts/AmiriQuran-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:'Tajawal';font-weight:400;font-display:swap;src:url('./fonts/Tajawal-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:'Tajawal';font-weight:700;font-display:swap;src:url('./fonts/Tajawal-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
@@ -473,7 +474,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .ayah.playing{background:transparent;border:0;box-shadow:none}
 .ayah.playing{background:rgba(129,140,248,.14)}
 .ayah.picked{box-shadow:inset 0 0 0 1px rgba(250,204,21,.35);border-radius:10px}
-.qtext{font-family:'Amiri Quran',serif;font-size:var(--qsize);line-height:2.05;color:var(--qcolor);
+.qtext{font-family:'Uthmanic Hafs','Amiri Quran',serif;font-size:var(--qsize);line-height:2.05;color:var(--qcolor);
   text-align:justify;text-align-last:center;word-spacing:.06em}
 .qtext .w{padding:0 .04em;border-radius:4px}
 .qtext .w:active{background:var(--blue-28)}
@@ -488,7 +489,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
   width:1.75em;height:1.75em;min-width:1.75em;padding:0;margin-inline-start:.6em;white-space:nowrap;
   border-radius:50%;border:1px solid var(--gold);color:#fff;background:transparent;
   font-family:'Tajawal',sans-serif;font-size:.42em;line-height:1;vertical-align:middle;transform:translateY(-.05em)}
-.bismillah{font-family:'Amiri Quran',serif;font-size:calc(var(--qsize) * .8);text-align:center;color:var(--gold);
+.bismillah{font-family:'Uthmanic Hafs','Amiri Quran',serif;font-size:calc(var(--qsize) * .8);text-align:center;color:var(--gold);
   margin:4px 0 12px}
 .tblock{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
 .tlabel{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px}
