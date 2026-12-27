@@ -7,7 +7,7 @@
 <meta name="description" content="مصحف كامل بالنص العثماني والتلاوة وخواطر الشعراوي، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
 <meta name="app-ver" content="v371">
-<meta name="apk-ver" content="11.23">
+<meta name="apk-ver" content="11.24">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -7003,6 +7003,15 @@ async function checkApkUpdate() {
   transition:box-shadow .25s ease,border-color .25s ease}
 .carcard::after{content:'';position:absolute;inset:7px;border-radius:16px;
   border:1px solid rgba(201,162,39,.30);pointer-events:none}
+.carcard-split{padding:10px 8px}
+.carcard-split .csplit{display:flex;align-items:stretch;justify-content:center;width:100%;gap:0}
+.carcard-split .cshalf{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;padding:6px 4px;border-radius:14px}
+.carcard-split .cshalf:active{background:rgba(255,255,255,.07)}
+.carcard-split .cshalf .ci{font-size:32px}
+.carcard-split .cshalf .ct{font-size:15px;line-height:1.25}
+.carcard-split .cshalf .cs{font-size:11px}
+.carcard-split .csdiv{width:1px;background:rgba(201,162,39,.45);margin:14px 0;flex:none}
 .carcard .ci{font-size:44px;line-height:1}
 .carcard .ct{font-size:22px;font-weight:800;color:#f0d48a;line-height:1.25;letter-spacing:.2px}
 .carcard .cs{font-size:13px;color:#cbb26a;line-height:1.35}
@@ -7026,12 +7035,22 @@ async function checkApkUpdate() {
     ['📚','التفسير','خواطر الشعراوي','التفسير'],
     ['🎙️','التجويد','أحكام التلاوة','تعلّم'],
     ['🌙','السيرة','النبوية','السيرة'],
-    ['📜','الأحاديث','النبوية','الأحاديث'],
+    ['📚','الصحيحان','البخاري · مسلم','افتح','split'],
     ['🌍','قرآن مترجم','بلغات العالم','اقرأ'],
     ['🕋','مواقيت الصلاة','','المواقيت'],
     ['⚙️','الإعدادات','الخط والصوت','الإعدادات']
   ];
   function click(sel){ var el=document.querySelector(sel); if(el){ el.click(); return true; } return false; }
+  function openHadithBook(book){
+    try{
+      if(typeof hadithBook!=='undefined') hadithBook=book;
+      document.querySelectorAll('[data-hbook]').forEach(function(x){
+        var on=x.dataset.hbook===book; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on);
+      });
+      if(typeof navigate==='function'){ navigate('#/hadith'); return true; }
+    }catch(err){}
+    return false;
+  }
   function go(i){
     try{
       if(i===0) return click('#view-home .hcard[data-view="mushaf"]');
@@ -7040,7 +7059,7 @@ async function checkApkUpdate() {
       if(i===3) return click('#view-home .hcard[data-view="tafsir"]');
       if(i===4) return click('#view-home .hcard[data-view="tajweed"]');
       if(i===5) return click('#view-home .hcard[data-view="seerah"]');
-      if(i===6) return click('#view-home .hcard[data-view="hadith"]');
+      if(i===6) return openHadithBook('bukhari');
       if(i===7) return click('#home-en');
       if(i===8) return click('#view-home .hcard[data-view="prayer"]');
       if(i===9) return click('#view-home .hcard[data-view="settings"]');
@@ -7080,11 +7099,22 @@ async function checkApkUpdate() {
   items.forEach(function(it,i){
     var d=document.createElement('div');
     d.className='carcard';
-    d.innerHTML='<span class="ci">'+it[0]+'</span><span class="ct">'+it[1]+'</span>'+
-      (it[2]?'<span class="cs">'+it[2]+'</span>':'')+
-      '<button class="cbtn" type="button">'+it[3]+'</button>';
+    if(it[4]==='split'){
+      d.classList.add('carcard-split');
+      d.innerHTML='<div class="csplit">'+
+        '<button class="cshalf" type="button" data-hb="bukhari"><span class="ci">📗</span><span class="ct">صحيح البخاري</span><span class="cs">٧٢٧٧ حديث</span></button>'+
+        '<span class="csdiv" aria-hidden="true"></span>'+
+        '<button class="cshalf" type="button" data-hb="muslim"><span class="ci">📘</span><span class="ct">صحيح مسلم</span><span class="cs">٧٤٥٩ حديث</span></button>'+
+      '</div>';
+    } else {
+      d.innerHTML='<span class="ci">'+it[0]+'</span><span class="ct">'+it[1]+'</span>'+
+        (it[2]?'<span class="cs">'+it[2]+'</span>':'')+
+        '<button class="cbtn" type="button">'+it[3]+'</button>';
+    }
     d.addEventListener('click',function(e){
       if(moved) return;
+      var hb=e.target.closest&&e.target.closest('[data-hb]');
+      if(hb && Math.abs(rel(i))<0.5){ e.preventDefault(); openHadithBook(hb.dataset.hb); lastInteract=Date.now(); return; }
       e.preventDefault();
       if(Math.abs(rel(i))<0.5) go(i); else target=pos+rel(i);
       lastInteract=Date.now();
