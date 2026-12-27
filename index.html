@@ -7,7 +7,7 @@
 <meta name="description" content="مصحف كامل بالنص العثماني والتلاوة وخواطر الشعراوي، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
 <meta name="app-ver" content="v371">
-<meta name="apk-ver" content="11.24">
+<meta name="apk-ver" content="11.25">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -2158,7 +2158,7 @@ function prState() {
   if (!S.prayer) {
     const saved = store.get('q.prayer', null) || null;
     S.prayer = Object.assign({ lat: null, lon: null, method: 5, notify: true, cache: {}, label: '',
-      voice: 'basit', beforeMin: 10, afterMin: 5, per: {}, fired: {} }, saved || {});
+      voice: 'basit', beforeMin: 10, before2Min: 5, afterMin: 10, per: {}, fired: {} }, saved || {});
     if (!S.prayer.per || typeof S.prayer.per !== 'object') S.prayer.per = {};
     if (!S.prayer.fired || typeof S.prayer.fired !== 'object') S.prayer.fired = {};
     if (!ADHAN_VOICES[S.prayer.voice]) S.prayer.voice = 'basit';
@@ -2467,12 +2467,15 @@ function prEvents(times, st) {
     if (m == null) continue;
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(m / 60), Math.round(m % 60), 0, 0);
     const cfg = prCfg(p[0]);
-    if (cfg.b) out.push({ p: p[0], name: p[1], type: 'before', at: new Date(at.getTime() - (st.beforeMin || 10) * 60000), maxLate: Math.max(60000, (st.beforeMin || 10) * 60000 - 60000) });
+    if (cfg.b) {
+      out.push({ p: p[0], name: p[1], type: 'before', at: new Date(at.getTime() - (st.beforeMin || 10) * 60000), maxLate: Math.max(60000, (st.beforeMin || 10) * 60000 - 60000) });
+      out.push({ p: p[0], name: p[1], type: 'before5', at: new Date(at.getTime() - (st.before2Min || 5) * 60000), maxLate: 60000 });
+    }
     if (cfg.s) {
       out.push({ p: p[0], name: p[1], type: 'now', at: new Date(at.getTime() - 60000), maxLate: 120000 });
       out.push({ p: p[0], name: p[1], type: 'adhan', at, maxLate: 900000 });
     }
-    if (cfg.a) out.push({ p: p[0], name: p[1], type: 'after', at: new Date(at.getTime() + (st.afterMin || 5) * 60000), maxLate: 600000 });
+    if (cfg.a) out.push({ p: p[0], name: p[1], type: 'after', at: new Date(at.getTime() + (st.afterMin || 10) * 60000), maxLate: 600000 });
   }
   return out;
 }
@@ -2531,8 +2534,51 @@ function prAudioUnlock() {
     } else { PR.bell.muted = false; }
   } catch (e) {}
 }
-function prBell(kind) {
+/* اسم الصلاة الجاية — مصدر واحد، وبيتخزن كمان عشان الخدمة الأصلية تعرفه */
+function prNextName() {
   try {
+    const st = prState();
+    let times = st.times || (PR.times || null);
+    if (!times && st.lat != null && st.lon != null) {
+      const dk = prDateStr(new Date());
+      if (!PR.dayTimes || PR.dayTimesKey !== dk) { PR.dayTimes = prCalcDay(new Date(), st.lat, st.lon, st.method); PR.dayTimesKey = dk; }
+      times = PR.dayTimes;
+    }
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    if (times) {
+      let best = null;
+      for (const p of PRAYERS) {
+        if (p[0] === 'Sunrise') continue;
+        const m = prMinutes(times[p[0]]);
+        if (m == null) continue;
+        if (m > mins) { best = p; break; }
+      }
+      if (!best) { for (const p of PRAYERS) { if (p[0] === 'Sunrise') continue; if (prMinutes(times[p[0]]) != null) best = p; } }
+      if (best) { prRememberName(best[1]); return best[1]; }
+    }
+  } catch (e) {}
+  const st2 = prState();
+  const saved = st2.nextName || (window.__prNextName || '');
+  return saved || 'الصلاة';
+}
+function prRememberName(nm) {
+  try {
+    if (!nm) return;
+    window.__prNextName = nm;
+    const st = prState();
+    if (st.nextName !== nm) { st.nextName = nm; prSave(); }
+    if (window.QuranNative && typeof QuranNative.setPref === 'function') QuranNative.setPref('next_prayer', nm);
+  } catch (e) {}
+}
+function prBell(kind, prayer) {
+  try {
+    const nm = (prayer && String(prayer).trim()) || prNextName();
+    if (prNative() && typeof QuranNative.playBellFor === 'function') {
+      QuranNative.playBellFor(kind === 'after' ? 'after' : 'before', nm);
+      prNativeNote('web: bell → native service (' + kind + ' ' + nm + ')');
+      return;
+    }
     if (prNative() && typeof QuranNative.playBell === 'function') {
       QuranNative.playBell(kind === 'after' ? 'after' : 'before');
       prNativeNote('web: bell → native service (' + kind + ')');
@@ -2584,6 +2630,11 @@ async function prPlayAdhan(name) {
   const st = prState();
   const v = ADHAN_VOICES[st.voice] || ADHAN_VOICES.basit;
   try {
+    if (window.QuranNative && typeof QuranNative.playAdhanFor === 'function') {
+      QuranNative.playAdhanFor(name || prNextName());
+      prNativeNote('web: adhan → native service (' + (name || prNextName()) + ')');
+      return;
+    }
     if (window.QuranNative && typeof QuranNative.playAdhan === 'function') {
       QuranNative.playAdhan();
       prNativeNote('web: adhan → native service');
@@ -2594,7 +2645,7 @@ async function prPlayAdhan(name) {
     const abs = src;
     if (PR.audio.src !== abs) PR.audio.src = abs;
     PR.audio.currentTime = 0;
-    PR.audio.onerror = () => { prBell('before'); toast('ملف الأذان مش متاح — دوّرنا لك الجرس', 6000); };
+    PR.audio.onerror = () => { prBell('before', name); toast('ملف الأذان مش متاح — دوّرنا لك الجرس', 6000); };
     const p = PR.audio.play();
     if (p && p.then) {
       p.then(function () { PR.unlocked = true; prUnlockBar(false); }).catch(function (err) {
@@ -2603,20 +2654,24 @@ async function prPlayAdhan(name) {
           prArmStopAdhan(false);
           const x = $('#pr-stop'); if (x) x.hidden = true;
           toast('المتصفح منع صوت الأذان — دوس على الشريط اللي تحت', 7000);
-        } else { prBell('before'); }
+        } else { prBell('before', name); }
       });
     }
     const b = $('#pr-stop'); if (b) b.hidden = false;
     prArmStopAdhan(true);
     PR.audio.onended = () => { prArmStopAdhan(false); const x = $('#pr-stop'); if (x) x.hidden = true; };
-  } catch (e) { prBell('before'); }
+  } catch (e) { prBell('before', name); }
 }
 function prDoEvent(ev) {
   if (ev.type === 'now') {
     toast('صلاة ' + ev.name + ' الآن', 8000);
     prNotify('صلاة ' + ev.name + ' الآن', 'الأذان بعد لحظات — صلاة ' + ev.name);
+  } else if (ev.type === 'before5') {
+    prBell('before', ev.name);
+    toast(`باقي ${toAr(prState().before2Min || 5)} دقايق على أذان ${ev.name}`, 6000);
+    prNotify('قرب الأذان — ' + ev.name, `باقي ${toAr(prState().before2Min || 5)} دقايق على أذان ${ev.name}`);
   } else if (ev.type === 'before') {
-    prBell('before');
+    prBell('before', ev.name);
     toast(`باقي ${toAr(prState().beforeMin || 10)} دقيقة على أذان ${ev.name}`, 6000);
     prNotify('قرب الأذان — ' + ev.name, `باقي ${prState().beforeMin || 10} دقيقة على أذان ${ev.name}`);
   } else if (ev.type === 'adhan') {
@@ -2625,7 +2680,7 @@ function prDoEvent(ev) {
     prNotify('الأذان — ' + ev.name, 'حان الآن وقت صلاة ' + ev.name);
     prRender();
   } else {
-    prBell('after');
+    prBell('after', ev.name);
     toast(`صلاة ${ev.name} — متنساش أذكار ما بعد الصلاة`, 6000);
     prNotify('بعد الصلاة — ' + ev.name, `خلص وقت صلاة ${ev.name} — متنساش أذكار ما بعد الصلاة`);
   }
@@ -2716,7 +2771,7 @@ function prRender() {
   if (sel) sel.value = String(st.method);
   const vs = $('#pr-voice'); if (vs) vs.value = st.voice || 'basit';
   const bs = $('#pr-before'); if (bs) bs.value = String(st.beforeMin || 10);
-  const as = $('#pr-after'); if (as) as.value = String(st.afterMin || 5);
+  const as = $('#pr-after'); if (as) as.value = String(st.afterMin || 10);
   const nb = $('#pr-notify');
   if (nb) {
     const on = st.notify && 'Notification' in window && Notification.permission === 'granted';
@@ -4715,7 +4770,7 @@ function wire() {
   const prB = $('#pr-before');
   if (prB) prB.onchange = () => { const st = prState(); st.beforeMin = +prB.value || 10; prSave(); prRender(); };
   const prA = $('#pr-after');
-  if (prA) prA.onchange = () => { const st = prState(); st.afterMin = +prA.value || 5; prSave(); prRender(); };
+  if (prA) prA.onchange = () => { const st = prState(); st.afterMin = +prA.value || 10; prSave(); prRender(); };
   if (!PR.unlockBound) {
     PR.unlockBound = true;
     const unlock = () => { prAudioUnlock(); prWarmAdhan(); };
@@ -4726,7 +4781,9 @@ function wire() {
   const prB2 = $('#pr-bell-test');
   if (prB2) prB2.onclick = e => {
     e.stopPropagation();
-    if (prNative() && typeof QuranNative.playBell === 'function') {
+    if (prNative() && typeof QuranNative.playBellFor === 'function') {
+      try { const nm = prNextName(); QuranNative.playBellFor('before', nm); prNativeNote('web: test bell → native service (' + nm + ')'); toast('جرس قبل الصلاة بيقول: ' + nm, 3500); } catch (err) { }
+    } else if (prNative() && typeof QuranNative.playBell === 'function') {
       try { QuranNative.playBell('before'); prNativeNote('web: test bell → native service'); toast('الجرس بيشتغل من خدمة التطبيق الأصلية', 3500); } catch (err) { }
       return;
     }
@@ -4766,7 +4823,7 @@ function wire() {
     const cur = prCfg(b.dataset.p)[b.dataset.k];
     prSetCfg(b.dataset.p, b.dataset.k, !cur);
     prAudioUnlock();
-    if (!cur && b.dataset.k !== 's') prBell(b.dataset.k === 'a' ? 'after' : 'before');
+    if (!cur && b.dataset.k !== 's') prBell(b.dataset.k === 'a' ? 'after' : 'before', b.dataset.pn || prNextName());
     prRender();
   });
   const hr = $('#home-resume');
