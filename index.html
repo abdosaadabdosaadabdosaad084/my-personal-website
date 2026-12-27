@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتلاوة وخواطر الشعراوي، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v373">
+<meta name="app-ver" content="v374">
 <meta name="apk-ver" content="11.25">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -781,6 +781,11 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .audchip.ok{color:var(--green);border-color:var(--green-50)}
 .audchip.dl{color:var(--gold);border-color:var(--gold-35)}
 #audback{position:fixed;inset:0;z-index:95;background:var(--scrim);display:none;align-items:flex-end;justify-content:center}
+#updhelp{position:fixed;inset:0;z-index:96;background:var(--scrim);display:none;align-items:flex-end;justify-content:center}
+#updhelp.show{display:flex}
+#updhelp .hdr{font-size:12.5px;color:var(--text-2);line-height:1.95}
+#updhelp .lnk{width:100%;box-sizing:border-box;margin:10px 0;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:11.5px}
+#updhelp .btn{width:100%;margin-top:8px;padding:11px;text-align:center}
 #audsheet .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-bottom:2px}
 #audsheet .sq{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:9px;
   background:var(--panel);border:1px solid var(--border);font-size:11px;color:var(--text);cursor:pointer;font-family:inherit}
@@ -7026,6 +7031,39 @@ function hardUpdate() {
     location.replace(location.pathname + '?u=' + Date.now());
   })();
 }
+const LIVE_URL = 'https://my-personal-website-omega-flax.vercel.app/';
+function liveStampUrl() { return LIVE_URL + '?u=' + Date.now(); }
+/* الأبك القديم بيشغّل نسخة مدمجة جوّاه (file://) وده اللي بيخلي زرار التحديث ميت: التحميل جوه WebView مش بيحصل */
+function updHelpOpen(apkLink) {
+  let el = document.getElementById('updhelp');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'updhelp';
+    el.innerHTML = '<div class="sheet">'
+      + '<h3>تحديث النسخة</h3>'
+      + '<div class="hdr">التطبيق اللي عندك بيشغّل نسخة قديمة متخزنة جوّاه، فزرار التنزيل مش بيعمل حاجة. '
+      + 'دوس «افتح النسخة الجديدة» وهتلاقي آخر نسخة — أو انسخ اللينك وافتحه في كروم.</div>'
+      + '<input id="updhelp-link" class="lnk" readonly dir="ltr">'
+      + '<button class="btn" id="updhelp-open" type="button">افتح النسخة الجديدة</button>'
+      + '<button class="btn" id="updhelp-copy" type="button">انسخ اللينك</button>'
+      + '<button class="btn" id="updhelp-close" type="button">قفل</button>'
+      + '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      const t = e.target;
+      if (t.id === 'updhelp-close' || t.id === 'updhelp') { el.classList.remove('show'); return; }
+      if (t.id === 'updhelp-open') { try { location.href = liveStampUrl(); } catch (err) {} return; }
+      if (t.id === 'updhelp-copy') {
+        const inp = document.getElementById('updhelp-link');
+        try { inp.focus(); inp.select(); document.execCommand('copy'); toast('اتنسخ ✓ — افتحه في كروم', 2600); }
+        catch (err) { try { inp.select(); } catch (e2) {} }
+      }
+    });
+  }
+  const inp = document.getElementById('updhelp-link');
+  if (inp) inp.value = apkLink || liveStampUrl();
+  el.classList.add('show');
+}
 function showUpdateBar(newVer, isApk) {
   if (document.getElementById('updbar')) return;
   const el = document.createElement('div');
@@ -7034,15 +7072,21 @@ function showUpdateBar(newVer, isApk) {
   document.body.appendChild(el);
   const btn = el.querySelector('button');
   if (isApk) {
-    btn.onclick = async () => {
+    btn.onclick = () => {
+      if (btn.disabled) return;
       btn.disabled = true;
-      try {
-        await fetchLatestApk();
-        location.href = apkDlUrl();
-      } catch (e) { try { location.href = SITE; } catch (e2) {} }
-      setTimeout(() => { btn.disabled = false; }, 4000);
+      btn.textContent = 'بيفتح النسخة الجديدة…';
+      const before = location.href;
+      try { location.href = liveStampUrl(); } catch (e) {}
+      setTimeout(() => {
+        if (location.href === before) {
+          btn.disabled = false;
+          btn.textContent = 'نزّل التحديث';
+          updHelpOpen();
+        }
+      }, 2200);
     };
-    return;    /* في الـAPK مفيش تحديث ذاتي: بنقول له ينزّل النسخة الجديدة */
+    return;    /* النسخة المدمجة جوّه الأبك مالهاش تحديث ذاتي: بنفتح النسخة الحية بدلها */
   }
   btn.onclick = hardUpdate;
   const home = !location.hash || location.hash === '#' || location.hash === '#/';
@@ -7101,7 +7145,12 @@ async function checkApkUpdate() {
 }
 (function wireApkCard() {
   const dl = document.getElementById('apkcard-dl');
-  if (dl) dl.onclick = e => { e.stopPropagation(); try { location.href = apkDlUrl(); } catch (err) {} };
+  if (dl) dl.onclick = async e => {
+    e.stopPropagation();
+    const before = location.href;
+    try { await fetchLatestApk(); location.href = apkDlUrl(); } catch (err) {}
+    setTimeout(() => { if (location.href === before) updHelpOpen(apkDlUrl()); }, 2500);
+  };
 })();
 
 /* ================= boot ================= */
