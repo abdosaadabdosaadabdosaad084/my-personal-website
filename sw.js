@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v390';
+const CORE = 'quran-core-v391';
 const HADITH = 'quran-hadith-v1';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
@@ -8,7 +8,7 @@ const ASSETS = [
  './fonts/AmiriQuran-400-arabic.woff2',
  './fonts/Tajawal-400-arabic.woff2',
  './fonts/Tajawal-700-arabic.woff2',
- './quran-data.json',
+ './quran-data.json', './quran-data-v2.json',
  './mushaf.html'
 ];
 

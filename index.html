@@ -7,7 +7,7 @@
 <meta name="description" content="مصحف كامل بالنص العثماني والتلاوة وخواطر الشعراوي، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
 <meta name="app-ver" content="v371">
-<meta name="apk-ver" content="11.22">
+<meta name="apk-ver" content="11.23">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
@@ -559,6 +559,11 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .mtx-body .ayt{display:inline;white-space:normal}
 #view-mimg .mtx-body .allah{color:#d40000}
 #view-mimg .mtx-foot{display:flex;justify-content:center;padding-top:6px}
+#view-mimg .mtx-badge{position:absolute;left:10px;bottom:14px;z-index:6;display:flex;flex-direction:column;gap:1px;
+  padding:5px 9px;border-radius:9px;background:rgba(28,28,28,.82);color:#fff;
+  font-family:'Tajawal',sans-serif;font-size:10.5px;font-weight:800;line-height:1.45;
+  pointer-events:none;opacity:0;transition:opacity .45s ease}
+#view-mimg .mtx-badge.on{opacity:1}
 #view-mimg .mtx-num{width:48px;height:48px;min-width:48px;padding:0;border:none;border-radius:0;display:flex;align-items:center;justify-content:center;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:800;color:#6b5216;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='2'%3E%3Ccircle cx='30' cy='30' r='27'/%3E%3Ccircle cx='30' cy='30' r='21' stroke='%23e0c46a' stroke-width='1.3'/%3E%3Cpath d='M30 3l6 15 15 6-15 6-6 15-6-15-15-6 15-6z' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .mtx-foot{display:flex;justify-content:center;padding-top:2px}
 #mimg-sheet-body .msur{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:0 0 5px;border-radius:9px;border:1px solid #e3d9be;background:#fffdf6;font-family:'Tajawal',sans-serif;font-size:14px;color:#3a2c00}
@@ -1328,6 +1333,7 @@ body.mnew-open{overflow:hidden}
           <div class="mtx-top"><span id="mtx-s1"></span><span id="mtx-s2"></span></div>
           <div class="mtx-body" id="mtx-body"></div>
           <div class="mtx-foot"><span class="mtx-num" id="mtx-num">١</span></div>
+          <div class="mtx-badge" id="mtx-badge" aria-live="polite"><span id="mtx-bj"></span><span id="mtx-bh"></span></div>
         </div>
       </div>
       <div class="mimg-msg" id="mimg-msg" hidden>الصفحة مش محمّلة والنت واقف.</div>
@@ -5353,9 +5359,10 @@ function mtxRender(j, n) {
   const s1 = document.getElementById('mtx-s1'), s2 = document.getElementById('mtx-s2');
   const topEl = document.querySelector('#view-mimg .mtx-top');
   const st0 = ayahs[0] || {};
-  if (s1) s1.textContent = (st0.numberInSurah === 1 && st0.surah) ? (toAr(st0.surah.number) + ' - ' + st0.surah.name) : '';
-  if (topEl) topEl.style.display = (st0.numberInSurah === 1) ? '' : 'none';
-  if (s2) s2.textContent = 'الجزء ' + toAr((ayahs[0] && ayahs[0].juz) || 1);
+  if (s1) s1.textContent = (st0.numberInSurah === 1 && st0.surah) ? (st0.surah.name + ' · ' + toAr(st0.surah.number)) : '';
+  if (topEl) topEl.style.display = '';
+  const juzNo = (ayahs[0] && ayahs[0].juz) || 1;
+  if (s2) s2.textContent = 'الجزء ' + toAr(juzNo);
   const body = document.getElementById('mtx-body');
   if (body) {
     body.innerHTML = ayahs.map(function (a, ai) {
@@ -5417,6 +5424,17 @@ function mtxRender(j, n) {
     body.classList.toggle('s1', ayahs.length < 10);
   }
   const nm = document.getElementById('mtx-num'); if (nm) nm.textContent = toAr(n);
+  const bd = document.getElementById('mtx-badge');
+  if (bd) {
+    const hq = (ayahs[0] && ayahs[0].hizbQuarter) || 0;
+    const hizb = hq ? Math.ceil(hq / 4) : (juzNo * 2 - 1);
+    const bj = document.getElementById('mtx-bj'), bh = document.getElementById('mtx-bh');
+    if (bj) bj.textContent = 'الجزء ' + toAr(juzNo);
+    if (bh) bh.textContent = 'الحزب ' + toAr(hizb);
+    bd.classList.add('on');
+    clearTimeout(window.__mtxBadgeT);
+    window.__mtxBadgeT = setTimeout(function () { bd.classList.remove('on'); }, 3000);
+  }
   mtxFit();
   setTimeout(mtxFit, 700);
   setTimeout(mtxPeekFill, 150);
