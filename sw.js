@@ -1,4 +1,4 @@
-const CORE = 'quran-core-v396';
+const CORE = 'quran-core-v397';
 const HADITH = 'quran-hadith-v1';
 const AUDIO = 'quran-audio-v1';
 const MEDIA = 'quran-media-v1';
@@ -74,12 +74,28 @@ async function cacheFirst(req, cacheName) {
  }
 }
 
+async function shellOk(res) {
+ try {
+ if (!res || !res.ok) return false;
+ const t = await res.clone().text();
+ return t.length > 150000 && t.indexOf('id="jserr"') !== -1 && t.indexOf('playAyah') !== -1 && t.lastIndexOf('</html>') !== -1;
+ } catch (e) { return false; }
+}
+
 async function navFallback(req) {
  const c = await caches.open(CORE);
- /* ١) لو الصفحة المطلوبة نفسها متخزنة نرجعها هي */
+ /* ١) لو الصفحة المطلوبة نفسها متخزنة وسليمة نرجعها هي */
  try {
  const exact = await c.match(req, { ignoreSearch: true });
- if (exact) return exact;
+ if (exact) {
+ if (await shellOk(exact)) return exact;
+ try { await c.delete(req, { ignoreSearch: true }); } catch (e) {}
+ }
+ } catch (err) {}
+ /* ١-ب) النسخة المتخزنة بايظة → نجرّب الشبكة الأول عشان الصفحة متفضلش مكسورة */
+ try {
+ const fresh = await fetch(req);
+ if (fresh && fresh.ok) { try { c.put('./index.html', fresh.clone()); } catch (e) {} return fresh; }
  } catch (err) {}
  const hit = (await c.match('./index.html')) || (await c.match('./'));
  if (hit) {

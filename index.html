@@ -6,7 +6,7 @@
 <title>القرآن الكريم</title>
 <meta name="description" content="مصحف كامل بالنص العثماني والتلاوة وخواطر الشعراوي، يعمل بدون إنترنت">
 <meta name="theme-color" content="#0b1222">
-<meta name="app-ver" content="v374">
+<meta name="app-ver" content="v375">
 <meta name="apk-ver" content="11.27">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -1499,6 +1499,10 @@ body.mnew-open{overflow:hidden}
       <button class="btn danger" id="btn-clear-audio">امسح الصوت</button>
     </div>
     <div class="setrow">
+      <div class="lbl">تشخيص الصوت والشبكة<small>يفحص سيرفرات الصوت والمتصفح</small></div>
+      <button class="btn" id="btn-diag">افحص</button>
+    </div>
+    <div class="setrow">
       <div class="lbl">المساحة المستخدمة<small id="storage">—</small></div>
       <button class="btn" id="btn-refresh">تحديث</button>
     </div>
@@ -1631,6 +1635,56 @@ const isSurahOnly = () => !!SURAH_ONLY[S.settings.reciter];
 const surahAudioUrl = s => SURAH_ONLY[S.settings.reciter](s);
 const playUrl = (s, a) => isSurahOnly() ? surahAudioUrl(s) : ayahUrl(S.settings.reciter, s, a);
 const ayahUrl = (qari, s, a) => `https://www.everyayah.com/data/${qari}/${pad3(s)}${pad3(a)}.mp3`;
+
+/* ===== مصادر الصوت: سيرفر أساسي + بدائل لو محجوب أو واقع ===== */
+const ISL_EDITION = {
+  'Alafasy_128kbps': 'ar.alafasy',
+  'MaherAlMuaiqly128kbps': 'ar.mahermuaiqly',
+  'Minshawy_Murattal_128kbps': 'ar.minshawi',
+  'Husary_128kbps': 'ar.husary',
+  'Abdul_Basit_Murattal_192kbps': 'ar.abdulbasitmurattal',
+  'Abdul_Basit_Mujawwad_128kbps': 'ar.abdulbasitmujawwad',
+  'Saood_ash-Shuraym_128kbps': 'ar.saoodshuraym',
+  'Muhammad_Ayyoub_128kbps': 'ar.muhammadayyoub',
+  'Hudhaify_128kbps': 'ar.hudhaify',
+  'Yasser_Ad-Dussary_128kbps': 'ar.yasseraldossari',
+  'Mohammad_al_Tablaway_128kbps': 'ar.mohamedtablawi'
+};
+const SURAH_OFFSET = [0,7,293,493,669,789,954,1160,1235,1364,1473,1596,1707,1750,1802,1901,2029,2140,2250,2348,2483,2595,2673,2791,2855,2932,3159,3252,3340,3409,3469,3503,3533,3606,3660,3705,3788,3970,4058,4133,4218,4272,4325,4414,4473,4510,4545,4583,4612,4630,4675,4735,4784,4846,4901,4979,5075,5104,5126,5150,5163,5177,5188,5199,5217,5229,5241,5271,5323,5375,5419,5447,5475,5495,5551,5591,5622,5672,5712,5758,5800,5829,5848,5884,5909,5931,5948,5967,5993,6023,6043,6058,6079,6090,6098,6106,6125,6130,6138,6146,6157,6168,6176,6179,6188,6193,6197,6204,6207,6213,6216,6221,6225,6230];
+function parseAyahUrl(u) {
+  const m = String(u || '').match(/everyayah\.com\/data\/([^\/]+)\/(\d{3})(\d{3})\.mp3$/);
+  return m ? { qari: m[1], s: +m[2], a: +m[3] } : null;
+}
+function altAyahUrls(u) {
+  const p = parseAyahUrl(u); if (!p) return [];
+  const ed = ISL_EDITION[p.qari]; if (!ed) return [];
+  return ['https://cdn.islamic.network/quran/audio/128/' + ed + '/' + ((SURAH_OFFSET[p.s - 1] || 0) + p.a) + '.mp3'];
+}
+let AUD_FAIL = (function () {
+  try { const v = JSON.parse(localStorage.getItem('q.audfail') || 'null'); if (v && v.on && Date.now() - (v.ts || 0) < 6 * 3600 * 1000) return 1; } catch (e) {}
+  return 0;
+})();
+function audMarkFail() { AUD_FAIL = 1; try { localStorage.setItem('q.audfail', JSON.stringify({ on: 1, ts: Date.now() })); } catch (e) {} }
+function audMarkOk() { if (AUD_FAIL) { AUD_FAIL = 0; try { localStorage.removeItem('q.audfail'); } catch (e) {} } }
+function audioNetUrl(u) { if (!AUD_FAIL) return u; const al = altAyahUrls(u); return al[0] || u; }
+async function fetchAyahBytes(url) {
+  const tries = [audioNetUrl(url)].concat(altAyahUrls(url));
+  for (let k = 0; k < tries.length; k++) {
+    const u = tries[k];
+    try {
+      const r = await fetch(u, { cache: 'force-cache' });
+      if (!r || !r.ok) continue;
+      const ct = String(r.headers.get('content-type') || '').toLowerCase();
+      if (ct && ct.indexOf('audio') < 0 && ct.indexOf('octet-stream') < 0) continue;
+      const buf = await r.arrayBuffer();
+      if (!buf || buf.byteLength < 2000) continue;
+      if (u !== url && /islamic\.network/.test(u)) audMarkFail();
+      return buf;
+    } catch (e) {}
+  }
+  return null;
+}
+let AY_TRY = null;
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -3773,9 +3827,7 @@ function prepAyah(url) {
   if (AY_P.has(url)) return AY_P.get(url);
   const p = (async () => {
     try {
-      const r = await fetch(url, { cache: 'force-cache' });
-      if (!r || !r.ok) return null;
-      const buf = await r.arrayBuffer();
+      const buf = await fetchAyahBytes(url);
       if (!buf || buf.byteLength < 2000) return null;
       const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
       const m = (await ayMeasure(buf)) || { lead: 0, trail: 0, dur: 0 };
@@ -3846,19 +3898,24 @@ function playAyah(i, meta) {
   const fire = () => {
     if (fired) return; fired = true;
     if (token !== playbackEpoch) return;
-    if (lead > 0.03) { try { aud.currentTime = lead; } catch (e) {} }
     aud.play().then(() => {
       if (token !== playbackEpoch) return;
+      if (lead > 0.03) { try { aud.currentTime = lead; } catch (e) {} }
       S.playing = true; setPlayBtn(true); highlight(i);
       const rr = $('#reader'); if (rr) rr.classList.add('playing');
       startWordSync(S.surah, i, token);
       startAutoScroll(); setMediaMeta();
       prefetchAyah(i + 1);
     }).catch(() => { if (token === playbackEpoch) toast('مش قادر يشغّل الصوت. جرب تاني.'); });
+    if (lead > 0.03) {
+      const seekTo = () => { try { if (Math.abs(aud.currentTime - lead) > 0.05) aud.currentTime = lead; } catch (e) {} };
+      if (aud.readyState >= 1) seekTo(); else aud.addEventListener('loadedmetadata', seekTo, { once: true });
+    }
   };
-  aud.src = (ready && ready.blobUrl) ? ready.blobUrl : url;
-  if (lead > 0.03) { aud.addEventListener('loadedmetadata', fire, { once: true }); setTimeout(fire, 1500); }
-  else fire();
+  const netUrl = audioNetUrl(url);
+  aud.src = (ready && ready.blobUrl) ? ready.blobUrl : netUrl;
+  AY_TRY = { key: url, list: altAyahUrls(url), i: 0, token: token, blob: !!(ready && ready.blobUrl) };
+  fire();
   if (!ready) prepAyah(url);
   setTimeout(() => prefetchAyah(i + 1), 300);
   saveReading(i);
@@ -3874,7 +3931,29 @@ aud.addEventListener('ended', () => {
   else { S.playing = false; setPlayBtn(false); }
 });
 aud.addEventListener('error', () => {
-  if (aud.src) toast('تعذر تحميل الصوت. اتأكد من الاتصال أو نزّل السورة.');
+  const cur = aud.getAttribute('src') || '';
+  if (!cur) return;
+  const t = AY_TRY;
+  if (t && t.token === playbackEpoch && !isSurahOnly()) {
+    /* 1) ملف محفوظ بايظ → نجرب الشبكة */
+    if (t.blob) {
+      t.blob = false;
+      try { aud.src = audioNetUrl(t.key); aud.play().catch(() => {}); return; } catch (e) {}
+    }
+    /* 2) السيرفر الأساسي واقع → السيرفر البديل */
+    if (t.i < t.list.length) {
+      const next = t.list[t.i++];
+      try { aud.src = next; aud.play().catch(() => {}); return; } catch (e) {}
+    }
+  }
+  toast('تعذر تحميل الصوت. اتأكد من الاتصال أو نزّل السورة.');
+});
+aud.addEventListener('playing', () => {
+  try {
+    const cur = aud.getAttribute('src') || '';
+    if (cur.indexOf('islamic.network') !== -1) audMarkFail();
+    else if (cur.indexOf('everyayah.com') !== -1) audMarkOk();
+  } catch (e) {}
 });
 function syncPlayChips() {
   try {
@@ -4360,11 +4439,10 @@ async function downloadAyahFile(a) {
   const url = playUrl(s, a);
   dlPill(true, 12, 'بينزل الآية…');
   try {
-    const r = await fetch(url);
-    if (!r.ok) throw 0;
-    const blob = await r.blob();
+    const buf = await fetchAyahBytes(url);
+    if (!buf) throw 0;
     const c = await caches.open(AUDIO_CACHE);
-    await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    await c.put(url, new Response(buf, { headers: { 'Content-Type': 'audio/mpeg' } }));
     dlPill(true, 100, 'الآية اتحفظت في التطبيق');
     setTimeout(() => dlPill(false), 2600);
     toast('الآية اتحفظت جوه التطبيق — مش في تنزيلات الموبايل', 4200);
@@ -4409,8 +4487,15 @@ async function cacheOneProgress(url, onPct) {
   try {
     const c = await caches.open(AUDIO_CACHE);
     if (await c.match(url)) { onPct && onPct(1); return true; }
-    const r = await fetch(url);
-    if (!r.ok) return false;
+    let r = null;
+    try { r = await fetch(url); } catch (e) { r = null; }
+    if (!r || !r.ok) {
+      const buf = await fetchAyahBytes(url);
+      if (!buf) return false;
+      await c.put(url, new Response(buf, { headers: { 'Content-Type': 'audio/mpeg' } }));
+      onPct && onPct(1);
+      return true;
+    }
     const len = +(r.headers.get('content-length') || 0);
     if (!r.body || !len) { await c.put(url, r.clone()); onPct && onPct(1); return true; }
     const rd = r.body.getReader();
@@ -7155,40 +7240,52 @@ async function checkApkUpdate() {
 
 /* ================= boot ================= */
 (async function boot() {
-  wipeStaleCaches();
-  wireMini();
-  setTimeout(syncMini, 1200);
-  fillReciters();
-  applySettings();
-  wire();
-  initInstall();
-  try { renderSurahList(); } catch (e) { console.warn('list', e); }
+  /* كل خطوة معزولة: أي خطأ في خطوة ميفضلش يوقف التطبيق كله */
+  const BOOTERR = [];
+  window.__bootErr = BOOTERR;
+  const step = (name, fn) => {
+    try {
+      const r = fn();
+      if (r && r.catch) r.catch(e => { BOOTERR.push(name + ': ' + ((e && e.message) || e)); });
+    } catch (e) { BOOTERR.push(name + ': ' + ((e && e.message) || e)); }
+  };
+  step('wipe', () => wipeStaleCaches());
+  step('mini', () => wireMini());
+  step('mini2', () => setTimeout(syncMini, 1200));
+  step('reciters', () => fillReciters());
+  step('settings', () => applySettings());
+  step('wire', () => wire());
+  step('install', () => initInstall());
+  step('list', () => renderSurahList());
   const wasReading = !!(S.last && S.last.open);
   const hadHash = /^#\/(surah|mpage|mushaf|index|tafsir|search|tajweed|seerah|hadith|names|settings|prayer)/.test(location.hash || '');
   if (!hadHash) { try { location.replace('#/prayer'); } catch (e) { location.hash = '#/prayer'; } }
-  try { route(); } catch (e) { console.warn('route', e); }
+  step('route', () => route());
   try { window.__rootView = (typeof S !== 'undefined' && S.view) ? S.view : 'home'; } catch (e) { }
-  updateNet();
-  initSW();
-  startTimingPrefetch();
-  startAudioPrefetch();
-  startHadithPrefetch();
-  window.addEventListener('online', () => { startAudioPrefetch(); startHadithPrefetch(); checkApkUpdate(); });
-  try {
+  step('net', () => updateNet());
+  step('sw', () => initSW());
+  step('prefetch', () => startTimingPrefetch());
+  step('audio', () => startAudioPrefetch());
+  step('hadith', () => startHadithPrefetch());
+  step('events', () => {
+    window.addEventListener('online', () => { try { startAudioPrefetch(); startHadithPrefetch(); checkApkUpdate(); } catch (e) {} });
     const _c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (_c && _c.addEventListener) _c.addEventListener('change', () => { startAudioPrefetch(); });
-  } catch (e) {}
-  checkAppVersion();
-  checkApkUpdate();
-  setTimeout(checkAppVersion, 4000);
-  setTimeout(checkApkUpdate, 4000);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkAppVersion(); checkApkUpdate(); } });
-  if (prState().lat != null) { prLoad(false); } else { prRender(); }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateNet(); prCatchUp(); prRender(); } });
-  window.addEventListener('focus', () => prCatchUp());
-  window.addEventListener('pageshow', () => prCatchUp());
-  window.addEventListener('online', () => prCatchUp());
-  setTimeout(prSetupPrompt, 1200);
+    if (_c && _c.addEventListener) _c.addEventListener('change', () => { try { startAudioPrefetch(); } catch (e) {} });
+  });
+  step('ver', () => checkAppVersion());
+  step('apk', () => checkApkUpdate());
+  step('ver2', () => setTimeout(checkAppVersion, 4000));
+  step('apk2', () => setTimeout(checkApkUpdate, 4000));
+  step('vis', () => document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { try { checkAppVersion(); checkApkUpdate(); } catch (e) {} } }));
+  step('pr', () => { if (prState().lat != null) { prLoad(false); } else { prRender(); } });
+  step('pr2', () => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { updateNet(); prCatchUp(); prRender(); } catch (e) {} } });
+    window.addEventListener('focus', () => { try { prCatchUp(); } catch (e) {} });
+    window.addEventListener('pageshow', () => { try { prCatchUp(); } catch (e) {} });
+    window.addEventListener('online', () => { try { prCatchUp(); } catch (e) {} });
+  });
+  step('prsetup', () => setTimeout(prSetupPrompt, 1200));
+  try { if (BOOTERR.length) localStorage.setItem('q.booterr', BOOTERR.join(' | ').slice(0, 600)); } catch (e) {}
 })();
 </script>
 
@@ -7512,10 +7609,11 @@ async function checkApkUpdate() {
 })();
 </script>
 
-<div id="jserr" hidden><b>حصل خطأ في الصفحة</b><span id="jserr-t"></span><button type="button" id="jserr-x">×</button></div>
+<div id="jserr" hidden><b>حصل خطأ في الصفحة</b><span id="jserr-t"></span><button type="button" id="jserr-diag">تشخيص</button><button type="button" id="jserr-x">×</button></div>
 <style>#jserr{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#3a1414;color:#ffd9d9;border:1px solid #ff8080;border-radius:12px;padding:10px 36px 10px 12px;font-size:12px;line-height:1.5;direction:rtl}
 #jserr b{display:block;font-size:13px;margin-bottom:4px}#jserr span{word-break:break-word;opacity:.9}
-#jserr button{position:absolute;left:6px;top:6px;background:none;border:0;color:#ffd9d9;font-size:20px;line-height:1}</style>
+#jserr button{position:absolute;left:6px;top:6px;background:none;border:0;color:#ffd9d9;font-size:20px;line-height:1}
+#jserr-diag{position:static!important;background:#ffd9d9!important;color:#3a1414!important;border-radius:8px!important;font-size:12px!important;font-weight:700!important;padding:6px 10px!important;margin-top:8px!important;font-family:inherit!important}</style>
 <script id="jserr-js">
 (function(){
   function show(msg){
@@ -7541,6 +7639,120 @@ async function checkApkUpdate() {
   if(x) x.onclick=function(){ document.getElementById('jserr').hidden=true; };
 })();
 </script>
+
+<div id="diagp" hidden>
+  <div class="diagbox">
+    <div class="diagh"><b>تشخيص التطبيق</b><button id="diagp-x" type="button" aria-label="قفل">×</button></div>
+    <pre id="diagt">بيجمع البيانات…</pre>
+    <div class="diagb"><button id="diagp-copy" type="button">انسخ التقرير</button><button id="diagp-fix" type="button">أصلح التطبيق</button><button id="diagp-close" type="button">قفل</button></div>
+  </div>
+</div>
+<style>
+#diagp{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+#diagp[hidden]{display:none}
+.diagbox{background:#12203a;color:#e9eefb;width:100%;max-height:86vh;border-radius:16px 16px 0 0;padding:12px 12px 14px;box-shadow:0 -8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.diagh{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#facc15;margin-bottom:8px}
+.diagh button{background:none;border:0;color:#e9eefb;font-size:22px;line-height:1;padding:0 4px}
+#diagt{background:#0b1424;border:1px solid #23334f;border-radius:10px;padding:10px;font-size:11px;line-height:1.65;white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:60vh;direction:rtl;text-align:right;margin:0}
+.diagb{display:flex;gap:8px;margin-top:10px}
+.diagb button{flex:1;background:#facc15;color:#0f0e2e;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:700;font-family:inherit}
+.diagb button:last-child{background:#23334f;color:#e9eefb}
+</style>
+<script id="diag-js">
+(function(){
+  var PROBES = [
+    ['everyayah', 'https://www.everyayah.com/data/Alafasy_128kbps/001001.mp3'],
+    ['islamic',   'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3'],
+    ['mp3quran',  'https://cdn.mp3quran.net/audio/hatem-waer/r1/001.mp3'],
+    ['way2quran', 'https://media.way2quran.com/ahmed-tamim-al-maraghi/hafs-an-asim/1.mp3'],
+    ['adhan-محلي', './adhan-1.mp3'],
+    ['aladhan',   'https://api.aladhan.com/v1/timings/28-12-2026?latitude=31.2&longitude=29.92&method=5'],
+    ['quran-api', 'https://api.qurancdn.com/api/qdc/audio/reciters/7/audio_files?chapter=1&segments=true']
+  ];
+  var box = document.getElementById('diagp'), pre = document.getElementById('diagt');
+  function head(){
+    var ua = navigator.userAgent || '';
+    var m = ua.match(/Chrome\/([0-9.]+)/) || ua.match(/Version\/([0-9.]+)/);
+    var av = (document.querySelector('meta[name=app-ver]') || {}).content || '?';
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var L = [];
+    L.push('نسخة التطبيق: ' + av);
+    L.push('المتصفح: ' + (m ? m[0] : 'مش معروف'));
+    L.push('UA: ' + ua);
+    L.push('الشاشة: ' + screen.width + '×' + screen.height + ' @' + (window.devicePixelRatio || 1));
+    L.push('أونلاين: ' + (navigator.onLine ? 'نعم' : 'لأ') + (c ? ' · ' + (c.effectiveType || '?') + ' · توفير بيانات: ' + (c.saveData ? 'نعم' : 'لأ') : ''));
+    L.push('service worker: ' + (('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? 'شغال' : 'مسجل بدون سيطرة') : 'مش مدعوم'));
+    L.push('caches: ' + (('caches' in window) ? 'متاح' : 'مش متاح') + ' · IndexedDB: ' + (('indexedDB' in window) ? 'متاح' : 'مش متاح'));
+    L.push('كود التطبيق: ' + (typeof window.playAyah === 'function' ? 'محمّل' : 'مش محمّل') + ' · عنصر الصوت: ' + (document.getElementById('aud') ? 'موجود' : 'مفقود'));
+    L.push('AudioContext: ' + (function(){ try { return (window.AudioContext || window.webkitAudioContext) ? 'مدعوم' : 'مش مدعوم'; } catch(e){ return 'خطأ'; } })());
+    L.push('مصدر الصوت الحالي: ' + (function(){ try { return (localStorage.getItem('q.audfail') ? 'البديل (islamic.network)' : 'everyayah'); } catch(e){ return '?'; } })());
+    try { L.push('آخر خطأ محفوظ: ' + (localStorage.getItem('q.lasterr') || 'مفيش')); } catch(e){}
+    return L.join('\n');
+  }
+  function probe(u){
+    return new Promise(function(res){
+      var t0 = Date.now(), done = false;
+      function fin(txt){ if (done) return; done = true; res(txt + '  (' + (Date.now() - t0) + 'ms)'); }
+      var ctl = null;
+      try { ctl = window.AbortController ? new AbortController() : null; } catch(e){}
+      var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch(e){} fin('⏱ مفيش رد'); }, 9000);
+      try {
+        fetch(u, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function(r){
+          clearTimeout(tm);
+          fin(r.ok ? ('✓ HTTP ' + r.status + ' · ' + (r.headers.get('content-type') || '')) : ('✗ HTTP ' + r.status));
+        }).catch(function(e){ clearTimeout(tm); fin('✗ فشل: ' + ((e && (e.name || e.message)) || 'خطأ')); });
+      } catch (e) { clearTimeout(tm); fin('✗ فشل: ' + ((e && e.message) || e)); }
+    });
+  }
+  function run(){
+    pre.textContent = head() + '\n\nبفحص السيرفرات…';
+    var names = [], ps = [];
+    for (var i = 0; i < PROBES.length; i++) { names.push(PROBES[i][0]); ps.push(probe(PROBES[i][1])); }
+    Promise.all(ps).then(function(rs){
+      var out = [head(), '', '— السيرفرات —'];
+      for (var k = 0; k < rs.length; k++) out.push(names[k] + ': ' + rs[k]);
+      out.push('', 'لو كل السيرفرات ✓ والمشكلة لسه موجودة، ابعت التقرير ده زي ما هو.');
+      pre.textContent = out.join('\n');
+    });
+  }
+  function open(){ box.hidden = false; run(); }
+  function close(){ box.hidden = true; }
+  document.getElementById('diagp-x').onclick = close;
+  document.getElementById('diagp-fix').onclick = function(){
+    try {
+      if (!confirm('هيمسح ملفات التطبيق المتخزنة ويعيد التحميل من النت. آخر صفحة والإعدادات مش هتتأثر. تمام؟')) return;
+      pre.textContent = 'بينضّف ويحمّل من جديد…';
+      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function(rs){ for (var i=0;i<rs.length;i++){ try { rs[i].unregister(); } catch(e){} } }); } catch(e){}
+      try { if (window.caches && caches.keys) caches.keys().then(function(ks){ for (var i=0;i<ks.length;i++){ try { caches.delete(ks[i]); } catch(e){} } }); } catch(e){}
+      setTimeout(function(){ location.replace(location.pathname + '?fix=' + Date.now()); }, 500);
+    } catch (e) {}
+  };
+  document.getElementById('diagp-close').onclick = close;
+  document.getElementById('diagp-copy').onclick = function(){
+    var t = pre.textContent || '';
+    function ok(){ try { this.textContent = 'اتنسخ ✓'; } catch(e){} }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function(){}, function(){ fallback(); });
+      } else fallback();
+    } catch (e) { fallback(); }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) {}
+    }
+  };
+  window.__diagOpen = open;
+  var b = document.getElementById('btn-diag');
+  if (b) b.onclick = open;
+  var eb = document.getElementById('jserr-diag');
+  if (eb) eb.onclick = open;
+})();
+</script>
+
 </body>
 
                                                                                                                                                                                                                </html>
