@@ -84,21 +84,24 @@ async function shellOk(res) {
 
 async function navFallback(req) {
  const c = await caches.open(CORE);
- /* ١) لو الصفحة المطلوبة نفسها متخزنة وسليمة نرجعها هي */
+ /* ١) الشبكة الأول بمهلة قصيرة: أي نشر جديد يوصل من أول فتحة، ومفيش نسخة قديمة تخدم */
  try {
- const exact = await c.match(req, { ignoreSearch: true });
- if (exact) {
- if (await shellOk(exact)) return exact;
- try { await c.delete(req, { ignoreSearch: true }); } catch (e) {}
+ const fresh = await Promise.race([
+ fetch(req),
+ new Promise(function (res) { setTimeout(function () { res(null); }, 3500); })
+ ]);
+ if (fresh && fresh.ok) {
+ try { c.put('./index.html', fresh.clone()); } catch (e) {}
+ return fresh;
  }
  } catch (err) {}
- /* ١-ب) النسخة المتخزنة بايظة → نجرّب الشبكة الأول عشان الصفحة متفضلش مكسورة */
+ /* ٢) مفيش نت أو بطيء → الكاش، بس لو سليم */
  try {
- const fresh = await fetch(req);
- if (fresh && fresh.ok) { try { c.put('./index.html', fresh.clone()); } catch (e) {} return fresh; }
+ const exact = await c.match(req, { ignoreSearch: true });
+ if (exact && await shellOk(exact)) return exact;
  } catch (err) {}
  const hit = (await c.match('./index.html')) || (await c.match('./'));
- if (hit) {
+ if (hit && await shellOk(hit)) {
  /* ٢) نحدّث كاش الصفحة الرئيسية بس لما الطلب يكون فعلاً ليها — مش أي تنقّل */
  try {
  const p = new URL(req.url).pathname;
@@ -120,3 +123,4 @@ async function navFallback(req) {
 // d338
 
 // e339
+// f340 network-first shell
