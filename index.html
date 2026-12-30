@@ -760,12 +760,12 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .mpnav button[disabled]{opacity:.3}
 .mpnav b{color:#e6e9ef;font-size:14px;font-weight:700}
 /* ---------- مؤشّر تحميل الصوت ---------- */
-#apbar{position:fixed;left:50%;bottom:76px;transform:translate(-50%,8px);z-index:60;pointer-events:none;
-  background:rgba(15,18,27,.9);color:#e6e9ef;font-family:'Tajawal',sans-serif;font-size:11.5px;font-weight:700;
-  padding:6px 12px 7px;border-radius:999px;border:1px solid rgba(200,161,58,.45);box-shadow:0 6px 18px -10px #000;
-  opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:78vw;overflow:hidden}
-#apbar.on{opacity:1;transform:translate(-50%,0)}
-#apbar i{display:block;height:2px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+#apbar{display:none;align-items:center;gap:8px;margin:6px 2px 0;pointer-events:none;
+  color:#cbb26a;font-family:'Tajawal',sans-serif;font-size:10.5px;font-weight:700;
+  white-space:nowrap;overflow:hidden;opacity:0;transition:opacity .25s}
+#apbar.on{display:flex;opacity:1}
+#apbar #apbar-t{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis}
+#apbar i{flex:1 1 auto;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 #apbar i b{display:block;height:100%;width:0;background:#c8a13a;border-radius:2px;transition:width .3s}
 /* ---------- علامة الصوت المنزّل (ثابتة) ---------- */
 .astat{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:6px 0 2px;padding:7px 10px;border-radius:10px;
@@ -1564,6 +1564,7 @@ body.mnew-open{overflow:hidden}
       <div id="r-prog"><i id="r-prog-fill"></i><b id="r-prog-knob"></b><span class="seek-tip" id="r-prog-tip" hidden></span></div>
       <div id="spd3" role="group" aria-label="سرعة القراءة"><b data-spd="0"></b><b data-spd="1"></b><b data-spd="2"></b><b data-spd="3"></b></div>
     </div>
+    <div id="apbar"><span id="apbar-t">الصوت</span><i><b></b></i></div>
     <div class="qari-note" id="qari-note" hidden>صوت السورة كاملة — من غير تلوين كلمات</div>
   </div>
   <div class="rbody" id="r-body"></div>
@@ -7329,7 +7330,6 @@ async function checkApkUpdate() {
   </div>
 </div>
 
-<div id="apbar"><span id="apbar-t">الصوت</span><i><b></b></i></div>
 
 <script>
 (function(){
