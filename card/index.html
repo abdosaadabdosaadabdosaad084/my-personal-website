@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d3529">
+<title>اخربش الكارت وشوف | التطبيق القرآني</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fdfcfb;color:#211f1d;font-family:'Amiri','Noto Naskh Arabic','Segoe UI',system-ui,-apple-system,sans-serif}
+.site-bar{height:60px;background:linear-gradient(160deg,#123c31,#0a2a21);display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(220,182,114,.45)}
+.site-bar a{color:#f0d69b;text-decoration:none;font-size:19px;font-weight:700}
+.site-bar span{color:#a98f5f;font-size:11px;direction:ltr}
+.page{max-width:520px;margin:0 auto;padding:26px 18px 40px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px;font-weight:700;text-align:center}
+.fact{color:#6f6a66;font-size:14px;margin:0 0 14px;text-align:center}
+.intro{font-size:16px;line-height:1.7;color:#3c3835;margin:0 0 22px;text-align:center}
+.sc-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0 26px}
+.sc-card{position:relative;width:100%;max-width:366px;border-radius:24px;padding:5px;background:linear-gradient(155deg,#d9b978,#8a6326 45%,#c8a05c 78%,#7d5720);box-shadow:0 22px 44px -26px rgba(9,40,32,.6),0 1px 0 rgba(255,255,255,.35) inset}
+.sc-face{position:relative;border-radius:20px;overflow:hidden;min-height:424px;background:radial-gradient(120% 90% at 50% 8%,#1b4d3d 0%,#10382c 45%,#0a2a21 100%);box-shadow:0 0 0 1px rgba(226,191,122,.42) inset}
+.sc-body{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:424px;padding:30px 22px}
+.sc-kind{font-size:13px;line-height:1;color:#241703;padding:7px 15px 8px;border-radius:999px;background:linear-gradient(180deg,#f4dda6,#d3a95e)}
+.sc-won{margin:0;font-size:19px;font-weight:700;color:#e8c88a;text-align:center}
+.sc-ayah{margin:0;color:#f7ecd3;text-align:center;line-height:2.05}
+.sc-source{margin:0;font-size:15px;color:#dcb672;text-align:center}
+.sc-source::before{content:'';display:block;width:46px;height:1px;margin:0 auto 10px;background:linear-gradient(90deg,rgba(220,182,114,0),rgba(220,182,114,.9),rgba(220,182,114,0))}
+canvas.sc-cover{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:20px;transition:opacity .46s ease;opacity:1}
+canvas.sc-cover.is-open{opacity:0;pointer-events:none}
+.sc-actions{display:flex;justify-content:center;align-items:center;min-height:48px;width:100%}
+.sc-next{font-family:inherit;font-size:17px;font-weight:700;color:#241703;min-height:48px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6e0aa,#d6ab5f);box-shadow:0 10px 20px -12px rgba(9,40,32,.8),0 1px 0 rgba(255,255,255,.6) inset;cursor:pointer}
+.sc-open{font-family:inherit;font-size:15px;color:#6f6a66;min-height:44px;padding:0 14px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.sc-hint{margin:0;font-size:13px;color:#6f6a66;text-align:center}
+h2{font-size:19px;margin:26px 0 10px}
+.rows{border-top:1px solid #e8e5e2}
+.row{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid #e8e5e2;font-size:15px}
+.row b{font-weight:700;color:#4a4643;white-space:nowrap}
+.row span{color:#3c3835;text-align:left}
+.closing{margin-top:22px;font-size:14px;line-height:1.7;color:#6f6a66;text-align:center}
+@media (max-width:360px){.sc-face,.sc-body{min-height:396px}.sc-body{padding:26px 18px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="site-bar"><a href="/my-personal-website/">التطبيق القرآني</a><span>abdosaadabdosaadabdosaad084.github.io</span></div>
+<div class="page">
+<h1>اخربش الكارت وشوف</h1>
+<p class="fact">٢٨ كارت</p>
+<p class="intro">اخربش الغطا الذهبي بصبعك، وتحت منه آية أو دعاء أو حكمة. كل كارت غير اللي قبله، والمصدر مكتوب تحته.</p>
+<div class="sc-wrap">
+  <div class="sc-card">
+    <div class="sc-face" id="face">
+      <div class="sc-body" id="body">
+        <span class="sc-kind" id="kind" hidden></span>
+        <p class="sc-won" id="won">كسبت: آية</p>
+        <p class="sc-ayah" id="ayah"></p>
+        <p class="sc-source" id="source"></p>
+      </div>
+      <canvas class="sc-cover" id="cover"></canvas>
+    </div>
+  </div>
+  <div class="sc-actions"><button type="button" class="sc-open" id="open">افتح من غير خربشة</button></div>
+  <p class="sc-hint" id="hint">اخربش الغطا بصبعك، والكارت هيتفتح لوحده</p>
+</div>
+<h2>اللي جوه الكروت</h2>
+<div class="rows">
+  <div class="row"><b>النصوص</b><span>٢٨ نص قرآني: آيات وأدعية، منقولة حرفيًا من نص المصحف.</span></div>
+  <div class="row"><b>المصدر</b><span>اسم السورة ورقم الآية مكتوبين تحت كل نص.</span></div>
+  <div class="row"><b>الترتيب</b><span>عشوائي، ومفيش كارت بيتكرر ورا اللي قبله.</span></div>
+</div>
+<p class="closing">النصوص كلها من نص المصحف المتداول، ومن غير أي إضافة أو تأليف.</p>
+</div>
+<script>
+var CARDS = [{"id": "94:5", "text": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا", "surah": "الشرح", "ayah": 5, "type": "آية", "kind": "رجاء"}, {"id": "94:6", "text": "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", "surah": "الشرح", "ayah": 6, "type": "آية", "kind": "رجاء"}, {"id": "93:3", "text": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", "surah": "الضحى", "ayah": 3, "type": "آية", "kind": "رجاء"}, {"id": "93:5", "text": "وَلَسَوۡفَ يُعۡطِيكَ رَبُّكَ فَتَرۡضَىٰٓ", "surah": "الضحى", "ayah": 5, "type": "آية", "kind": "رجاء"}, {"id": "39:53", "text": "قُلۡ يَٰعِبَادِيَ ٱلَّذِينَ أَسۡرَفُواْ عَلَىٰٓ أَنفُسِهِمۡ لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًاۚ إِنَّهُۥ هُوَ ٱلۡغَفُورُ ٱلرَّحِيمُ", "surah": "الزمر", "ayah": 53, "type": "آية", "kind": "رحمة"}, {"id": "2:186", "text": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌۖ أُجِيبُ دَعۡوَةَ ٱلدَّاعِ إِذَا دَعَانِۖ فَلۡيَسۡتَجِيبُواْ لِي وَلۡيُؤۡمِنُواْ بِي لَعَلَّهُمۡ يَرۡشُدُونَ", "surah": "البقرة", "ayah": 186, "type": "آية", "kind": "قرب الله"}, {"id": "21:87", "text": "وَذَا ٱلنُّونِ إِذ ذَّهَبَ مُغَٰضِبٗا فَظَنَّ أَن لَّن نَّقۡدِرَ عَلَيۡهِ فَنَادَىٰ فِي ٱلظُّلُمَٰتِ أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ", "surah": "الأنبياء", "ayah": 87, "type": "دعاء", "kind": "دعاء"}, {"id": "21:83", "text": "وَأَيُّوبَ إِذۡ نَادَىٰ رَبَّهُۥٓ أَنِّي مَسَّنِيَ ٱلضُّرُّ وَأَنتَ أَرۡحَمُ ٱلرَّٰحِمِينَ", "surah": "الأنبياء", "ayah": 83, "type": "دعاء", "kind": "دعاء"}, {"id": "2:152", "text": "فَٱذۡكُرُونِيٓ أَذۡكُرۡكُمۡ وَٱشۡكُرُواْ لِي وَلَا تَكۡفُرُونِ", "surah": "البقرة", "ayah": 152, "type": "آية", "kind": "ذكر وشكر"}, {"id": "14:7", "text": "وَإِذۡ تَأَذَّنَ رَبُّكُمۡ لَئِن شَكَرۡتُمۡ لَأَزِيدَنَّكُمۡۖ وَلَئِن كَفَرۡتُمۡ إِنَّ عَذَابِي لَشَدِيدٞ", "surah": "إبراهيم", "ayah": 7, "type": "آية", "kind": "شكر"}, {"id": "13:28", "text": "ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ", "surah": "الرعد", "ayah": 28, "type": "حكمة", "kind": "طمأنينة"}, {"id": "54:17", "text": "وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ", "surah": "القمر", "ayah": 17, "type": "آية", "kind": "تدبّر"}, {"id": "2:45", "text": "وَٱسۡتَعِينُواْ بِٱلصَّبۡرِ وَٱلصَّلَوٰةِۚ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى ٱلۡخَٰشِعِينَ", "surah": "البقرة", "ayah": 45, "type": "حكمة", "kind": "صبر"}, {"id": "3:139", "text": "وَلَا تَهِنُواْ وَلَا تَحۡزَنُواْ وَأَنتُمُ ٱلۡأَعۡلَوۡنَ إِن كُنتُم مُّؤۡمِنِينَ", "surah": "آل عمران", "ayah": 139, "type": "آية", "kind": "ثبات"}, {"id": "29:69", "text": "وَٱلَّذِينَ جَٰهَدُواْ فِينَا لَنَهۡدِيَنَّهُمۡ سُبُلَنَاۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلۡمُحۡسِنِينَ", "surah": "العنكبوت", "ayah": 69, "type": "حكمة", "kind": "سعي"}, {"id": "3:173", "text": "ٱلَّذِينَ قَالَ لَهُمُ ٱلنَّاسُ إِنَّ ٱلنَّاسَ قَدۡ جَمَعُواْ لَكُمۡ فَٱخۡشَوۡهُمۡ فَزَادَهُمۡ إِيمَٰنٗا وَقَالُواْ حَسۡبُنَا ٱللَّهُ وَنِعۡمَ ٱلۡوَكِيلُ", "surah": "آل عمران", "ayah": 173, "type": "آية", "kind": "توكّل"}, {"id": "65:3", "text": "وَيَرۡزُقۡهُ مِنۡ حَيۡثُ لَا يَحۡتَسِبُۚ وَمَن يَتَوَكَّلۡ عَلَى ٱللَّهِ فَهُوَ حَسۡبُهُۥٓۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمۡرِهِۦۚ قَدۡ جَعَلَ ٱللَّهُ لِكُلِّ شَيۡءٖ قَدۡرٗا", "surah": "الطلاق", "ayah": 3, "type": "آية", "kind": "رزق وتوكّل"}, {"id": "23:118", "text": "وَقُل رَّبِّ ٱغۡفِرۡ وَٱرۡحَمۡ وَأَنتَ خَيۡرُ ٱلرَّٰحِمِينَ", "surah": "المؤمنون", "ayah": 118, "type": "دعاء", "kind": "دعاء"}, {"id": "25:74", "text": "وَٱلَّذِينَ يَقُولُونَ رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعۡيُنٖ وَٱجۡعَلۡنَا لِلۡمُتَّقِينَ إِمَامًا", "surah": "الفرقان", "ayah": 74, "type": "دعاء", "kind": "دعاء"}, {"id": "14:40", "text": "رَبِّ ٱجۡعَلۡنِي مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِيۚ رَبَّنَا وَتَقَبَّلۡ دُعَآءِ", "surah": "إبراهيم", "ayah": 40, "type": "دعاء", "kind": "دعاء"}, {"id": "14:41", "text": "رَبَّنَا ٱغۡفِرۡ لِي وَلِوَٰلِدَيَّ وَلِلۡمُؤۡمِنِينَ يَوۡمَ يَقُومُ ٱلۡحِسَابُ", "surah": "إبراهيم", "ayah": 41, "type": "دعاء", "kind": "دعاء"}, {"id": "3:8", "text": "رَبَّنَا لَا تُزِغۡ قُلُوبَنَا بَعۡدَ إِذۡ هَدَيۡتَنَا وَهَبۡ لَنَا مِن لَّدُنكَ رَحۡمَةًۚ إِنَّكَ أَنتَ ٱلۡوَهَّابُ", "surah": "آل عمران", "ayah": 8, "type": "دعاء", "kind": "دعاء"}, {"id": "2:201", "text": "وَمِنۡهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةٗ وَفِي ٱلۡأٓخِرَةِ حَسَنَةٗ وَقِنَا عَذَابَ ٱلنَّارِ", "surah": "البقرة", "ayah": 201, "type": "دعاء", "kind": "دعاء"}, {"id": "20:114", "text": "فَتَعَٰلَى ٱللَّهُ ٱلۡمَلِكُ ٱلۡحَقُّۗ وَلَا تَعۡجَلۡ بِٱلۡقُرۡءَانِ مِن قَبۡلِ أَن يُقۡضَىٰٓ إِلَيۡكَ وَحۡيُهُۥۖ وَقُل رَّبِّ زِدۡنِي عِلۡمٗا", "surah": "طه", "ayah": 114, "type": "آية", "kind": "علم"}, {"id": "103:3", "text": "إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّٰلِحَٰتِ وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ", "surah": "العصر", "ayah": 3, "type": "حكمة", "kind": "حكمة"}, {"id": "16:97", "text": "مَنۡ عَمِلَ صَٰلِحٗا مِّن ذَكَرٍ أَوۡ أُنثَىٰ وَهُوَ مُؤۡمِنٞ فَلَنُحۡيِيَنَّهُۥ حَيَوٰةٗ طَيِّبَةٗۖ وَلَنَجۡزِيَنَّهُمۡ أَجۡرَهُم بِأَحۡسَنِ مَا كَانُواْ يَعۡمَلُونَ", "surah": "النحل", "ayah": 97, "type": "آية", "kind": "عمل"}, {"id": "55:60", "text": "هَلۡ جَزَآءُ ٱلۡإِحۡسَٰنِ إِلَّا ٱلۡإِحۡسَٰنُ", "surah": "الرحمن", "ayah": 60, "type": "حكمة", "kind": "إحسان"}, {"id": "49:13", "text": "يَٰٓأَيُّهَا ٱلنَّاسُ إِنَّا خَلَقۡنَٰكُم مِّن ذَكَرٖ وَأُنثَىٰ وَجَعَلۡنَٰكُمۡ شُعُوبٗا وَقَبَآئِلَ لِتَعَارَفُوٓاْۚ إِنَّ أَكۡرَمَكُمۡ عِندَ ٱللَّهِ أَتۡقَىٰكُمۡۚ إِنَّ ٱللَّهَ عَلِيمٌ خَبِيرٞ", "surah": "الحجرات", "ayah": 13, "type": "حكمة", "kind": "حكمة"}];
+(function(){
+  var GRID_COLS=44, GRID_ROWS=56, REVEAL_AT=0.42, BRUSH=26;
+  var ar=function(v){return String(v).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[Number(d)];});};
+  function shuffled(n,avoid){var a=[];for(var i=0;i<n;i++)a.push(i);for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t;}if(a[0]===avoid&&a.length>1){var s=a[0];a[0]=a[a.length-1];a[a.length-1]=s;}return a;}
+  var queue=shuffled(CARDS.length,-1);
+  var face=document.getElementById('face'), cover=document.getElementById('cover'), body=document.getElementById('body');
+  var kindEl=document.getElementById('kind'), wonEl=document.getElementById('won'), ayahEl=document.getElementById('ayah'), sourceEl=document.getElementById('source');
+  var hintEl=document.getElementById('hint'), openBtn=document.getElementById('open');
+  var st={w:0,h:0,grid:new Uint8Array(GRID_COLS*GRID_ROWS),hit:0,done:false,drawing:false,lx:0,ly:0};
+  var revealed=false, lastProgress=0;
+  function card(){return CARDS[queue[0]];}
+  function sizeFor(len){return len<=60?27:len<=100?24:len<=140?21:19;}
+  function paint(){
+    var r=face.getBoundingClientRect(), w=Math.max(1,Math.round(r.width)), h=Math.max(1,Math.round(r.height));
+    var dpr=Math.min(window.devicePixelRatio||1,2.5);
+    cover.width=Math.round(w*dpr); cover.height=Math.round(h*dpr);
+    var c=cover.getContext('2d'); if(!c) return;
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+    st={w:w,h:h,grid:new Uint8Array(GRID_COLS*GRID_ROWS),hit:0,done:false,drawing:false,lx:0,ly:0};
+    var foil=c.createLinearGradient(0,0,w,h);
+    foil.addColorStop(0,'#f8ecc8');foil.addColorStop(.22,'#e0bd77');foil.addColorStop(.44,'#c99a48');foil.addColorStop(.62,'#efd79c');foil.addColorStop(.82,'#c1933f');foil.addColorStop(1,'#a97f36');
+    c.fillStyle=foil;c.fillRect(0,0,w,h);
+    c.save();
+    for(var x=-h;x<w+h;x+=3){c.strokeStyle=(x%6===0)?'rgba(255,255,255,0.16)':'rgba(120,80,20,0.09)';c.lineWidth=1;c.beginPath();c.moveTo(x,0);c.lineTo(x+h,h);c.stroke();}
+    c.restore();
+    c.save();c.strokeStyle='rgba(255,255,255,0.13)';c.lineWidth=1;
+    for(var y=14;y<h;y+=26){for(var x2=14;x2<w;x2+=26){c.beginPath();c.arc(x2,y,1.5,0,Math.PI*2);c.stroke();}}
+    c.restore();
+    var sheen=c.createLinearGradient(0,0,w,h*.7);
+    sheen.addColorStop(0,'rgba(255,255,255,0)');sheen.addColorStop(.34,'rgba(255,255,255,0.34)');sheen.addColorStop(.46,'rgba(255,255,255,0.06)');sheen.addColorStop(.62,'rgba(255,255,255,0.22)');sheen.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=sheen;c.fillRect(0,0,w,h);
+    var vig=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.28,w/2,h/2,Math.max(w,h)*.8);
+    vig.addColorStop(0,'rgba(52,32,4,0)');vig.addColorStop(1,'rgba(52,32,4,0.34)');
+    c.fillStyle=vig;c.fillRect(0,0,w,h);
+    var glow=c.createRadialGradient(w/2,h*.36,8,w/2,h*.36,Math.max(w,h)*.72);
+    glow.addColorStop(0,'rgba(255,250,232,0.55)');glow.addColorStop(.55,'rgba(255,246,220,0.08)');glow.addColorStop(1,'rgba(90,58,12,0.22)');
+    c.fillStyle=glow;c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(94,64,18,0.45)';c.lineWidth=1.4;c.strokeRect(11.5,11.5,w-23,h-23);
+    var cx=w/2, cy=h/2-18;
+    c.save();c.strokeStyle='rgba(94,64,18,0.6)';c.lineWidth=1.6;c.beginPath();c.arc(cx,cy,52,0,Math.PI*2);c.stroke();
+    c.lineWidth=1;c.beginPath();c.arc(cx,cy,44,0,Math.PI*2);c.stroke();
+    for(var i=0;i<12;i++){var a2=(Math.PI*2*i)/12;c.beginPath();c.arc(cx+Math.cos(a2)*48,cy+Math.sin(a2)*48,2,0,Math.PI*2);c.fillStyle='rgba(94,64,18,0.55)';c.fill();}
+    c.restore();
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4c3208';
+    c.font='700 34px Amiri, "Noto Naskh Arabic", serif';c.fillText('اخربش',cx,cy-6);
+    c.font='400 17px Amiri, "Noto Naskh Arabic", serif';c.fillStyle='rgba(70,46,10,0.85)';c.fillText('بصبعك',cx,cy+24);
+    c.font='400 15px Amiri, "Noto Naskh Arabic", serif';c.fillStyle='rgba(70,46,10,0.7)';c.fillText('غطا ورق ذهب، اخربشه لحد ما النص يبان',cx,h-44);
+  }
+  function render(){
+    var cd=card();
+    ayahEl.textContent=cd.text;
+    ayahEl.style.fontSize=sizeFor(cd.text.length)+'px';
+    sourceEl.textContent='سورة '+cd.surah+' · الآية '+ar(cd.ayah);
+    wonEl.textContent='كسبت: '+cd.type;
+    if(cd.kind && cd.kind!==cd.type){kindEl.textContent=cd.kind;kindEl.hidden=false;}else{kindEl.hidden=true;}
+    body.setAttribute('aria-hidden','false');
+    revealed=false;
+    cover.classList.remove('is-open');
+    hintEl.textContent='اخربش الغطا بصبعك، والكارت هيتفتح لوحده';
+    openBtn.textContent='افتح من غير خربشة';
+    openBtn.onclick=reveal;
+    paint();
+  }
+  function reveal(){
+    if(st.done) return;
+    st.done=true; st.drawing=false; revealed=true;
+    cover.classList.add('is-open');
+    hintEl.textContent=ar(CARDS.length)+' كارت في الدوسية، كل مرة واحد مختلف';
+    openBtn.textContent='كارت تاني';
+    openBtn.onclick=next;
+  }
+  function next(){
+    var rest=queue.slice(1);
+    queue = rest.length ? rest : shuffled(CARDS.length, queue[0]);
+    render();
+  }
+  function mark(x,y,r){
+    var cw=st.w/GRID_COLS, ch=st.h/GRID_ROWS;
+    var c0=Math.max(0,Math.floor((x-r)/cw)), c1=Math.min(GRID_COLS-1,Math.floor((x+r)/cw));
+    var r0=Math.max(0,Math.floor((y-r)/ch)), r1=Math.min(GRID_ROWS-1,Math.floor((y+r)/ch));
+    for(var ry=r0;ry<=r1;ry++){for(var cx2=c0;cx2<=c1;cx2++){var idx=ry*GRID_COLS+cx2;if(st.grid[idx])continue;
+      var px=(cx2+.5)*cw, py=(ry+.5)*ch; if((px-x)*(px-x)+(py-y)*(py-y)<=r*r){st.grid[idx]=1;st.hit++;}}}
+    var ratio=st.hit/(GRID_COLS*GRID_ROWS), now=Date.now();
+    if(now-lastProgress>140){lastProgress=now;hintEl.textContent='خربشت '+ar(Math.round(ratio*100))+'%، كمّل بصبعك';}
+    if(ratio>=REVEAL_AT) reveal();
+  }
+  function erase(x,y){
+    var c=cover.getContext('2d'); if(!c) return;
+    c.globalCompositeOperation='destination-out';
+    c.beginPath();c.arc(x,y,BRUSH,0,Math.PI*2);c.fill();
+    c.globalCompositeOperation='source-over';
+    mark(x,y,BRUSH);
+  }
+  function pt(e){var r=cover.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  cover.addEventListener('pointerdown',function(e){
+    if(st.done) return; e.preventDefault();
+    try{cover.setPointerCapture(e.pointerId);}catch(err){}
+    var p=pt(e); st.drawing=true; st.lx=p.x; st.ly=p.y; erase(p.x,p.y);
+  });
+  cover.addEventListener('pointermove',function(e){
+    if(!st.drawing||st.done) return; e.preventDefault();
+    var evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+    var r=cover.getBoundingClientRect();
+    for(var i=0;i<evs.length;i++){
+      var x=evs[i].clientX-r.left, y=evs[i].clientY-r.top;
+      var dx=x-st.lx, dy=y-st.ly, dist=Math.sqrt(dx*dx+dy*dy), steps=Math.max(1,Math.ceil(dist/(BRUSH*0.45)));
+      for(var s=1;s<=steps;s++){erase(st.lx+dx*s/steps, st.ly+dy*s/steps);}
+      st.lx=x; st.ly=y;
+    }
+  });
+  function up(){st.drawing=false;}
+  cover.addEventListener('pointerup',up);cover.addEventListener('pointercancel',up);cover.addEventListener('pointerleave',up);
+  window.addEventListener('resize',function(){if(!revealed)paint();});
+  render();
+})();
+</script>
+</body>
+</html>
