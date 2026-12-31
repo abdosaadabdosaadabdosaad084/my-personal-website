@@ -400,6 +400,7 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .rhead .hbtn.fsb{flex:0 0 34px;width:34px;font-size:11px}
 .rhead .hlabel{font-size:10px;color:var(--muted);font-weight:700;flex:none}
 .rhead .hr3 .qari{flex:1;min-width:0;height:32px;font-size:10.5px}
+.rhead .hr3 .hsurah{flex:none;font-size:10.5px;font-weight:800;color:var(--gold-2);max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 7px;height:26px;line-height:24px;border-radius:8px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.38)}
 .rhead .hr4{min-height:28px}
 /* إخفاء شريط التمرير في شاشة القراءة (السحب بالإصبع زي ما هو) */
 #r-body{scrollbar-width:none;-ms-overflow-style:none}
@@ -1555,6 +1556,7 @@ body.mnew-open{overflow:hidden}
     </div>
     <div class="hr3">
       <select class="qari" id="r-qari"></select>
+      <span class="hsurah" id="r-surah-lbl"></span>
       <span class="hlabel">الخط</span>
       <button class="hbtn fsb" data-fs="q" data-d="-1" aria-label="تصغير الخط">A−</button>
       <button class="hbtn fsb" data-fs="q" data-d="1" aria-label="تكبير الخط">A+</button>
@@ -3258,6 +3260,7 @@ async function renderReader() {
   const s = S.surah, ayahs = q.surahs[s - 1];
   const _t = $('#r-title'); if (_t && _t.firstChild) _t.firstChild.nodeValue = q.names[s - 1];
   const _s = $('#r-sub'); if (_s) _s.textContent = '';
+  const _sl = $('#r-surah-lbl'); if (_sl) _sl.textContent = q.names[s - 1] || '';
   $$('.rhead [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   const qn = $('#qari-note');
   if (qn) qn.hidden = !isSurahOnly();
