@@ -3288,8 +3288,7 @@ function updatePosLine(s, a) {
 }
 function ayahOnScreen() {
   const body = $('#r-body'); if (!body) return 0;
-  const top = body.getBoundingClientRect().top;
-  const line = top + Math.max(60, body.clientHeight * 0.5);
+  const line = body.getBoundingClientRect().top + 8;
   for (const x of $$('#r-body .ayah')) { if (x.getBoundingClientRect().bottom > line) return +x.dataset.a || 0; }
   return 0;
 }
