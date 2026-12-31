@@ -4675,19 +4675,19 @@ async function downloadSurahAudio() {
   const label = 'سورة ' + nm;
   try {
     if (isSurahOnly()) {
-      dlSlot(0, 0);
-      const ok = await cacheOneProgress(surahAudioUrl(s), f => dlSlot(0, f * 100));
-      dlSlot(0, null);
+      dlSlot(1, 0);
+      const ok = await cacheOneProgress(surahAudioUrl(s), f => dlSlot(1, f * 100));
+      dlSlot(1, null);
       toast(ok ? 'السورة اتحمّلت: ' + label : 'التحميل اتقطع. اضغط تحميل تاني وهيكمّل من حيث وقف.', 3600);
       refreshStorage(); refreshCachedMarks();
       return;
     }
     let done = 0, ok = 0;
-    dlSlot(0, 0);
+    dlSlot(1, 0);
     for (let a = 1; a <= total; a++) {
       if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
       done++;
-      dlSlot(0, done / total * 100);
+      dlSlot(1, done / total * 100);
       await new Promise(r => setTimeout(r, 0));
     }
     dlSlot(0, null); dlSlot(1, null); dlSlot(2, null);
