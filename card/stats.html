@@ -64,8 +64,11 @@ button:active{transform:translateY(1px)}
   function fmt(n){return ar(Number(n).toLocaleString('en-US'));}
   function get(k){
     return fetch(BASE+k,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
-      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
-      .then(function(j){ var v=Number(j&&j.value); if(!isFinite(v)) throw new Error('bad'); return v; });
+      .then(function(r){
+        if(r.status===404) return 0;
+        if(!r.ok) throw new Error('http '+r.status);
+        return r.json().then(function(j){ var v=Number(j&&j.value); return isFinite(v)?v:0; });
+      });
   }
   function stamp(){
     var d=new Date();
@@ -77,16 +80,16 @@ button:active{transform:translateY(1px)}
     btn.disabled=true;
     elE.hidden=true;
     elP.textContent='بيتم التحميل…';
-    Promise.all([get('views'),get('scratches')]).then(function(a){
-      var v=a[0], s=a[1];
+    var fail=function(){ return {v:0, bad:true}; };
+    var pv=get('views').then(null,fail), ps=get('scratches').then(null,fail);
+    Promise.all([pv,ps]).then(function(a){
+      var v=a[0].v, s=a[1].v;
       elV.textContent=fmt(v);
       elS.textContent=fmt(s);
       if(v>0){ elP.textContent='من كل ١٠٠ واحد فتحوا الصفحة، '+ar(Math.round(s/v*100))+' خربشوا كارت'; }
       else { elP.textContent='لسه محدش فتح الصفحة.'; }
       elW.textContent=stamp();
-    }).catch(function(){
-      elE.hidden=false;
-      elP.textContent='';
+      elE.hidden = !(a[0].bad || a[1].bad);
     }).then(function(){ btn.disabled=false; });
   }
   btn.addEventListener('click',load);
