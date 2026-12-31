@@ -3295,10 +3295,10 @@ function ayahOnScreen() {
 (function () {
   const body = $('#r-body'); if (!body || body.dataset.posBound) return;
   body.dataset.posBound = '1';
-  let t = 0;
+  let tm = 0;
   body.addEventListener('scroll', function () {
-    const n = Date.now(); if (n - t < 220) return; t = n;
-    const a = ayahOnScreen(); if (a) updatePosLine(S.surah, a);
+    clearTimeout(tm);
+    tm = setTimeout(function () { const a = ayahOnScreen(); if (a) updatePosLine(S.surah, a); }, 150);
   }, { passive: true });
 })();
 /* نسخة قديمة كانت بتخزّن الصوت في كاش تاني — ننقله بدل ما المستخدم ينزّل تاني */
