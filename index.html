@@ -373,6 +373,15 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 #dlpill .bar{width:52px;height:6px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;flex:none;direction:ltr}
 #dlpill .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s}
 #dlpill .p{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+/* v402: مفيش شارة تحميل طايرة على النص — النسبة تحت كل زرار تحميل */
+#dlpill{display:none !important}
+#reader .hr2.dlrow{display:flex;align-items:flex-start;gap:6px}
+.dlwrap{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.dlwrap .dlbar{height:4px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;direction:ltr}
+.dlwrap .dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cf0c0,var(--gold));transition:width .25s}
+.dlwrap .dlp{font-size:11px;font-weight:700;color:var(--gold-2);font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.dlwrap .dlp.idle{color:rgba(255,255,255,.35);font-weight:600}
+#reader .hr2.dlrow .dlmark{align-self:flex-start;padding-top:9px;opacity:.9}
 
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
 /* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
@@ -1552,11 +1561,11 @@ body.mnew-open{overflow:hidden}
       <button class="hbtn" id="r-back">رجوع</button>
       <button class="hbtn gold" id="r-play" title="تشغيل / إيقاف">▶ تشغيل</button>
     </div>
-    <div class="hr2">
+    <div class="hr2 dlrow">
       <span class="dlmark">تحميل</span>
-      <button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">كل الشيخ</button>
-      <button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">سورة</button>
-      <button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">آية</button>
+      <div class="dlwrap"><button class="hbtn dl" id="r-dlall" title="نزّل المصحف كله للشيخ أوفلاين">كل الشيخ</button><div class="dlbar"><i></i></div><div class="dlp idle">—</div></div>
+      <div class="dlwrap"><button class="hbtn dl" id="r-dl-surah2" title="تحميل صوت السورة">سورة</button><div class="dlbar"><i></i></div><div class="dlp idle">—</div></div>
+      <div class="dlwrap"><button class="hbtn dl" id="r-dl-ayah2" title="تحميل الآية اللي في النص">آية</button><div class="dlbar"><i></i></div><div class="dlp idle">—</div></div>
     </div>
     <div class="hr3">
       <select class="qari" id="r-qari"></select>
@@ -4491,19 +4500,19 @@ async function apSheetDownload(s) {
   const q = mem.quran; if (!q) return;
   const rid = S.settings.reciter;
   if (isSurahOnly()) {
-    dlPill(true, 20, 'سورة ' + q.names[s - 1]);
+    dlSlot(1, 20);
     const ok = await cacheOne(surahAudioUrl(s));
-    dlPill(false);
+    dlSlot(0, null); dlSlot(1, null); dlSlot(2, null);
     toast(ok ? 'اتحمّلت سورة ' + q.names[s - 1] + ' ✓' : 'التحميل فشل. اتأكد من الاتصال.', 2800);
   } else {
     const total = (q.surahs[s - 1] || []).length;
     let ok = 0;
     for (let a = 1; a <= total; a++) {
       if (await cacheOne(ayahUrl(rid, s, a))) ok++;
-      if (a % 6 === 0 || a === total) dlPill(true, a / total * 100, 'سورة ' + q.names[s - 1] + ' — ' + toAr(a) + ' من ' + toAr(total));
+      if (a % 6 === 0 || a === total) dlSlot(1, a / total * 100);
       await new Promise(function (r) { setTimeout(r, 0); });
     }
-    dlPill(false);
+    dlSlot(0, null); dlSlot(1, null); dlSlot(2, null);
     toast(ok === total ? 'اتحمّلت سورة ' + q.names[s - 1] + ' ✓' : 'نزل ' + toAr(ok) + ' من ' + toAr(total) + ' آية', 3000);
   }
   await refreshCachedMarks();
@@ -4532,17 +4541,16 @@ function ayahFileName(s, a) {
 async function downloadAyahFile(a) {
   const s = S.surah;
   const url = playUrl(s, a);
-  dlPill(true, 12, 'بينزل الآية…');
+  dlSlot(2, 12);
   try {
     const buf = await fetchAyahBytes(url);
     if (!buf) throw 0;
     const c = await caches.open(AUDIO_CACHE);
     await c.put(url, new Response(buf, { headers: { 'Content-Type': 'audio/mpeg' } }));
-    dlPill(true, 100, 'الآية اتحفظت في التطبيق');
-    setTimeout(() => dlPill(false), 2600);
+    dlSlot(2, 100, true);
     toast('الآية اتحفظت جوه التطبيق — مش في تنزيلات الموبايل', 4200);
     refreshCachedMarks();
-  } catch (e) { dlPill(false); toast('التحميل فشل. اتأكد من الاتصال.'); }
+  } catch (e) { dlSlot(2, null); toast('التحميل فشل. اتأكد من الاتصال.'); }
 }
 /* ---------- شريط تحميل صغير ---------- */
 function dlPillEl() {
@@ -4554,16 +4562,20 @@ function dlPillEl() {
   document.body.appendChild(el);
   return el;
 }
-function dlPill(show, pct, txt) {
-  const el = dlPillEl();
-  if (!el) return;
-  if (show === false) { el.hidden = true; return; }
-  el.hidden = false;
-  if (pct != null) { const i = el.querySelector('i'); if (i) i.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
-  if (txt != null) { const t = el.querySelector('.t'); if (t) t.textContent = txt; }
-  const p = el.querySelector('.p');
-  if (p) p.textContent = pct != null ? toAr(Math.round(pct)) + '٪' : '';
+/* v402: النسبة بقت تحت كل زرار تحميل بدل الشارة الطايرة */
+function dlSlot(i, pct, done) {
+  try {
+    const w = document.querySelectorAll('#reader .dlwrap')[i];
+    if (!w) return;
+    const f = w.querySelector('.dlbar i'), p = w.querySelector('.dlp');
+    if (pct == null) { if (f) f.style.width = '0%'; if (p) { p.textContent = '—'; p.classList.add('idle'); } return; }
+    const v = Math.max(0, Math.min(100, Math.round(pct)));
+    if (f) f.style.width = v + '%';
+    if (p) { p.textContent = '٪' + (typeof toAr === 'function' ? toAr(v) : v); p.classList.remove('idle'); }
+    if (done) setTimeout(function () { try { dlSlot(i, null); } catch (e) {} }, 2600);
+  } catch (e) {}
 }
+function dlPill() { /* معطّلة: مفيش شارة طايرة على النص */ }
 /* ---------- مؤشر نسبة تنزيل السورة ---------- */
 function dlProg(show, pct, sub) {
   const el = $('#dlprog');
@@ -4626,9 +4638,9 @@ async function dlAllReciter() {
       if (isSurahOnly()) {
         const u = surahAudioUrl(s);
         if (await c.match(u)) { cachedSurahs++; continue; }
-        dlPill(true, base, 'سورة ' + nm + ' — ' + toAr(s) + ' من ' + toAr(114) + ' · ' + toAr(Math.round(base)) + '٪');
+        dlSlot(0, base);
         const ok = await cacheOneProgress(u, function (f) {
-          dlPill(true, (s - 1 + f) / 114 * 100, 'سورة ' + nm + ' — ' + toAr(s) + ' من ' + toAr(114) + ' · ' + toAr(Math.round((s - 1 + f) / 114 * 100)) + '٪');
+          dlSlot(0, (s - 1 + f) / 114 * 100);
         });
         if (ok) cachedSurahs++;
         continue;
@@ -4643,14 +4655,14 @@ async function dlAllReciter() {
         } catch (e) {}
         if (a % 4 === 0 || a === total) {
           const pct = base + (a / total) * (100 / 114);
-          dlPill(true, pct, 'سورة ' + nm + ' — تم ' + toAr(a) + ' من ' + toAr(total) + ' · ' + toAr(Math.round(pct)) + '٪ · ' + toAr(Math.round(bytes / 1048576)) + ' م.ب');
+          dlSlot(0, pct);
         }
       }
       cachedSurahs++;
     }
   } finally {
     dlAllBusy = false;
-    dlPill(false);
+    dlSlot(0, null); dlSlot(1, null); dlSlot(2, null);
     refreshCachedMarks(); refreshStorage();
   }
   toast(dlAllStop ? 'اتوقف — هيكمّل من حيث وقف لما تدوس تاني' : 'خلصت الـ' + toAr(cachedSurahs) + ' سورة للشيخ المختار', 5200);
@@ -4663,25 +4675,25 @@ async function downloadSurahAudio() {
   const label = 'سورة ' + nm;
   try {
     if (isSurahOnly()) {
-      dlPill(true, 0, label);
-      const ok = await cacheOneProgress(surahAudioUrl(s), f => dlPill(true, f * 100, label));
-      dlPill(false);
+      dlSlot(0, 0);
+      const ok = await cacheOneProgress(surahAudioUrl(s), f => dlSlot(0, f * 100));
+      dlSlot(0, null);
       toast(ok ? 'السورة اتحمّلت: ' + label : 'التحميل اتقطع. اضغط تحميل تاني وهيكمّل من حيث وقف.', 3600);
       refreshStorage(); refreshCachedMarks();
       return;
     }
     let done = 0, ok = 0;
-    dlPill(true, 0, label);
+    dlSlot(0, 0);
     for (let a = 1; a <= total; a++) {
       if (await cacheOne(ayahUrl(S.settings.reciter, s, a))) ok++;
       done++;
-      dlPill(true, done / total * 100, label + ' — تم ' + toAr(done) + ' من ' + toAr(total) + ' · ' + toAr(Math.round(done / total * 100)) + '٪');
+      dlSlot(0, done / total * 100);
       await new Promise(r => setTimeout(r, 0));
     }
-    dlPill(false);
+    dlSlot(0, null); dlSlot(1, null); dlSlot(2, null);
     toast(ok === total ? 'السورة اتحمّلت: ' + label : 'اتخزن ' + toAr(ok) + ' من ' + toAr(total) + ' آية. اضغط تحميل تاني وهيكمّل الباقي.', 4000);
     refreshCachedMarks(); refreshStorage();
-  } finally { dlBusy = false; dlPill(false); }
+  } finally { dlBusy = false; dlSlot(0, null); dlSlot(1, null); dlSlot(2, null); }
 }
 
 /* ================= bookmarks ================= */
@@ -5294,6 +5306,8 @@ function wire() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveReading(); });
   window.addEventListener('pagehide', () => saveReading());
   $('#r-back').onclick = () => navigate('#/mushaf');
+  /* v402: تصفير مؤشرات التحميل لما القارئ يفتح */
+  [0,1,2].forEach(function(i){ try{ dlSlot(i,null); }catch(e){} });
   const centred = () => {
     const body = $('#r-body');
     if (!body) return S.ayah || 1;
