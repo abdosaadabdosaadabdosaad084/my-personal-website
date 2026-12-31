@@ -12,8 +12,8 @@
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="القرآن الكريم">
 <style>
@@ -1173,7 +1173,7 @@ body.mnew-open{overflow:hidden}
 
 <main>
 <div id="mnew" hidden>
-  <div class="mnew-bar"><button id="mnew-back">رجوع</button><span>المصحف الجديد</span><button id="mnew-resume" hidden>استئناف</button></div>
+  <div class="mnew-bar"><button id="mnew-back">رجوع</button></div>
   <iframe id="mnew-frame" title="المصحف الجديد"></iframe>
 </div>
   <!-- ======== المصحف ======== -->
@@ -1205,7 +1205,7 @@ body.mnew-open{overflow:hidden}
       </div>
       <button class="hcard" id="home-mushaf">
         <span class="hic" aria-hidden="true">📖</span>
-        <span class="ht">المصحف</span>
+        <span class="ht">القرآن الكريم قراءة</span>
         <span class="hs">٦٠٤ صفحة — مصحف المدينة</span>
       </button>
       <button class="hcard" id="home-resume">
@@ -5042,7 +5042,12 @@ function wire() {
   $$('.hcard,.searchlink').forEach(b => b.onclick = () => {
     if (b.id === 'home-mushaf') { if (typeof homeMushafOpen === 'function') homeMushafOpen(); return; }
     if (b.dataset.ro) { navigate('#/pages/' + (+store.get('q.ropos') || 1) + '/ro'); return; }
-    if (b.dataset.surahs) { navigate('#/mushaf/surah'); return; }
+    if (b.dataset.surahs) {
+      /* v401: فتح مصحف الأصوات على آخر موضع قراءة تلقائيًا */
+      const _l = S.last;
+      if (_l && _l.s && _l.a) { navigate('#/surah/' + _l.s + '/' + _l.a); return; }
+      navigate('#/mushaf/surah'); return;
+    }
     navigate('#/' + b.dataset.view + (b.dataset.pg ? '/' + b.dataset.pg : ''));
   });
   $$('#idx-seg button').forEach(b => b.onclick = () => setIdxTab(b.dataset.ix));
@@ -6888,27 +6893,8 @@ function openMushafPages(startPage, ro) {
 }
 /* شريط الاستئناف جوه قارئ الصوت — يظهر بمجرد دخول قائمة السور/المصحف */
 function syncReaderResume(){
-  try{
-    const host=document.getElementById('view-mushaf');
-    if(!host) return;
-    let bar=document.getElementById('reader-resume');
-    const l=S.last;
-    if(!l||!l.s||!l.a){ if(bar) bar.hidden=true; return; }
-    if(!bar){
-      bar=document.createElement('button');
-      bar.id='reader-resume';
-      bar.type='button';
-      bar.style.cssText='display:block;width:calc(100% - 24px);margin:10px 12px;padding:11px 14px;border-radius:12px;'+
-        'border:1px solid rgba(201,162,39,.55);background:rgba(201,162,39,.12);color:#f0d48a;'+
-        'font-family:inherit;font-size:14px;font-weight:700;text-align:right';
-      bar.onclick=function(){ try{ navigate('#/surah/'+S.last.s+'/'+S.last.a); }catch(e){} };
-      host.insertBefore(bar, host.firstChild);
-    }
-    bar.hidden=false;
-    const q=mem.quran;
-    const nm=q&&q.names?(q.names[l.s-1]||('سورة '+l.s)):('سورة '+l.s);
-    bar.textContent='استئناف القراءة · '+nm+' — الآية '+(typeof toAr==='function'?toAr(l.a):l.a);
-  }catch(e){}
+  /* v401: شريط «استئناف القراءة» اتشال — الفتح بقى على آخر موضع تلقائيًا */
+  try{ const b=document.getElementById('reader-resume'); if(b) b.remove(); }catch(e){}
 }
 function updateHomeResume() {
   const rp = +store.get('q.ropos') || 0, rn = $('#ro-note');
@@ -7516,7 +7502,7 @@ async function checkApkUpdate() {
 (function(){
   var items=[
     ['📖','القرآن الكريم','صوت وقراءة','استمع الآن'],
-    ['🕌','المصحف','604 صفحة','اقرأ الآن'],
+    ['🕌','القرآن الكريم قراءة','604 صفحة','اقرأ الآن'],
     ['▶️','ابدأ القراءة','من الفاتحة','ابدأ'],
     ['📚','التفسير','خواطر الشعراوي','التفسير'],
     ['🎙️','التجويد','أحكام التلاوة','تعلّم'],
