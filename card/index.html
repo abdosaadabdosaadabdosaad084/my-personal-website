@@ -169,6 +169,7 @@ var CARDS = [{"id": "94:5", "text": "فَإِنَّ مَعَ ٱلۡعُسۡرِ 
   cover.addEventListener('pointerdown',function(e){
     if(st.done) return; e.preventDefault();
     try{cover.setPointerCapture(e.pointerId);}catch(err){}
+    if(window.scCount) window.scCount('scratches');
     var p=pt(e); st.drawing=true; st.lx=p.x; st.ly=p.y; erase(p.x,p.y);
   });
   cover.addEventListener('pointermove',function(e){
@@ -188,5 +189,24 @@ var CARDS = [{"id": "94:5", "text": "فَإِنَّ مَعَ ٱلۡعُسۡرِ 
   render();
 })();
 </script>
+<script>
+/* عدّاد الزيارات والخربشة — Abacus (مجاني، من غير تسجيل) */
+(function(){
+  var BASE='https://abacus.jasoncameron.dev/hit/abdullah-quran-card-v1/';
+  var sent={};
+  function count(k){
+    if(sent[k]) return; sent[k]=1;
+    try{
+      if(!window.fetch) return;
+      var p=fetch(BASE+k,{mode:'cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true});
+      if(p&&p.catch) p.catch(function(){});
+    }catch(e){}
+  }
+  window.scCount=count;
+  function boot(){count('views');}
+  if(document.readyState==='complete'){setTimeout(boot,0);}else{window.addEventListener('load',boot);}
+})();
+</script>
 </body>
 </html>
+

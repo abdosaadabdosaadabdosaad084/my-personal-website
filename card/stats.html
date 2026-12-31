@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0d3529">
+<title>أرقام كارت الخربشة</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fdfcfb;color:#211f1d;font-family:'Amiri','Noto Naskh Arabic','Segoe UI',system-ui,-apple-system,sans-serif}
+.top{background:linear-gradient(160deg,#123c31,#0a2a21);padding:24px 18px 28px;text-align:center;border-bottom:1px solid rgba(220,182,114,.45)}
+.top h1{margin:0;font-size:25px;color:#f0d69b;font-weight:700}
+.top p{margin:8px 0 0;font-size:13px;color:#a98f5f}
+.page{max-width:520px;margin:0 auto;padding:22px 18px 44px}
+.grid{display:grid;gap:14px}
+.stat{background:#fff;border:1px solid #e8e5e2;border-radius:18px;padding:18px 18px 16px;box-shadow:0 14px 30px -24px rgba(9,40,32,.75)}
+.stat .label{margin:0 0 6px;font-size:16px;font-weight:700;color:#4a4643}
+.stat .num{margin:0;font-size:46px;line-height:1.15;font-weight:700;color:#0f3a2e;font-variant-numeric:tabular-nums}
+.stat .sub{margin:6px 0 0;font-size:13px;color:#8a8580;line-height:1.6}
+.pct{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:rgba(220,182,114,.14);border:1px solid rgba(220,182,114,.5);font-size:15px;line-height:1.7;color:#4a4643;text-align:center}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 0}
+.when{font-size:13px;color:#8a8580}
+button{font-family:inherit;font-size:16px;font-weight:700;color:#241703;min-height:46px;padding:0 24px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6e0aa,#d6ab5f);box-shadow:0 10px 20px -12px rgba(9,40,32,.8),0 1px 0 rgba(255,255,255,.6) inset;cursor:pointer}
+button:active{transform:translateY(1px)}
+.err{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#fdeceb;border:1px solid #f3c9c6;color:#8a2b23;font-size:14px;line-height:1.7}
+.note{margin:22px 0 0;font-size:13px;line-height:1.8;color:#8a8580;text-align:center}
+.note a{color:#0f3a2e}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>أرقام كارت الخربشة</h1>
+  <p>صفحة خاصة — مش مربوطة بصفحة الكارت ومش بتظهر في البحث</p>
+</div>
+<div class="page">
+  <div class="grid">
+    <div class="stat">
+      <p class="label">اللي فتحوا الصفحة</p>
+      <p class="num" id="views">—</p>
+      <p class="sub">كل مرة حد يفتح صفحة الكارت</p>
+    </div>
+    <div class="stat">
+      <p class="label">اللي خربشوا كارت</p>
+      <p class="num" id="scr">—</p>
+      <p class="sub">أول خربشة في كل زيارة، مش كل حركة صباع</p>
+    </div>
+  </div>
+  <p class="pct" id="pct">بيتم التحميل…</p>
+  <div class="foot">
+    <span class="when" id="when"></span>
+    <button type="button" id="again">حدّث</button>
+  </div>
+  <p class="err" id="err" hidden>مش قادر أجيب الأرقام دلوقتي. جرّب زرار «حدّث» تاني بعد شوية.</p>
+  <p class="note">العدّاد بيزوّد رقم واحد لما الصفحة تتفتح، ورقم واحد لما حد يخربش أول خربشة في زيارته. مفيش كوكيز، ومفيش أي بيانات شخصية بتتسجل.</p>
+</div>
+<script>
+(function(){
+  var NS='abdullah-quran-card-v1', BASE='https://abacus.jasoncameron.dev/get/'+NS+'/';
+  var elV=document.getElementById('views'), elS=document.getElementById('scr'),
+      elP=document.getElementById('pct'), elW=document.getElementById('when'),
+      elE=document.getElementById('err'), btn=document.getElementById('again');
+  function ar(v){return String(v).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[Number(d)];});}
+  function fmt(n){return ar(Number(n).toLocaleString('en-US'));}
+  function get(k){
+    return fetch(BASE+k,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      .then(function(j){ var v=Number(j&&j.value); if(!isFinite(v)) throw new Error('bad'); return v; });
+  }
+  function stamp(){
+    var d=new Date();
+    var h=d.getHours(), m=d.getMinutes();
+    var t=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+    return 'آخر تحديث '+ar(t);
+  }
+  function load(){
+    btn.disabled=true;
+    elE.hidden=true;
+    elP.textContent='بيتم التحميل…';
+    Promise.all([get('views'),get('scratches')]).then(function(a){
+      var v=a[0], s=a[1];
+      elV.textContent=fmt(v);
+      elS.textContent=fmt(s);
+      if(v>0){ elP.textContent='من كل ١٠٠ واحد فتحوا الصفحة، '+ar(Math.round(s/v*100))+' خربشوا كارت'; }
+      else { elP.textContent='لسه محدش فتح الصفحة.'; }
+      elW.textContent=stamp();
+    }).catch(function(){
+      elE.hidden=false;
+      elP.textContent='';
+    }).then(function(){ btn.disabled=false; });
+  }
+  btn.addEventListener('click',load);
+  load();
+})();
+</script>
+</body>
+</html>
