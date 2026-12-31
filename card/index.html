@@ -130,6 +130,7 @@ var CARDS = [{"id": "94:5", "text": "فَإِنَّ مَعَ ٱلۡعُسۡرِ 
     cover.classList.remove('is-open');
     hintEl.textContent='اخربش الغطا بصبعك، والكارت هيتفتح لوحده';
     openBtn.textContent='افتح من غير خربشة';
+    openBtn.className='sc-open';
     openBtn.onclick=reveal;
     paint();
   }
@@ -139,6 +140,7 @@ var CARDS = [{"id": "94:5", "text": "فَإِنَّ مَعَ ٱلۡعُسۡرِ 
     cover.classList.add('is-open');
     hintEl.textContent=ar(CARDS.length)+' كارت في الدوسية، كل مرة واحد مختلف';
     openBtn.textContent='كارت تاني';
+    openBtn.className='sc-next';
     openBtn.onclick=next;
   }
   function next(){
