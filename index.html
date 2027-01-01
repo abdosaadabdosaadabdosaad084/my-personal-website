@@ -383,16 +383,18 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .dlwrap .dlp.idle{color:rgba(255,255,255,.35);font-weight:600}
 #reader .hr2.dlrow .dlmark{align-self:flex-start;padding-top:9px;opacity:.9}
 /* v403: توسيع المسافات في هيدر قارئ الصوت */
-#reader .rhead{gap:14px;padding:10px 12px}
-#reader .hr1{gap:12px}
-#reader .hr1 .hbtn{height:42px;border-radius:12px}
-#reader .hr2.dlrow{gap:12px;align-items:flex-start}
+#reader .rhead{gap:10px;padding:8px 12px}
+#reader .hr1{gap:10px}
+#reader .hr1 .hbtn{height:38px;border-radius:11px}
+#reader .hr2.dlrow{gap:10px;align-items:flex-start}
 #reader .hr2.dlrow .dlwrap{flex:1 1 0;gap:6px}
-#reader .hr2.dlrow .hbtn.dl{flex:0 0 auto;width:100%;height:42px;border-radius:12px;font-size:12px;padding:0 8px}
-#reader .hr2.dlrow .dlmark{padding-top:12px;font-size:11px}
-#reader .hr3{gap:10px}
-#reader .hr3 .hbtn{height:38px}
-#reader .hr4{gap:10px;margin-top:2px}
+#reader .hr2.dlrow .hbtn.dl{flex:0 0 auto;width:100%;height:38px;border-radius:11px;font-size:11.5px;padding:0 8px}
+#reader .hr2.dlrow .dlmark{padding-top:9px;font-size:11px}
+#reader .hr3{gap:8px}
+#reader .hr3 .hbtn{height:34px}
+#reader .hr4{gap:10px;margin-top:0}
+/* v405: وقت التشغيل السطر ده كان بيفضل فاضي (شريط تقدّم عرضه صفر) → بنشيله خالص */
+#reader.playing .hr4{display:none!important}
 
 /* ---------- مؤشر سرعة تحريك السورة مع الصوت ---------- */
 /* شريط تقدم قابل للسحب (مصحف الأصوات) — مساحة لمس ٢٤ بكسل */
@@ -419,20 +421,20 @@ body.mpfull.mpui .mpbar3{opacity:1;pointer-events:auto;transform:none}
 .rhead .hbtn.on{background:var(--green);border-color:var(--green);color:var(--ink)}
 .rhead .hbtn.fsb{flex:0 0 34px;width:34px;font-size:11px}
 .rhead .hlabel{font-size:10px;color:var(--muted);font-weight:700;flex:none}
-.rhead .hr3 .qari{flex:1;min-width:0;height:32px;font-size:10.5px}
-.rhead .hr2.posline{display:flex;gap:6px;width:100%;margin:4px 0 2px}
-.rhead .posline .pcell{flex:1;height:30px;line-height:28px;text-align:center;font-size:10.5px;font-weight:800;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d6ef;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+.rhead .hr3 .qari{flex:1;min-width:0;height:34px;padding:4px 8px;font-size:10.5px}
+.rhead .hr2.posline{display:flex;gap:6px;width:100%;margin:2px 0 0}
+.rhead .posline .pcell{flex:1;height:26px;line-height:24px;text-align:center;font-size:10.5px;font-weight:800;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d6ef;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
 .rhead .posline .pcell.gold{color:var(--gold-2);background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.38)}
 .rhead #astat{display:none}
-.rhead .hr4{min-height:28px}
+.rhead .hr4{min-height:24px}
 /* إخفاء شريط التمرير في شاشة القراءة (السحب بالإصبع زي ما هو) */
-#r-body{scrollbar-width:none;-ms-overflow-style:none}
+#r-body{padding-top:12px;scrollbar-width:none;-ms-overflow-style:none}
 #r-body::-webkit-scrollbar{display:none;width:0;height:0}
 .mpaper{scrollbar-width:none;-ms-overflow-style:none}
 .mpaper::-webkit-scrollbar{display:none;width:0;height:0}
-#spd3{display:none;gap:6px;height:28px;padding:0 2px;touch-action:manipulation;flex:1}
+#spd3{display:none;gap:6px;height:24px;padding:0 2px;touch-action:manipulation;flex:1}
 #spd3{align-items:stretch}
-#spd3 b{flex:1;height:24px;border-radius:8px;cursor:pointer;opacity:.34;position:relative;background:transparent;transition:opacity .15s}
+#spd3 b{flex:1;height:20px;border-radius:8px;cursor:pointer;opacity:.34;position:relative;background:transparent;transition:opacity .15s}
 #spd3 b::after{content:"";position:absolute;left:0;right:0;top:7px;height:11px;border-radius:7px;background:currentColor;transition:top .15s,height .15s,box-shadow .15s}
 #spd3 b:nth-child(1){color:#8d8bb0}
 #spd3 b:nth-child(2){color:#5ee0b0}
