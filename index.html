@@ -3841,6 +3841,7 @@ function stopAutoScroll() {
    وبنزوّد scrollTop بنفس المعدل كل إطار. مفيش أي قفزة عند حدود الآيات. */
 let autoPos = { a: -1, yA: 0, yB: 0, dur: 0 };
 let followLast = 0;
+let followY = 0;   /* v404: موضع الزحلقة بالكسور */
 function bodyBox() { return $('#r-body'); }
 function measureAyah(a) {
   const body = bodyBox();
@@ -3873,20 +3874,23 @@ function scrollFollow(ts) {
   document.body.classList.toggle('reading-audio', !!S.playing);
   const max = Math.max(0, body.scrollHeight - body.clientHeight);
   const spd0 = +S.scrollSpeed || 0;
-  if (spd0 <= 0) { followLast = ts || Date.now(); followRAF = requestAnimationFrame(scrollFollow); return; }
+  /* v404: وقت التلاوة المتابعة بتشتغل مهما كانت سرعة القراءة اليدوية (حتى لو صفر) */
+  if (spd0 <= 0 && !S.playing) { followLast = ts || Date.now(); followRAF = requestAnimationFrame(scrollFollow); return; }
   const now = ts || Date.now();
   const dt = followLast ? Math.min(0.1, Math.max(0, (now - followLast) / 1000)) : 0.016;
   followLast = now;
   if (Date.now() >= scrollPausedUntil) {
     if (S.playing) {
-      if (autoPos.a !== S.ayah) autoPos = measureAyah(S.ayah);
+      if (autoPos.a !== S.ayah) { autoPos = measureAyah(S.ayah); followY = body.scrollTop; }
       const span = autoPos.yB - autoPos.yA;
       const speed = span / Math.max(1.5, autoPos.dur);     /* بكسل في الثانية */
-      let next = body.scrollTop + speed * dt;
-      /* تصحيح هادي جداً لو بعيد عن مكان الآية الحالية (بحد أقصى ٦٠ بكسل/ثانية) */
-      const off = autoPos.yA - body.scrollTop;
-      if (Math.abs(off) > 12) next += Math.sign(off) * Math.min(60, Math.abs(off) * 0.5) * dt;
-      body.scrollTop = Math.round(Math.max(0, Math.min(max, next)));
+      /* v404: الحركة بكسور البكسل في متغيّر عشري، لأن تقريب scrollTop كل إطار
+         كان بيبلع أي سرعة أقل من ٣٠ بكسل/ثانية فالصفحة كانت بتقف مكانها والصوت شغال */
+      followY += speed * dt;
+      const off = autoPos.yA - followY;
+      if (Math.abs(off) > 8) followY += Math.sign(off) * Math.min(90, Math.abs(off) * 0.9) * dt;
+      followY = Math.max(0, Math.min(max, followY));
+      body.scrollTop = Math.round(followY);
     } else {
       const v = spdClamp(S.scrollSpeed);
       if (body.scrollTop < max - 1) {
@@ -3900,6 +3904,8 @@ function scrollFollow(ts) {
         autoAcc = 0;
       }
     }
+  } else if (S.playing) {
+    followY = body.scrollTop;      /* المستخدم سحب بإيده: نرجع نتابع من مكانه */
   }
   followRAF = requestAnimationFrame(scrollFollow);
 }
