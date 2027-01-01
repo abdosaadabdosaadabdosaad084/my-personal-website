@@ -3825,6 +3825,7 @@ function startAutoScroll() {
   autoAcc = 0;
   followLast = 0;
   autoPos.a = -1;
+  { const bd = $('#r-body'); if (bd) followY = bd.scrollTop; }
   renderSpd();
   followRAF = requestAnimationFrame(scrollFollow);
 }
@@ -3881,14 +3882,20 @@ function scrollFollow(ts) {
   followLast = now;
   if (Date.now() >= scrollPausedUntil) {
     if (S.playing) {
-      if (autoPos.a !== S.ayah) { autoPos = measureAyah(S.ayah); followY = body.scrollTop; }
-      const span = autoPos.yB - autoPos.yA;
-      const speed = span / Math.max(1.5, autoPos.dur);     /* بكسل في الثانية */
-      /* v404: الحركة بكسور البكسل في متغيّر عشري، لأن تقريب scrollTop كل إطار
-         كان بيبلع أي سرعة أقل من ٣٠ بكسل/ثانية فالصفحة كانت بتقف مكانها والصوت شغال */
-      followY += speed * dt;
-      const off = autoPos.yA - followY;
-      if (Math.abs(off) > 8) followY += Math.sign(off) * Math.min(90, Math.abs(off) * 0.9) * dt;
+      if (autoPos.a !== S.ayah) autoPos = measureAyah(S.ayah);
+      /* v404: الشاشة تمشي مع الصوت.
+         الهدف = مكان الآية الحالية + نسبة اللي اتقرأ منها × المسافة للآية اللي بعدها،
+         فالهدف نفسه بيتحرك بنفس معدل الصوت، والزحلقة بتلحقه بنعومة.
+         (قبل كده كانت الحركة بتتحسب على scrollTop المقروب كل إطار، فأي سرعة أقل من
+         ٣٠ بكسل/ثانية كانت بتتبلع والصفحة تقف مكانها والصوت شغال) */
+      const dur = Math.max(1.5, autoPos.dur);
+      const prog = Math.min(1, Math.max(0, (aud && isFinite(aud.currentTime) ? aud.currentTime : 0) / dur));
+      const target = autoPos.yA + (autoPos.yB - autoPos.yA) * prog;
+      const diff = target - followY;
+      if (Math.abs(diff) > 0.4) {
+        const rate = Math.min(120, Math.max(6, Math.abs(diff) * 1.5));
+        followY += Math.sign(diff) * rate * dt;
+      }
       followY = Math.max(0, Math.min(max, followY));
       body.scrollTop = Math.round(followY);
     } else {
